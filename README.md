@@ -43,8 +43,9 @@ When the three anchors agree, confidence is high. When they disagree, the disagr
 | Geometric 10µm | 4 | CP / SD / M / 10x Ranger |
 | Geometric 20µm | 4 | CP / SD / M / 10x Ranger |
 | Watershed | 3 | 10x / SD / M seeds, DAPI gradient |
-| Baysor (CP prior, PSC sweep) | 5 | PSC 0.0 / 0.2 / 0.5 / 0.8 / 1.0 |
-| Baysor (PSC 1.0, other seeds) | 3 | SD / M / 10x Ranger prior |
+| Baysor, no prior | 1 | No nuclear seeds (PSC = 0) |
+| Baysor, CP seeds (PSC sweep) | 4 | CP prior at PSC 0.2 / 0.5 / 0.8 / 1.0 |
+| Baysor, PSC 1.0 (other seeds) | 3 | SD / M / 10x Ranger seeds at PSC 1.0 only |
 | Cellpose cyto3 | 3 | DAPI / DAPI+eosin / DAPI+density |
 | Mesmer WC | 2 | DAPI+eosin / DAPI+density |
 
