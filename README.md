@@ -1,11 +1,11 @@
 # Segmentation Benchmarking on Xenium Spatial Transcriptomics
 
-Most spatial transcriptomics workflows treat cell segmentation as a solved preprocessing step. On the same 2mm × 2mm Xenium breast tissue, 33 method variants report anywhere from 11% to 36% of cells as luminal epithelial and differ five-fold in how often transcripts from one cell type bleed into neighboring cells. This benchmark tests all 31 methods against three independent reference standards (the platform's own segmentation, H&E tissue morphology, and matched single-cell RNA-seq) and finds that each standard rewards a substantially different set of methods.
+Most spatial transcriptomics workflows treat cell segmentation as a solved preprocessing step. On the same 2mm × 2mm Xenium breast tissue, 33 method variants report anywhere from 11% to 36% of cells as luminal epithelial and differ five-fold in how often transcripts from one cell type bleed into neighboring cells. This benchmark tests all 33 methods against three independent reference standards (the platform's own segmentation, H&E tissue morphology, and matched single-cell RNA-seq) and finds that each standard rewards a substantially different set of methods.
 
 **Question:** Which segmentation methods best preserve biological signal in spatial transcriptomics data?
 
 ![Cell type annotation across segmentation methods](results/figures/celltype_spatial_by_method.png)
-*Luminal epithelial cells (pink) across three methods on the same tissue. Under 10x native and Voronoi (M) they cluster tightly in the ductal structures. Under Baysor without a prior they scatter broadly through the stroma, dropping the luminal fraction from 36% to 10%.*
+*Luminal epithelial cells (pink) under three methods. The ductal clusters visible in the left two panels dissolve under Baysor without a prior (right).*
 
 For complete analysis and extended results tables, see [FULL_PROJECT.md](FULL_PROJECT.md).
 
@@ -70,7 +70,7 @@ Spearman rank correlations across 28 non-anchor methods: B1 vs. B3 ρ = 0.832 (p
 Eleven Tier 1 marker pairs (e.g., CD3E + GATA3, MS4A1 + KRT14) define biologically impossible co-expression events; a cell expressing both members of any pair almost certainly contains transcripts from two adjacent cells merged by the segmentation. Cellpose cyto3 DAPI achieves the lowest violation rate at 0.77% (0.14 per 1000 transcripts), three to eight times lower than any Voronoi or geometric method. Voronoi methods and 10x native cluster together at 4.49–6.45%, while Baysor PSC ≥ 0.8 falls at 2.17–2.34%. High B1 ARI is weakly negatively correlated with low violation rate: methods that best reproduce 10x native clustering tend to have higher cross-lineage contamination, because both are reproducing the same boundary placement errors.
 
 ![Negative marker analysis: biology-grounded segmentation quality](results/figures/negative_marker.png)
-*Left: per-method violation rates across all 31 methods. Center: per-pair heatmap showing which marker pairs drive violations in which methods. Right: violation rate vs. median transcripts per cell; whole-cell NN methods achieve lower violations at comparable or higher transcript capture.*
+*Left: per-method violation rates across all 29 non-nuclear-only methods. Center: per-pair heatmap showing which marker pairs drive violations in which methods. Right: violation rate vs. median transcripts per cell; whole-cell NN methods achieve lower violations at comparable or higher transcript capture.*
 
 ### Cross-lineage bleed
 
