@@ -2,7 +2,7 @@
 
 Most spatial transcriptomics workflows treat cell segmentation as a solved preprocessing step. On the same 2mm × 2mm Xenium breast tissue, 31 method variants report anywhere from 11% to 36% of cells as luminal epithelial and differ five-fold in how often transcripts from one cell type bleed into neighboring cells. This benchmark tests all 31 methods against three independent reference standards (the platform's own segmentation, H&E tissue morphology, and matched single-cell RNA-seq) and finds that each standard rewards a substantially different set of methods.
 
-**Question:** Which segmentation methods best preserve biological signal, and can quality be evaluated without privileging any single reference standard?
+**Question:** Which segmentation methods best preserve biological signal in spatial transcriptomics data?
 
 ![Cell type annotation across segmentation methods](results/figures/celltype_spatial_by_method.png)
 *Five representative methods over the same 2mm × 2mm ROI. Baysor without a prior (rightmost) suppresses luminal identity in stromal-adjacent zones and drops the luminal epithelial fraction from 36% to 11%, while Voronoi (M) reproduces 10x native composition within 2 percentage points.*
