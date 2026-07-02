@@ -1,11 +1,11 @@
 # Segmentation Benchmarking on Xenium Spatial Transcriptomics
 
-Most spatial transcriptomics workflows treat cell segmentation as a solved preprocessing step. On the same 2mm × 2mm Xenium breast tissue, 31 method variants report anywhere from 11% to 36% of cells as luminal epithelial and differ five-fold in how often transcripts from one cell type bleed into neighboring cells. This benchmark tests all 31 methods against three independent reference standards (the platform's own segmentation, H&E tissue morphology, and matched single-cell RNA-seq) and finds that each standard rewards a substantially different set of methods.
+Most spatial transcriptomics workflows treat cell segmentation as a solved preprocessing step. On the same 2mm × 2mm Xenium breast tissue, 33 method variants report anywhere from 11% to 36% of cells as luminal epithelial and differ five-fold in how often transcripts from one cell type bleed into neighboring cells. This benchmark tests all 31 methods against three independent reference standards (the platform's own segmentation, H&E tissue morphology, and matched single-cell RNA-seq) and finds that each standard rewards a substantially different set of methods.
 
 **Question:** Which segmentation methods best preserve biological signal in spatial transcriptomics data?
 
 ![Cell type annotation across segmentation methods](results/figures/celltype_spatial_by_method.png)
-*Same tissue, five methods. Pink (luminal epithelial) concentrates in the ductal structures under most methods. Baysor without a prior (right) disperses it broadly through the stroma.*
+*Luminal epithelial cells (pink) across three methods on the same tissue. Under 10x native and Voronoi (M) they cluster tightly in the ductal structures. Under Baysor without a prior they scatter broadly through the stroma, dropping the luminal fraction from 36% to 10%.*
 
 For complete analysis and extended results tables, see [FULL_PROJECT.md](FULL_PROJECT.md).
 
@@ -33,16 +33,20 @@ When the three anchors agree, confidence is high. When they disagree, the disagr
 
 ---
 
-## Methods Tested (31 total)
+## Methods Tested (33 total)
 
-| Family | Variants |
-| --- | --- |
-| Nuclear-only | CellPose `nuclei`, StarDist `2D_versatile_fluo`, Mesmer nuclear, 10x Ranger |
-| Voronoi | CellPose / StarDist / Mesmer / 10x Ranger seeds |
-| Geometric 10µm / 20µm | `skimage.expand_labels`, all four detectors |
-| Watershed | DAPI gradient + nuclear seeds; three detectors |
-| Baysor PSC sweep | CP prior at PSC 0.0 / 0.2 / 0.5 / 0.8 / 1.0; all four detectors at PSC 1.0 |
-| Whole-cell NN | Cellpose cyto3 (DAPI / DAPI+eosin / DAPI+density); Mesmer WC (DAPI+eosin / DAPI+density) |
+| Family | n | Variants |
+| --- | ---: | --- |
+| 10x native | 1 | Platform reference segmentation (also evaluated as a test method) |
+| Nuclear-only | 4 | CellPose, StarDist, Mesmer, 10x Ranger |
+| Voronoi | 4 | CP / SD / M / 10x Ranger seeds |
+| Geometric 10µm | 4 | CP / SD / M / 10x Ranger |
+| Geometric 20µm | 4 | CP / SD / M / 10x Ranger |
+| Watershed | 3 | 10x / SD / M seeds, DAPI gradient |
+| Baysor (CP prior, PSC sweep) | 5 | PSC 0.0 / 0.2 / 0.5 / 0.8 / 1.0 |
+| Baysor (PSC 1.0, other seeds) | 3 | SD / M / 10x Ranger prior |
+| Cellpose cyto3 | 3 | DAPI / DAPI+eosin / DAPI+density |
+| Mesmer WC | 2 | DAPI+eosin / DAPI+density |
 
 Nuclear-only methods capture 35–52% of transcripts and are excluded from downstream figures past the recovery section.
 

@@ -43,12 +43,13 @@ CANONICAL_MARKERS: dict[str, list[str]] = {
 }
 
 PLOT_METHODS = [
-    ("10x",              "10x native"),
-    ("voronoi",          "Voronoi (CP)"),
-    ("voronoi_mesmer",   "Voronoi (M)"),
-    ("baysor_prior_c10", "Baysor (CP prior 1.0)"),
-    ("baysor",           "Baysor"),
+    ("10x",            "10x native"),
+    ("voronoi_mesmer", "Voronoi (M)"),
+    ("baysor",         "Baysor"),
 ]
+
+LUM_COLOR = "#E377C2"   # luminal epithelial
+OTHER_COLOR = "#DDDDDD"  # all other cell types
 
 
 def score_and_assign(adata_raw: ad.AnnData, gene_universe: set[str]) -> pd.Series:
@@ -91,45 +92,40 @@ def main() -> None:
         cell_types[label] = score_and_assign(adatas[label], gene_universe)
 
     n = len(available)
-    legend_width = 2.0
-    fig, axes = plt.subplots(1, n, figsize=(6 * n + legend_width, 7))
+    fig, axes = plt.subplots(1, n, figsize=(6 * n, 6))
     if n == 1:
         axes = [axes]
 
     for ax, (key, label) in zip(axes, available):
         adata = adatas[label]
         ct_series = cell_types[label]
-        for ct in CELLTYPE_COLORS:
-            mask = ct_series == ct
-            if mask.sum() == 0:
-                continue
-            ax.scatter(
-                adata.obs.loc[mask, "centroid_x"],
-                adata.obs.loc[mask, "centroid_y"],
-                c=[CELLTYPE_COLORS[ct]], s=3, alpha=0.5,
-                rasterized=True,
-            )
-        ax.set_title(label, fontweight="bold")
+        lum_mask = ct_series == "Luminal epithelial"
+
+        ax.scatter(
+            adata.obs.loc[~lum_mask, "centroid_x"],
+            adata.obs.loc[~lum_mask, "centroid_y"],
+            c=OTHER_COLOR, s=2, alpha=0.3, rasterized=True,
+        )
+        ax.scatter(
+            adata.obs.loc[lum_mask, "centroid_x"],
+            adata.obs.loc[lum_mask, "centroid_y"],
+            c=LUM_COLOR, s=3, alpha=0.7, rasterized=True,
+        )
+        pct = 100 * lum_mask.mean()
+        ax.set_title(f"{label}  ({pct:.0f}% luminal)", fontweight="bold")
         ax.set_xlabel("x (µm)")
         ax.set_ylabel("y (µm)")
         ax.set_aspect("equal")
         ax.invert_yaxis()
 
-    handles = [mpatches.Patch(color=CELLTYPE_COLORS[ct], label=ct) for ct in CELLTYPE_COLORS]
-    fig.legend(
-        handles=handles,
-        loc="center right",
-        fontsize=11,
-        bbox_to_anchor=(1.0, 0.5),
-        framealpha=0.9,
-        title="Cell type",
-        title_fontsize=12,
-        handlelength=1.2,
-        handleheight=1.2,
-    )
-    fig.suptitle("Cell type annotation across segmentation methods", fontweight="bold", fontsize=14)
-    fig.tight_layout(rect=[0, 0, 1 - legend_width / (6 * n + legend_width), 1])
-    fig.savefig(FIGURES / "celltype_spatial_by_method.png", dpi=150, bbox_inches="tight")
+    handles = [
+        mpatches.Patch(color=LUM_COLOR, label="Luminal epithelial"),
+        mpatches.Patch(color=OTHER_COLOR, label="Other cell types"),
+    ]
+    axes[-1].legend(handles=handles, loc="lower right", fontsize=10, framealpha=0.9)
+    fig.suptitle("Luminal epithelial cells across segmentation methods", fontweight="bold", fontsize=13)
+    fig.tight_layout()
+    fig.savefig(FIGURES / "celltype_spatial_by_method.png", dpi=120, bbox_inches="tight")
     plt.close(fig)
     print("Saved celltype_spatial_by_method.png")
 
