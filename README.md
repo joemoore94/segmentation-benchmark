@@ -1,6 +1,6 @@
 # Segmentation Benchmarking on Xenium Spatial Transcriptomics
 
-Method choice shifts the apparent luminal epithelial fraction by 25 percentage points and changes cross-lineage boundary contamination by five-fold. Method ranking depends almost entirely on which reference you measure against, and the three most informative references are near-orthogonal to each other.
+Most spatial transcriptomics workflows treat cell segmentation as a solved preprocessing step. On the same 2mm × 2mm Xenium breast tissue, 31 method variants produce apparent luminal epithelial fractions ranging from 11% to 36% and cross-lineage contamination rates that span five-fold, differences large enough to change biological conclusions. This benchmark tests all 31 methods against three independent reference standards (the platform's own segmentation, H&E tissue morphology, and matched single-cell RNA-seq) and finds that each standard rewards a substantially different set of methods.
 
 **Question:** Do segmentation methods transfer well to Xenium spatial transcriptomics, does method choice meaningfully change downstream cell-type calls, and can we benchmark segmentation quality without relying on any single reference?
 

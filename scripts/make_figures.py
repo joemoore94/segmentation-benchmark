@@ -20,6 +20,7 @@ import numpy as np
 import pandas as pd
 import seaborn as sns
 from scipy.optimize import linear_sum_assignment
+from scipy.stats import mannwhitneyu
 
 from segbench.constants import (
     CLUSTER_ANNOTATIONS,
@@ -39,14 +40,6 @@ DPI = 200
 PANEL_W = 9
 PANEL_H = 7
 
-DENSITY_CSV_KEY = {
-    "voronoi":          "10x native vs. Voronoi",
-    "voronoi_stardist": "10x native vs. Voronoi (StarDist)",
-    "voronoi_mesmer":   "10x native vs. Voronoi (Mesmer)",
-    "baysor":           "10x native vs. Baysor",
-    "baysor_prior_c08": "10x native vs. Baysor (prior 0.8)",
-    "baysor_prior_c10": "10x native vs. Baysor (prior 1.0)",
-}
 
 def _grid_dims(n: int) -> tuple[int, int]:
     ncols = min(n, 3)
@@ -241,8 +234,6 @@ def fig_density_vs_disagreement() -> None:
     _MATCHER_SUFFIXES = {"hungarian": "", "argmax": "_argmax"}
     for matcher_name, suffix in _MATCHER_SUFFIXES.items():
         matcher_label = "Hungarian (one-to-one)" if matcher_name == "hungarian" else "Argmax (many-to-one)"
-        summary_path = TABLES_DIR / f"density_disagreement_summary{suffix}.csv"
-        summary = pd.read_csv(summary_path, index_col="comparison") if summary_path.exists() else pd.DataFrame()
 
         comparisons = _available_comparisons()
         pairs = []
@@ -265,8 +256,12 @@ def fig_density_vs_disagreement() -> None:
             medians = df.groupby("disagree")["log_density"].median()
             ax.axvline(medians[0.0], color="#4C72B0", linestyle="--")
             ax.axvline(medians[1.0], color="#C44E52", linestyle="--")
-            csv_key = DENSITY_CSV_KEY.get(m)
-            p = summary.loc[csv_key, "p_value"] if not summary.empty and csv_key and csv_key in summary.index else float("nan")
+            agree_den = df.loc[df["disagree"] == 0.0, "log_density"].dropna()
+            disagree_den = df.loc[df["disagree"] == 1.0, "log_density"].dropna()
+            if len(agree_den) > 1 and len(disagree_den) > 1:
+                _, p = mannwhitneyu(agree_den, disagree_den, alternative="two-sided")
+            else:
+                p = float("nan")
             ax.set_title(f"10x native vs. {label}", fontweight="bold")
             ax.text(0.04, 0.94, f"p = {p:.1e}", transform=ax.transAxes,
                     va="top", ha="left",
@@ -347,8 +342,8 @@ def fig_pca_umap() -> None:
             if not dt_path.exists():
                 continue
             dt = pd.read_csv(dt_path)
-            aligned = dt.set_index("id_b")["label_b"].astype(str)
-            color_col = emb.index.astype(str).to_series().map(aligned).fillna("unmatched")
+            id_to_label = dict(zip(dt["id_b"].astype(str), dt["label_b"].astype(str)))
+            color_col = emb.index.astype(str).map(id_to_label).fillna("unmatched")
             out = umap_dir / f"umap_{method}_{alg}.png"
             _save_single_umap(emb, color_col, palette,
                               f"{label} ({alg}, {n_clusters_method} clusters)", out)

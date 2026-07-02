@@ -380,12 +380,12 @@ def main() -> None:
             ari_matrix[j_m, i_m] = ari_val
             print(f"  {label_a} vs {label_b}: ARI = {ari_val:.3f}")
 
-    fig, ax = plt.subplots(figsize=(12, 10))
+    fig, ax = plt.subplots(figsize=(max(18, n * 0.75), max(16, n * 0.65)))
     im = ax.imshow(ari_matrix, cmap="YlOrRd", vmin=0, vmax=1)
     ax.set_xticks(range(n))
-    ax.set_xticklabels(method_labels, rotation=45, ha="right")
+    ax.set_xticklabels(method_labels, rotation=45, ha="right", fontsize=8)
     ax.set_yticks(range(n))
-    ax.set_yticklabels(method_labels)
+    ax.set_yticklabels(method_labels, fontsize=8)
 
     for i_m in range(n):
         for j_m in range(n):
@@ -490,7 +490,7 @@ def main() -> None:
         disp_by_ct[label] = ct_disp
 
     # --- violin: displacement by method ---
-    fig, ax = plt.subplots(figsize=(16, 8))
+    fig, ax = plt.subplots(figsize=(max(22, len(compare_methods) * 0.9), 9))
     labels_ordered = [l for l in [l for _, l in compare_methods]]
     data = [disp_by_method[l] for l in labels_ordered]
     parts = ax.violinplot(data, positions=range(len(labels_ordered)),
@@ -515,7 +515,7 @@ def main() -> None:
     # --- grouped bar: displacement by cell type ---
     n_ct = len(celltypes)
     n_meth = len(disp_by_ct)
-    fig, ax = plt.subplots(figsize=(18, 9))
+    fig, ax = plt.subplots(figsize=(max(20, n_ct * 1.5), 9))
     x_pos = np.arange(n_ct)
     width = 0.8 / max(n_meth, 1)
 
