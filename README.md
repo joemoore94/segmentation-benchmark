@@ -5,7 +5,7 @@ Most spatial transcriptomics workflows treat cell segmentation as a solved prepr
 **Question:** Which segmentation methods best preserve biological signal in spatial transcriptomics data?
 
 ![Cell type annotation across segmentation methods](results/figures/celltype_spatial_by_method.png)
-*Five representative methods over the same 2mm × 2mm ROI. Baysor without a prior (rightmost) suppresses luminal identity in stromal-adjacent zones and drops the luminal epithelial fraction from 36% to 11%, while Voronoi (M) reproduces 10x native composition within 2 percentage points.*
+*Same tissue, five methods. Pink (luminal epithelial) concentrates in the ductal structures under most methods. Baysor without a prior (right) disperses it broadly through the stroma.*
 
 For complete analysis and extended results tables, see [FULL_PROJECT.md](FULL_PROJECT.md).
 
@@ -13,9 +13,9 @@ For complete analysis and extended results tables, see [FULL_PROJECT.md](FULL_PR
 
 ## Evaluation Framework
 
-Methods are evaluated along two orthogonal axes. The first is a **factorial design** that decomposes segmentation into nuclear detection × expansion strategy, cleanly separating detection quality from expansion choice. Four nuclear detectors (CellPose, StarDist, Mesmer, 10x Ranger) cross against five expansion families (geometric 10/20µm, Voronoi, watershed, Baysor PSC sweep), plus whole-cell NN methods (Cellpose cyto3, Mesmer WC) that bypass the factorial structure entirely.
+The evaluation has two parts. The first is a **factorial design**: each method is split into a nuclear detection step and a cell expansion step so the two can be measured independently. Four nuclear detectors (CellPose, StarDist, Mesmer, 10x Ranger) are paired with five expansion strategies (geometric 10/20µm, Voronoi, watershed, Baysor PSC sweep). Whole-cell NN methods (Cellpose cyto3, Mesmer WC) are tested separately.
 
-The second axis is a **three-anchor benchmark** that avoids privileging any single reference:
+The second is a **three-anchor benchmark**:
 
 | Anchor | Information source | Strength | Blind spot |
 | --- | --- | --- | --- |
