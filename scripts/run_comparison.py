@@ -66,12 +66,10 @@ OPTIONAL_METHODS_10X = [
     "watershed_10x", "watershed_stardist", "watershed_mesmer",
     "cellpose_cyto3", "cellpose_cyto3_eosin", "cellpose_cyto3_density",
     "mesmer_wholecell_eosin", "mesmer_wholecell_density",
-    "bidcell", "segger",
 ]
 
 # --anchor he: includes 10x_native as a regular comparison entry (it's not
-# the anchor here); excludes mesmer_wholecell_eosin (that IS the anchor) and
-# bidcell/segger (never added to the H&E comparison in the original script).
+# the anchor here); excludes mesmer_wholecell_eosin (that IS the anchor).
 METHODS_HE = [
     "10x_native", "cellpose", "stardist", "mesmer", "10x_ranger",
     "voronoi", "voronoi_stardist", "voronoi_mesmer", "voronoi_10x_ranger",

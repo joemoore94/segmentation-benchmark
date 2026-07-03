@@ -56,8 +56,6 @@ METHODS = [
     ("baysor_stardist_prior_c10",     "adata_baysor_stardist_prior_c10.h5ad"),
     ("baysor_mesmer_prior_c10",       "adata_baysor_mesmer_prior_c10.h5ad"),
     ("baysor_10x_ranger_prior_c10",   "adata_baysor_10x_ranger_prior_c10.h5ad"),
-    ("bidcell",           "adata_bidcell.h5ad"),
-    ("segger",            "adata_segger.h5ad"),
     ("watershed_10x",           "adata_watershed_10x.h5ad"),
     ("cellpose_cyto3_density",  "adata_cellpose_cyto3_density.h5ad"),
     ("mesmer_wholecell_density", "adata_mesmer_wholecell_density.h5ad"),

@@ -59,7 +59,7 @@ CELL_TYPE_MARKERS: dict[str, list[str]] = {
 _ALL_COMPARISONS = [
     "cellpose", "stardist", "mesmer",
     "voronoi", "voronoi_stardist", "voronoi_mesmer",
-    "baysor", "baysor_prior_c08", "baysor_prior_c10", "baysor_stardist_prior_c10", "baysor_mesmer_prior_c10", "bidcell", "segger",
+    "baysor", "baysor_prior_c08", "baysor_prior_c10", "baysor_stardist_prior_c10", "baysor_mesmer_prior_c10",
     "watershed_10x", "cellpose_cyto3_density", "mesmer_wholecell_density",
 ]
 COMPARISONS = [(k, METHOD_LABELS[k], METHOD_COLORS[k]) for k in _ALL_COMPARISONS]

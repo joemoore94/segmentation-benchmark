@@ -80,8 +80,6 @@ METHOD_COLORS: dict[str, str] = {
     "cellpose_cyto3_density":        "#FF8787",
     "mesmer_wholecell_eosin":        "#E5A100",
     "mesmer_wholecell_density":      "#FFD43B",
-    "bidcell":                      "#E377C2",
-    "segger":           "#C49C94",
 }
 
 METHOD_LABELS: dict[str, str] = {
@@ -118,8 +116,6 @@ METHOD_LABELS: dict[str, str] = {
     "cellpose_cyto3_density":        "Cellpose cyto3 (DAPI+density)",
     "mesmer_wholecell_eosin":        "Mesmer WC (DAPI+eosin)",
     "mesmer_wholecell_density":      "Mesmer WC (DAPI+density)",
-    "bidcell":                      "BIDCell",
-    "segger":           "Segger",
 }
 
 METHOD_FAMILIES: dict[str, str] = {
@@ -156,8 +152,6 @@ METHOD_FAMILIES: dict[str, str] = {
     "cellpose_cyto3_density":        "Whole-cell NN",
     "mesmer_wholecell_eosin":        "Whole-cell NN",
     "mesmer_wholecell_density":      "Whole-cell NN",
-    "bidcell":                      "Multimodal",
-    "segger":           "Multimodal",
 }
 
 NUCLEAR_ONLY: set[str] = {"cellpose", "stardist", "mesmer", "10x_ranger"}

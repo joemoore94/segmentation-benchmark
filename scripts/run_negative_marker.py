@@ -88,9 +88,6 @@ _ALL_METHODS = [
     ("cellpose_cyto3_density",       "adata_cellpose_cyto3_density.h5ad"),
     ("mesmer_wholecell_eosin",       "adata_mesmer_wholecell_eosin.h5ad"),
     ("mesmer_wholecell_density",     "adata_mesmer_wholecell_density.h5ad"),
-    # Others — skipped if not present on disk
-    ("bidcell",                      "adata_bidcell.h5ad"),
-    ("segger",                       "adata_segger.h5ad"),
 ]
 
 
