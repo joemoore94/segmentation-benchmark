@@ -99,45 +99,47 @@ The bleed analysis scores T cells by mean expression of CAF marker genes and map
 
 ---
 
+## Three repos
+
+This project is split across three repos, connected only through a shared, non-git `data/` folder in the workspace:
+
+- [spatial-segmentation-images](../spatial-segmentation-images) — raw Xenium bundle + H&E in, per-method label masks out. Owns the heavy multi-toolchain environment (conda + Docker + a separate TensorFlow env + Julia).
+- [spatial-segmentation-core](../spatial-segmentation-core) — masks + raw transcripts in, one frozen `SpatialData` `.zarr` object per method out. No PyTorch/TensorFlow.
+- **spatial-segmentation-analysis** (this repo) — `SpatialData` in, comparison tables + figures + PDF report out. The lightest environment of the three: no image-processing library at all.
+
 ## Repo Layout
 
 ```text
-segmentation-benchmark/
-├── environment.yml          # conda env (CellPose, Scanpy, Squidpy, SpatialData, ...)
-├── data/
-│   ├── raw/                 # downloaded Xenium bundle (gitignored)
-│   └── processed/           # cropped ROI + derived files (gitignored)
-├── src/segbench/
+spatial-segmentation-analysis/
+├── environment.yml          # conda env (scanpy, squidpy, spatialdata, scikit-learn, ...)
+├── reference_data/          # scRNA-seq companion (GSE243275), tracked in git — small and needed for the B3 anchor
+├── data -> ../data          # shared workspace data (SpatialData .zarr stores), gitignored
+├── src/segan/
 │   ├── constants.py         # method metadata, cell-type annotations, negative marker pairs
-│   ├── io.py                # load Xenium bundle, ROI cropping
-│   ├── segmentation/        # per-method wrappers (CellPose, StarDist, Mesmer, Baysor)
-│   ├── quantify.py          # transcript aggregation -> per-cell AnnData
+│   ├── load.py              # load_method()/method_exists() — reads data/spatialdata/<method>.zarr
 │   ├── compare.py           # cross-method comparison metrics
 │   ├── spatial.py           # spatial structure of disagreement
-│   └── style.py             # shared matplotlib theme
+│   ├── style.py             # shared matplotlib theme
+│   └── figure_qa.py         # pixel-heuristic figure QA (see TEST.md)
 ├── scripts/                 # CLI entry points
+│   └── dev/                 # one-off scripts with real behavioral divergence from run_comparison.py
 ├── results/{figures,tables}/
 └── tests/
 ```
 
 ## Environment Setup
 
-The project uses three toolchains: a main conda env for CellPose + Scanpy/Squidpy/SpatialData, a separate env for StarDist (TensorFlow-based), and Julia for Baysor. Mesmer runs via Docker.
-
 ```bash
-# Main env
-conda env create -f environment.yml && conda activate segbench
-
-# StarDist (separate env)
-conda create -n stardist python=3.10
-conda run -n stardist pip install stardist tensorflow-cpu
-
-# Mesmer
-docker pull vanvalenlab/deepcell-applications:latest
-
-# Baysor (Julia 1.10)
-juliaup add 1.10
-julia +1.10 -e 'using Pkg; Pkg.add(PackageSpec(url="https://github.com/kharchenkolab/Baysor.git", rev="v0.7.1")); Pkg.build("Baysor")'
+conda env create -f environment.yml && conda activate segan
 ```
 
-See [`scripts/run_mesmer.sh`](scripts/run_mesmer.sh) and [`scripts/run_baysor.sh`](scripts/run_baysor.sh) for Docker and Julia invocations.
+No Docker, no separate TensorFlow env, no Julia — those live in spatial-segmentation-images. This repo only reads `.zarr` stores spatial-segmentation-core already produced.
+
+## Running
+
+```bash
+snakemake --cores 4          # everything the Snakefile currently covers
+snakemake -n                 # dry run
+```
+
+Several stages (resolution sensitivity, spatial disagreement, sensitivity/drivers, pairwise consensus/marker recovery) aren't yet wired in as Snakemake rules — see the Snakefile's trailing comment for which scripts to run directly.

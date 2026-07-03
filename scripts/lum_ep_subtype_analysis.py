@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 import scanpy as sc
 
-from segbench.constants import CLUSTER_ANNOTATIONS
+from segan.constants import CLUSTER_ANNOTATIONS
 
 DATA = Path(__file__).resolve().parents[1] / "data" / "processed" / "roi"
 RESULTS = Path(__file__).resolve().parents[1] / "results"
@@ -36,7 +36,7 @@ def preprocess(adata: ad.AnnData, resolution: float = 1.0) -> ad.AnnData:
 
 
 # ── Load and cluster at reference resolution ─────────────────────────────
-raw = ad.read_h5ad(DATA / "adata_10x.h5ad")
+raw = load_method("10x_native")
 adata = preprocess(raw, resolution=1.0)
 sc.tl.umap(adata, random_state=0)
 

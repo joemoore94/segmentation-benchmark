@@ -22,7 +22,7 @@ Writes: results/figures/marker_recovery.png
 
 Usage::
 
-    conda run -n segbench python scripts/run_marker_recovery.py
+    conda run -n segan python scripts/run_marker_recovery.py
 """
 
 from __future__ import annotations
@@ -37,12 +37,12 @@ import pandas as pd
 import scipy.sparse as sp
 import seaborn as sns
 import scanpy as sc
-from segbench.constants import (
+from segan.constants import (
     CLUSTER_ANNOTATIONS, METHOD_COLORS, METHOD_LABELS, NUCLEAR_ONLY,
 )
-from segbench.style import apply_style
+from segan.style import apply_style
+from segan.load import load_method
 
-ROI_DIR = Path("data/processed/roi")
 TABLES  = Path("results/tables")
 FIGURES = Path("results/figures")
 
@@ -105,7 +105,7 @@ def main() -> None:
     apply_style()
 
     print("Loading 10x native and building cell type labels...")
-    adata_10x_raw = ad.read_h5ad(ROI_DIR / "adata_10x.h5ad")
+    adata_10x_raw = load_method("10x_native")
     adata_10x = adata_10x_raw.copy()
     sc.pp.normalize_total(adata_10x)
     sc.pp.log1p(adata_10x)
@@ -138,7 +138,7 @@ def main() -> None:
         dtable = pd.read_csv(path)
         id_b_from_a = dict(zip(dtable["id_a"].astype(str), dtable["id_b"].astype(str)))
 
-        adata_comp = ad.read_h5ad(ROI_DIR / f"adata_{method}.h5ad")
+        adata_comp = load_method(method)
         X_comp_lognorm = log_norm(adata_comp)
 
         for cell_type, markers in CELL_TYPE_MARKERS.items():

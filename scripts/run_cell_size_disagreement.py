@@ -19,7 +19,7 @@ Writes: results/figures/cell_size_disagreement.png
 
 Usage::
 
-    conda run -n segbench python scripts/run_cell_size_disagreement.py
+    conda run -n segan python scripts/run_cell_size_disagreement.py
 """
 
 from __future__ import annotations
@@ -32,10 +32,10 @@ import numpy as np
 import pandas as pd
 import seaborn as sns
 from scipy.stats import mannwhitneyu
-from segbench.constants import METHOD_COLORS, METHOD_FAMILIES, METHOD_LABELS, NUCLEAR_ONLY
-from segbench.style import apply_style
+from segan.constants import METHOD_COLORS, METHOD_FAMILIES, METHOD_LABELS, NUCLEAR_ONLY
+from segan.style import apply_style
+from segan.load import load_method
 
-ROI_DIR = Path("data/processed/roi")
 TABLES  = Path("results/tables")
 FIGURES = Path("results/figures")
 
@@ -67,7 +67,7 @@ def main() -> None:
     apply_style()
 
     print("Loading 10x native AnnData...")
-    adata_10x = ad.read_h5ad(ROI_DIR / "adata_10x.h5ad")
+    adata_10x = load_method("10x_native")
 
     _MATCHER_SUFFIXES = {"hungarian": "", "argmax": "_argmax"}
     for matcher_name, suffix in _MATCHER_SUFFIXES.items():

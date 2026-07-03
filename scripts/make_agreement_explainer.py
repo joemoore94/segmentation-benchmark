@@ -10,7 +10,7 @@ Layout (7 rows × 2 columns):
 
 Usage::
 
-    conda run -n segbench python scripts/make_agreement_explainer.py
+    conda run -n segan python scripts/make_agreement_explainer.py
 """
 
 from __future__ import annotations
@@ -23,17 +23,17 @@ import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
 import pandas as pd
 import scanpy as sc
-from segbench.constants import CELLTYPE_COLORS, CLUSTER_ANNOTATIONS, COMPARISON_ORDER
-from segbench.style import apply_style
+from segan.constants import CELLTYPE_COLORS, CLUSTER_ANNOTATIONS, COMPARISON_ORDER
+from segan.style import apply_style
+from segan.load import load_method
 
-ROI_DIR = Path("data/processed/roi")
 TABLES  = Path("results/tables")
 FIGURES = Path("results/figures")
 
 
 def recluster_10x() -> ad.AnnData:
     sc.settings.verbosity = 0
-    adata = ad.read_h5ad(ROI_DIR / "adata_10x.h5ad")
+    adata = load_method("10x_native")
     sc.pp.normalize_total(adata)
     sc.pp.log1p(adata)
     sc.pp.pca(adata, n_comps=30, random_state=0)

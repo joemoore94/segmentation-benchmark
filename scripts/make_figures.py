@@ -5,7 +5,7 @@ AnnData in ``data/processed/roi/`` and writes PNGs to ``results/figures/``.
 
 Usage::
 
-    conda run -n segbench python scripts/make_figures.py
+    conda run -n segan python scripts/make_figures.py
 """
 
 from __future__ import annotations
@@ -13,7 +13,6 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
-import anndata as ad
 import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
 import numpy as np
@@ -22,17 +21,16 @@ import seaborn as sns
 from scipy.optimize import linear_sum_assignment
 from scipy.stats import mannwhitneyu
 
-from segbench.constants import (
+from segan.constants import (
     CLUSTER_ANNOTATIONS,
     COMPARISON_ORDER,
     MAIN_METHODS,
     METHOD_COLORS,
     METHOD_LABELS,
+    PIXEL_SIZE,
 )
-from segbench.io import PIXEL_SIZE
-from segbench.style import apply_style
-
-ROI_DIR = Path("data/processed/roi")
+from segan.load import load_method, method_exists
+from segan.style import apply_style
 TABLES_DIR = Path("results/tables")
 FIGURES_DIR = Path("results/figures")
 
@@ -69,18 +67,17 @@ def _make_grid(n: int, sharex: bool = False, sharey: bool = False):
 
 def fig_nuclear_mask_sizes() -> None:
     apply_style()
-    adata_cellpose = ad.read_h5ad(ROI_DIR / "adata_cellpose.h5ad")
-    adata_stardist = ad.read_h5ad(ROI_DIR / "adata_stardist.h5ad")
-    adata_mesmer = ad.read_h5ad(ROI_DIR / "adata_mesmer.h5ad")
+    adata_cellpose = load_method("cellpose")
+    adata_stardist = load_method("stardist")
+    adata_mesmer = load_method("mesmer")
 
     nuclear_methods = [
         ("cellpose", adata_cellpose),
         ("stardist", adata_stardist),
         ("mesmer",   adata_mesmer),
     ]
-    ranger_path = ROI_DIR / "adata_10x_ranger.h5ad"
-    if ranger_path.exists():
-        nuclear_methods.append(("10x_ranger", ad.read_h5ad(ranger_path)))
+    if method_exists("10x_ranger"):
+        nuclear_methods.append(("10x_ranger", load_method("10x_ranger")))
 
     fig, ax = plt.subplots(figsize=(14, 10))
     for key, adata_nuc in nuclear_methods:
@@ -101,11 +98,9 @@ def fig_transcripts_per_cell() -> None:
     counts = pd.read_csv(TABLES_DIR / "cell_counts.csv", index_col="method")
     methods = [m for m in MAIN_METHODS if m in counts.index]
 
-    FILE_KEY = {"10x_native": "10x"}
     adatas = {}
     for m in methods:
-        fname = f"adata_{FILE_KEY.get(m, m)}.h5ad"
-        adatas[m] = ad.read_h5ad(ROI_DIR / fname)
+        adatas[m] = load_method(m)
 
     transcripts_by_method = {
         m: np.asarray(adatas[m].X.sum(axis=1)).ravel()

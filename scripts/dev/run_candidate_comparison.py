@@ -14,53 +14,49 @@ Expected candidates (any subset that exists will be tested):
 
 Usage::
 
-    conda run -n segbench python scripts/run_candidate_comparison.py
+    conda run -n segan python scripts/run_candidate_comparison.py
 """
 
 from __future__ import annotations
 
-from pathlib import Path
-
-import anndata as ad
 import pandas as pd
 
-from segbench.compare import (
+from segan.compare import (
     cell_type_agreement,
     cluster_cell_types,
     match_cells_by_centroid,
     match_cluster_labels,
 )
-from segbench.constants import TOTAL_TRANSCRIPTS_FULL_ROI
-from segbench.spatial import disagreement_table, disagreement_spatial_structure
+from segan.constants import TOTAL_TRANSCRIPTS_FULL_ROI
+from segan.load import load_method, method_exists
+from segan.spatial import disagreement_table, disagreement_spatial_structure
 
-ROI_DIR = Path("data/processed/roi")
 MAX_MATCH_DIST = 10.0
 
 CANDIDATES = {
-    "exp10um": "adata_cellpose_exp10um.h5ad",
-    "exp20um": "adata_cellpose_exp20um.h5ad",
-    "voronoi": "adata_voronoi.h5ad",
-    "baysor_prior_c05": "adata_baysor_prior_c05.h5ad",
-    "baysor_prior_c08": "adata_baysor_prior_c08.h5ad",
+    "exp10um": "cellpose_exp10um",
+    "exp20um": "cellpose_exp20um",
+    "voronoi": "voronoi",
+    "baysor_prior_c05": "baysor_prior_c05",
+    "baysor_prior_c08": "baysor_prior_c08",
 }
 
 
 def main() -> None:
-    adata_10x = ad.read_h5ad(ROI_DIR / "adata_10x.h5ad")
+    adata_10x = load_method("10x_native")
     print(f"10x native: {adata_10x.n_obs} cells")
 
     print("\nClustering 10x native (anchor)...")
     labels_10x = cluster_cell_types(adata_10x, seed=0)
 
     rows = []
-    for name, fname in CANDIDATES.items():
-        path = ROI_DIR / fname
-        if not path.exists():
-            print(f"\n{name}: {fname} not found, skipping")
+    for name, key in CANDIDATES.items():
+        if not method_exists(key):
+            print(f"\n{name}: {key} not found, skipping")
             continue
 
         print(f"\n=== {name} ===")
-        adata = ad.read_h5ad(path)
+        adata = load_method(key)
         n_cells = adata.n_obs
         n_tx = int(adata.X.sum())
         capture = n_tx / TOTAL_TRANSCRIPTS_FULL_ROI

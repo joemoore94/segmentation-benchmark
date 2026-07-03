@@ -15,7 +15,7 @@ tissue markers (Janesick et al. 2023), then:
 
 Usage::
 
-    conda run -n segbench python scripts/annotate_clusters.py
+    conda run -n segan python scripts/annotate_clusters.py
 """
 
 from __future__ import annotations
@@ -28,10 +28,10 @@ import numpy as np
 import pandas as pd
 import scanpy as sc
 import seaborn as sns
-from segbench.constants import CELLTYPE_COLORS, CLUSTER_ANNOTATIONS
-from segbench.style import apply_style
+from segan.constants import CELLTYPE_COLORS, CLUSTER_ANNOTATIONS
+from segan.style import apply_style
+from segan.load import load_method
 
-ROI_DIR = Path("data/processed/roi")
 TABLES_DIR = Path("results/tables")
 FIGURES_DIR = Path("results/figures")
 
@@ -50,7 +50,7 @@ PLOT_COMPARISONS = [c for c in COMPARISONS if c[0] not in ("cellpose", "stardist
 
 
 def build_annotated_adata() -> ad.AnnData:
-    adata = ad.read_h5ad(ROI_DIR / "adata_10x.h5ad")
+    adata = load_method("10x_native")
     sc.settings.verbosity = 0
     sc.pp.normalize_total(adata)
     sc.pp.log1p(adata)

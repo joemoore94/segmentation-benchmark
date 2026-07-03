@@ -13,7 +13,7 @@ writes ``results/tables/10x_log_density.csv`` and
 
 Usage::
 
-    conda run -n segbench python scripts/run_density_disagreement.py
+    conda run -n segan python scripts/run_density_disagreement.py
 """
 
 from __future__ import annotations
@@ -25,9 +25,9 @@ import mellon
 import pandas as pd
 import scanpy as sc
 from scipy.stats import mannwhitneyu
-from segbench.constants import METHOD_LABELS
+from segan.constants import METHOD_LABELS
+from segan.load import load_method
 
-ROI_DIR = Path("data/processed/roi")
 TABLES_DIR = Path("results/tables")
 
 _METHODS = [
@@ -55,7 +55,7 @@ def compute_log_density(adata: ad.AnnData, seed: int = 0) -> pd.Series:
 def main() -> None:
     TABLES_DIR.mkdir(parents=True, exist_ok=True)
 
-    adata_10x = ad.read_h5ad(ROI_DIR / "adata_10x.h5ad")
+    adata_10x = load_method("10x_native")
     print(f"Estimating 10x native cell-state density with Mellon ({adata_10x.n_obs} cells)...")
     log_density = compute_log_density(adata_10x)
     log_density.to_csv(TABLES_DIR / "10x_log_density.csv")

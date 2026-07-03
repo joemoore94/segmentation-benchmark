@@ -11,7 +11,7 @@ Writes: results/tables/annotation_evidence.csv
 
 Usage::
 
-    conda run -n segbench python scripts/annotate_cell_types.py
+    conda run -n segan python scripts/annotate_cell_types.py
 """
 
 from __future__ import annotations
@@ -24,10 +24,10 @@ import pandas as pd
 import scanpy as sc
 import seaborn as sns
 
-from segbench.constants import CLUSTER_ANNOTATIONS
-from segbench.style import apply_style
+from segan.constants import CLUSTER_ANNOTATIONS
+from segan.style import apply_style
+from segan.load import load_method
 
-ROI_DIR = Path("data/processed/roi")
 TABLES = Path("results/tables")
 FIGURES = Path("results/figures")
 DPI = 200
@@ -53,7 +53,7 @@ CANONICAL_MARKERS: dict[str, list[str]] = {
 
 
 def load_and_cluster() -> ad.AnnData:
-    adata = ad.read_h5ad(ROI_DIR / "adata_10x.h5ad")
+    adata = load_method("10x_native")
     sc.settings.verbosity = 0
     sc.pp.normalize_total(adata)
     sc.pp.log1p(adata)

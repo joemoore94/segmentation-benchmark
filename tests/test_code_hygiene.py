@@ -17,10 +17,10 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC_DIR = ROOT / "src" / "segbench"
+SRC_DIR = ROOT / "src" / "segan"
 SCRIPTS_DIR = ROOT / "scripts"
 
-ALL_PY = sorted(SRC_DIR.rglob("*.py")) + sorted(SCRIPTS_DIR.glob("*.py"))
+ALL_PY = sorted(SRC_DIR.rglob("*.py")) + sorted(SCRIPTS_DIR.rglob("*.py"))
 
 
 def _read(p: Path) -> str:
@@ -131,8 +131,11 @@ def test_no_superseded_scripts():
     """Scripts that have been replaced by a more general version should not exist."""
     superseded = {
         "add_cellpose_prior.py": "add_nuclear_prior.py",
+        "run_comparison_he_anchor.py": "run_comparison.py (--anchor he)",
+        "run_mesmer_comparison.py": "run_comparison.py (--anchor 10x --methods mesmer)",
+        "run_voronoi_mesmer_comparison.py": "run_comparison.py (--anchor 10x --methods voronoi_mesmer)",
     }
     for old, replacement in superseded.items():
         assert not (SCRIPTS_DIR / old).exists(), (
-            f"scripts/{old} is superseded by scripts/{replacement} — delete it"
+            f"scripts/{old} is superseded by {replacement} — delete it"
         )

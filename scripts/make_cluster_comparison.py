@@ -9,7 +9,7 @@ Writes: results/figures/clustering_agreement.png
 
 Usage::
 
-    conda run -n segbench python scripts/make_cluster_comparison.py
+    conda run -n segan python scripts/make_cluster_comparison.py
 """
 
 from __future__ import annotations
@@ -20,8 +20,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from segbench.constants import METHOD_LABELS
-from segbench.style import apply_style
+from segan.constants import METHOD_LABELS
+from segan.style import apply_style
 
 TABLES_DIR = Path("results/tables")
 FIGURES = Path("results/figures")

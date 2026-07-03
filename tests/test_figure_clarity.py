@@ -1,6 +1,6 @@
 """Automated clarity checks for every figure committed under results/figures/.
 
-This is a coarse safety net (see segbench.figure_qa) — it catches clipped
+This is a coarse safety net (see segan.figure_qa) — it catches clipped
 labels, blank renders, and undersized exports, but does not substitute for
 actually looking at a figure. See TEST.md for the full plot-review workflow.
 """
@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from segbench.figure_qa import check_saved_figure
+from segan.figure_qa import check_saved_figure
 
 ROOT = Path(__file__).resolve().parent.parent
 FIGURES_DIR = ROOT / "results" / "figures"

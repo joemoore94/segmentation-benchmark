@@ -12,7 +12,7 @@ Writes: results/figures/pseudobulk_correlation.png      (cell-type level)
 
 Usage::
 
-    conda run -n segbench python scripts/run_pseudobulk_correlation.py
+    conda run -n segan python scripts/run_pseudobulk_correlation.py
 """
 
 from __future__ import annotations
@@ -27,12 +27,12 @@ import scipy.sparse as sp
 import seaborn as sns
 import scanpy as sc
 from scipy.stats import pearsonr
-from segbench.constants import (
+from segan.constants import (
     CLUSTER_ANNOTATIONS, METHOD_COLORS, METHOD_LABELS, NUCLEAR_ONLY,
 )
-from segbench.style import apply_style
+from segan.style import apply_style
+from segan.load import load_method
 
-ROI_DIR = Path("data/processed/roi")
 TABLES  = Path("results/tables")
 FIGURES = Path("results/figures")
 
@@ -76,7 +76,7 @@ def main() -> None:
     apply_style()
 
     print("Loading 10x native and building cell type labels...")
-    adata_10x = ad.read_h5ad(ROI_DIR / "adata_10x.h5ad")
+    adata_10x = load_method("10x_native")
     sc.pp.normalize_total(adata_10x)
     sc.pp.log1p(adata_10x)
     sc.pp.pca(adata_10x, n_comps=30, random_state=0)
@@ -85,7 +85,7 @@ def main() -> None:
     cell_type_labels = adata_10x.obs["leiden"].map(CLUSTER_ANNOTATIONS)
 
     # Reload raw counts for pseudobulk
-    adata_10x_raw = ad.read_h5ad(ROI_DIR / "adata_10x.h5ad")
+    adata_10x_raw = load_method("10x_native")
 
     # 10x-native pseudobulk per cell type
     ref_pseudobulk: dict[str, np.ndarray] = {}
@@ -106,7 +106,7 @@ def main() -> None:
         dtable = pd.read_csv(path)
         id_b_from_a = dict(zip(dtable["id_a"].astype(str), dtable["id_b"].astype(str)))
 
-        adata_comp = ad.read_h5ad(ROI_DIR / f"adata_{method}.h5ad")
+        adata_comp = load_method(method)
 
         # Shared genes for fair comparison
         shared = adata_10x_raw.var_names.intersection(adata_comp.var_names)
@@ -214,7 +214,7 @@ def main() -> None:
             continue
         dtable = pd.read_csv(path)
         id_b_from_a = dict(zip(dtable["id_a"].astype(str), dtable["id_b"].astype(str)))
-        adata_comp = ad.read_h5ad(ROI_DIR / f"adata_{method}.h5ad")
+        adata_comp = load_method(method)
         shared = adata_10x_raw.var_names.intersection(adata_comp.var_names)
         comp_gene_pos = {g: i for i, g in enumerate(adata_comp.var_names)}
         shared_ref_idx = [ref_gene_pos[g] for g in shared]

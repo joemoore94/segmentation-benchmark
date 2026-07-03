@@ -13,7 +13,7 @@ methods that have cell_type_confusion_10x_*.csv files.
 
 Usage::
 
-    conda run -n segbench python scripts/run_comparison_new_methods.py
+    conda run -n segan python scripts/run_comparison_new_methods.py
 """
 
 from __future__ import annotations
@@ -21,10 +21,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import anndata as ad
 import pandas as pd
 
-from segbench.compare import (
+from segan.compare import (
     cell_type_agreement,
     cluster_cell_types,
     cluster_embedding,
@@ -33,26 +32,26 @@ from segbench.compare import (
     match_cluster_labels,
     match_cluster_labels_argmax,
 )
-from segbench.constants import METHOD_LABELS
-from segbench.spatial import disagreement_spatial_structure, disagreement_table
+from segan.constants import METHOD_LABELS
+from segan.load import load_method, method_exists
+from segan.spatial import disagreement_spatial_structure, disagreement_table
 
-ROI_DIR = Path("data/processed/roi")
 TABLES_DIR = Path("results/tables")
 
 MAX_MATCH_DIST = 10.0
 
-# Methods missing their B1 comparison outputs — these are new adatas built
+# Methods missing their B1 comparison outputs — these are new methods built
 # since the initial run_comparison.py was last executed.
-MISSING_METHODS: list[tuple[str, str]] = [
-    ("baysor_prior_c05",     "adata_baysor_prior_c05.h5ad"),
-    ("stardist_exp10um",     "adata_stardist_exp10um.h5ad"),
-    ("stardist_exp20um",     "adata_stardist_exp20um.h5ad"),
-    ("mesmer_exp10um",       "adata_mesmer_exp10um.h5ad"),
-    ("mesmer_exp20um",       "adata_mesmer_exp20um.h5ad"),
-    ("10x_ranger_exp10um",   "adata_10x_ranger_exp10um.h5ad"),
-    ("10x_ranger_exp20um",   "adata_10x_ranger_exp20um.h5ad"),
-    ("watershed_stardist",   "adata_watershed_stardist.h5ad"),
-    ("watershed_mesmer",     "adata_watershed_mesmer.h5ad"),
+MISSING_METHODS: list[str] = [
+    "baysor_prior_c05",
+    "stardist_exp10um",
+    "stardist_exp20um",
+    "mesmer_exp10um",
+    "mesmer_exp20um",
+    "10x_ranger_exp10um",
+    "10x_ranger_exp20um",
+    "watershed_stardist",
+    "watershed_mesmer",
 ]
 
 
@@ -87,21 +86,20 @@ def main() -> None:
     TABLES_DIR.mkdir(parents=True, exist_ok=True)
 
     print("Loading 10x native anchor and computing Leiden clusters...")
-    adata_10x = ad.read_h5ad(ROI_DIR / "adata_10x.h5ad")
+    adata_10x = load_method("10x_native")
     labels_10x = cluster_cell_types(adata_10x, seed=0)
     print(f"  10x native: {adata_10x.n_obs} cells, {labels_10x.nunique()} clusters")
 
     summary_rows = []
 
-    for key, fname in MISSING_METHODS:
-        path = ROI_DIR / fname
-        if not path.exists():
-            print(f"\n  {key}: skipped (file not found)")
+    for key in MISSING_METHODS:
+        if not method_exists(key):
+            print(f"\n  {key}: skipped (not found)")
             continue
 
         label = METHOD_LABELS.get(key, key)
         print(f"\n=== 10x native vs. {label} ===")
-        adata_m = ad.read_h5ad(path)
+        adata_m = load_method(key)
 
         matches = match_cells_by_centroid(adata_10x, adata_m, max_dist=MAX_MATCH_DIST)
         matches.to_csv(TABLES_DIR / f"matches_10x_{key}.csv", index=False)

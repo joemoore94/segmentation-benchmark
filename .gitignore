@@ -1,8 +1,5 @@
-# Data (downloaded/derived - too large for git)
-data/raw/*
-data/processed/*
-!data/raw/.gitkeep
-!data/processed/.gitkeep
+# Shared workspace data (symlink to ../data, outside this repo)
+/data
 
 # Results that can be regenerated
 results/figures/*

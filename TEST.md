@@ -7,12 +7,12 @@ we've learned about testing this repo, not a static reference.
 ## Running the suite
 
 ```bash
-conda run -n segbench python -m pytest
+conda run -n segan python -m pytest
 ```
 
 Use `python -m pytest`, not the bare `pytest` command — on this machine `conda
-run -n segbench pytest` has intermittently resolved to a system Python
-outside the `segbench` env and failed with `ModuleNotFoundError: No module
+run -n segan pytest` has intermittently resolved to a system Python
+outside the `segan` env and failed with `ModuleNotFoundError: No module
 named 'numpy'`. `python -m pytest` always uses the interpreter you asked for.
 
 Run a single file or test the same way, e.g. `python -m pytest
@@ -24,12 +24,14 @@ tests/test_code_hygiene.py -v`.
   execution): no `sys.path` hacks, no unused imports, no hardcoded magic
   numbers duplicated outside `constants.py`, no invalid `NDArray[np.number]`
   annotations, no superseded/duplicate scripts.
-- **`test_io.py`, `test_quantify.py`, `test_compare.py`, `test_spatial.py`,
-  `test_segmentation_wrappers.py`, `test_cellpose_run.py`** — ordinary unit
-  tests against `src/segbench/*`, most using `tmp_path` fixtures or mocked
-  subprocess calls rather than real data.
+- **`test_compare.py`, `test_spatial.py`** — ordinary unit tests against
+  `src/segan/*`, most using `tmp_path` fixtures rather than real data.
+  (`test_io.py`, `test_quantify.py`, `test_segmentation_wrappers.py`,
+  `test_cellpose_run.py` moved to spatial-segmentation-images/
+  spatial-segmentation-core along with the code they test, when this repo
+  split off the image-processing and quantification layers.)
 - **`test_figure_clarity.py`** — parametrized over every PNG committed under
-  `results/figures/`, calling `segbench.figure_qa.check_saved_figure()` on
+  `results/figures/`, calling `segan.figure_qa.check_saved_figure()` on
   each. See below.
 
 ## Plot clarity: automated check + mandatory visual inspection
@@ -89,7 +91,7 @@ the real script once you've confirmed the fix in isolation.
 
 ## Adding a new figure-producing script
 
-Call `apply_style()` from `segbench.style` before plotting — it's the single
+Call `apply_style()` from `segan.style` before plotting — it's the single
 source of truth for fonts/sizes across every figure in this repo. Keep axis
 labels short (see lessons above). After running the script, `Read` every PNG
 it wrote, even the ones you didn't expect to change.

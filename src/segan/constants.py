@@ -1,6 +1,7 @@
 """Shared constants for the segmentation benchmark."""
 
 TOTAL_TRANSCRIPTS_FULL_ROI = 3_392_051
+PIXEL_SIZE = 0.2125  # microns per pixel (experiment.xenium); was segbench.io.PIXEL_SIZE
 
 # ---------------------------------------------------------------------------
 # Cell-type annotations

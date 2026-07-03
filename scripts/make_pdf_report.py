@@ -5,7 +5,7 @@ dynamically to fit their content.
 
 Usage::
 
-    conda run -n segbench python scripts/make_pdf_report.py
+    conda run -n segan python scripts/make_pdf_report.py
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ import numpy as np
 import pandas as pd
 from matplotlib.backends.backend_pdf import PdfPages
 
-from segbench.constants import (
+from segan.constants import (
     CLUSTER_ANNOTATIONS,
     METHOD_FAMILIES,
     METHOD_LABELS,
@@ -545,7 +545,7 @@ def section_3(pdf):
                           "Saved to results/tables/resolution_ari.csv.")
 
     # Generate 2-panel plots (disagreement + Moran's I only, no ARI)
-    from segbench.constants import METHOD_COLORS as _MC
+    from segan.constants import METHOD_COLORS as _MC
     resolutions = sorted(rs["resolution"].unique())
     tick_labels = {r: str(r) for r in [0.3, 0.5, 0.8, 1.0, 1.5, 2.0]}
 

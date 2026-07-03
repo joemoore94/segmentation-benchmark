@@ -7,7 +7,7 @@ readable at normal figure sizes.
 
 Usage::
 
-    conda run -n segbench python scripts/make_celltype_spatial.py
+    conda run -n segan python scripts/make_celltype_spatial.py
 """
 from __future__ import annotations
 
@@ -21,10 +21,10 @@ import pandas as pd
 import scanpy as sc
 
 REPO = Path(__file__).resolve().parents[1]
-ROI_DIR = REPO / "data" / "processed" / "roi"
 FIGURES = REPO / "results" / "figures"
 
-from segbench.style import apply_style
+from segan.load import load_method, method_exists
+from segan.style import apply_style
 
 CANONICAL_MARKERS: dict[str, list[str]] = {
     "Luminal epithelial": ["EPCAM", "KRT7", "KRT8", "GATA3", "ESR1", "PGR", "FOXA1", "MUC1", "ANKRD30A", "TACSTD2", "CCND1"],
@@ -40,7 +40,7 @@ CANONICAL_MARKERS: dict[str, list[str]] = {
 }
 
 PLOT_METHODS = [
-    ("10x",            "10x native"),
+    ("10x_native",     "10x native"),
     ("voronoi_mesmer", "Voronoi (M)"),
     ("baysor",         "Baysor"),
 ]
@@ -71,12 +71,10 @@ def main() -> None:
     adatas: dict[str, ad.AnnData] = {}
     available: list[tuple[str, str]] = []
     for key, label in PLOT_METHODS:
-        fname = "adata_10x.h5ad" if key == "10x" else f"adata_{key}.h5ad"
-        path = ROI_DIR / fname
-        if not path.exists():
+        if not method_exists(key):
             print(f"  {label}: skipped (not found)")
             continue
-        adatas[label] = ad.read_h5ad(path)
+        adatas[label] = load_method(key)
         available.append((key, label))
         print(f"  {label}: {adatas[label].n_obs} cells")
 

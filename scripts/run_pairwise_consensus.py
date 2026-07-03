@@ -14,7 +14,7 @@ Writes: results/figures/pairwise_consensus.png
 
 Usage::
 
-    conda run -n segbench python scripts/run_pairwise_consensus.py
+    conda run -n segan python scripts/run_pairwise_consensus.py
 """
 
 from __future__ import annotations
@@ -29,11 +29,10 @@ import numpy as np
 import pandas as pd
 import seaborn as sns
 
-from segbench.compare import cell_type_agreement, cluster_cell_types, match_cells_by_centroid
-from segbench.constants import METHOD_FAMILIES, METHOD_LABELS, NUCLEAR_ONLY
-from segbench.style import apply_style
-
-ROI_DIR = Path("data/processed/roi")
+from segan.compare import cell_type_agreement, cluster_cell_types, match_cells_by_centroid
+from segan.constants import METHOD_FAMILIES, METHOD_LABELS, NUCLEAR_ONLY
+from segan.load import load_method, method_exists
+from segan.style import apply_style
 TABLES  = Path("results/tables")
 FIGURES = Path("results/figures")
 
@@ -85,25 +84,24 @@ def main() -> None:
     print("Loading AnnData files...")
     adatas: dict[str, ad.AnnData] = {}
     available_methods = []
-    for key, fname in METHODS:
-        path = ROI_DIR / fname
-        if not path.exists():
-            print(f"  {METHOD_LABELS[key]}: skipped (file not found)")
+    for key, _fname in METHODS:
+        if not method_exists(key):
+            print(f"  {METHOD_LABELS[key]}: skipped (not found)")
             continue
         label = METHOD_LABELS[key]
-        adatas[label] = ad.read_h5ad(path)
-        available_methods.append((key, fname))
+        adatas[label] = load_method(key)
+        available_methods.append(key)
         print(f"  {label}: {adatas[label].n_obs} cells")
 
     print("\nClustering each method (Leiden resolution 1.0)...")
     labels: dict[str, pd.Series] = {}
-    for key, _ in available_methods:
+    for key in available_methods:
         label = METHOD_LABELS[key]
         labels[label] = cluster_cell_types(adatas[label], resolution=1.0, seed=0)
         labels[label].index = labels[label].index.astype(str)
         print(f"  {label}: {labels[label].nunique()} clusters")
 
-    method_labels = [METHOD_LABELS[k] for k, _ in available_methods]
+    method_labels = [METHOD_LABELS[k] for k in available_methods]
     n = len(method_labels)
     ari_matrix = np.full((n, n), np.nan)
     np.fill_diagonal(ari_matrix, 1.0)
@@ -131,7 +129,7 @@ def main() -> None:
 
     # ---------------------------------------------------------------- figure
     # Filter to non-nuclear methods for the clustermap (CSV retains all).
-    plot_labels = [METHOD_LABELS[k] for k, _ in available_methods if k not in NUCLEAR_ONLY]
+    plot_labels = [METHOD_LABELS[k] for k in available_methods if k not in NUCLEAR_ONLY]
     plot_ari = ari_df.loc[plot_labels, plot_labels]
     n_plot = len(plot_labels)
 
@@ -143,7 +141,7 @@ def main() -> None:
 
     # Prepare family colors for tick labels
     label_to_family = {METHOD_LABELS[k]: METHOD_FAMILIES[k]
-                       for k, _ in available_methods if k not in NUCLEAR_ONLY}
+                       for k in available_methods if k not in NUCLEAR_ONLY}
 
     # Build clustermap with family-colored tick labels
     g = sns.clustermap(

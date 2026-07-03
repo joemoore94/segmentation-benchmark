@@ -15,7 +15,7 @@ Writes: results/tables/negative_marker_violations.csv
 
 Usage::
 
-    conda run -n segbench python scripts/run_negative_marker.py
+    conda run -n segan python scripts/run_negative_marker.py
 """
 
 from __future__ import annotations
@@ -31,16 +31,15 @@ import scipy.sparse as sp
 import seaborn as sns
 from adjustText import adjust_text
 
-from segbench.constants import (
+from segan.constants import (
     METHOD_COLORS,
     METHOD_LABELS,
     NEGATIVE_PAIRS_TIER1,
     NEGATIVE_PAIRS_TIER2,
     NUCLEAR_ONLY,
 )
-from segbench.style import apply_style
-
-ROI_DIR = Path("data/processed/roi")
+from segan.load import load_method, method_exists
+from segan.style import apply_style
 TABLES = Path("results/tables")
 FIGURES = Path("results/figures")
 
@@ -150,14 +149,13 @@ def main() -> None:
     summary_rows = []
     detail_rows = []
 
-    for key, fname in _ALL_METHODS:
-        path = ROI_DIR / fname
-        if not path.exists():
-            print(f"  {METHOD_LABELS[key]}: skipped (file not found)")
+    for key, _fname in _ALL_METHODS:
+        if not method_exists(key):
+            print(f"  {METHOD_LABELS[key]}: skipped (not found)")
             continue
 
         label = METHOD_LABELS[key]
-        adata = ad.read_h5ad(path)
+        adata = load_method(key)
         print(f"\n=== {label} ({adata.n_obs} cells) ===")
 
         pair_df = score_method(adata, all_pairs)

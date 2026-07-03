@@ -10,7 +10,7 @@ Analysis levels:
   3. ARI between reference-space clusterings across methods
   4. Spatial validation: reference-space cluster labels mapped back to tissue
 
-Reads:  data/reference/scrna_3p_filtered_feature_bc_matrix.h5
+Reads:  reference_data/scrna_3p_filtered_feature_bc_matrix.h5
         data/processed/roi/adata_*.h5ad
 Writes: results/figures/ref_projection_umap.png
         results/figures/ref_projection_density.png
@@ -34,9 +34,9 @@ figure doesn't require redrawing (or recomputing) the other five:
 
 Usage::
 
-    conda run -n segbench python scripts/run_reference_projection.py
-    conda run -n segbench python scripts/run_reference_projection.py --recompute
-    conda run -n segbench python scripts/run_reference_projection.py --figure displacement
+    conda run -n segan python scripts/run_reference_projection.py
+    conda run -n segan python scripts/run_reference_projection.py --recompute
+    conda run -n segan python scripts/run_reference_projection.py --figure displacement
 """
 
 from __future__ import annotations
@@ -56,17 +56,16 @@ from scipy.stats import gaussian_kde
 from sklearn.decomposition import PCA
 from sklearn.metrics import adjusted_rand_score
 
-from segbench.constants import (
+from segan.constants import (
     CLUSTER_ANNOTATIONS,
     METHOD_COLORS as _MC,
     METHOD_LABELS as _ML,
     NUCLEAR_ONLY,
 )
-from segbench.compare import cluster_cell_types
-from segbench.style import apply_style
-
-ROI_DIR = Path("data/processed/roi")
-REF_PATH = Path("data/reference/scrna_3p_filtered_feature_bc_matrix.h5")
+from segan.compare import cluster_cell_types
+from segan.load import load_method, method_exists
+from segan.style import apply_style
+REF_PATH = Path("reference_data/scrna_3p_filtered_feature_bc_matrix.h5")
 FIGURES = Path("results/figures")
 TABLES_DIR = Path("results/tables")
 CACHE_PATH = Path("results/cache/ref_projection_analysis.pkl")
@@ -172,7 +171,7 @@ def _run_expensive_analysis(
     ref = ref[ref.obs["n_genes"] < 6000].copy()
     print(f"  After QC: {ref.n_obs} cells, {ref.n_vars} genes")
 
-    adata_10x_raw = ad.read_h5ad(ROI_DIR / "adata_10x.h5ad")
+    adata_10x_raw = load_method("10x_native")
     xenium_genes = sorted(set(adata_10x_raw.var_names))
 
     # ---------------------------------------------------------------- shared gene set
@@ -771,13 +770,13 @@ def main() -> None:
     available: list[tuple[str, str]] = []
     adatas_raw: dict[str, ad.AnnData] = {}
     for key, label in EXPANSION_METHODS:
-        path = ROI_DIR / f"adata_{key}.h5ad"
-        if path.exists():
-            adatas_raw[label] = ad.read_h5ad(path)
+        load_key = key if key != "10x" else "10x_native"  # see mc_key above
+        if method_exists(load_key):
+            adatas_raw[label] = load_method(load_key)
             available.append((key, label))
             print(f"  {label}: {adatas_raw[label].n_obs} cells")
         else:
-            print(f"  {label}: skipped (file not found)")
+            print(f"  {label}: skipped (not found)")
 
     if CACHE_PATH.exists() and not args.recompute:
         print(f"\nLoading cached analysis from {CACHE_PATH} (pass --recompute to redo it)...")

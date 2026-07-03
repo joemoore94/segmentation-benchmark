@@ -8,7 +8,7 @@ one ``local_morans_10x_*.csv`` per comparison to ``results/tables/``.
 
 Usage::
 
-    conda run -n segbench python scripts/run_local_morans.py
+    conda run -n segan python scripts/run_local_morans.py
 """
 
 from __future__ import annotations
@@ -17,8 +17,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from segbench.constants import METHOD_LABELS
-from segbench.spatial import local_morans_i, local_morans_i_cluster
+from segan.constants import METHOD_LABELS
+from segan.spatial import local_morans_i, local_morans_i_cluster
 
 TABLES_DIR = Path("results/tables")
 

@@ -1,7 +1,7 @@
 """Spatial structure of cross-method segmentation/cell-type disagreement.
 
-Given a set of matched cell pairs (from :func:`segbench.compare.match_cells_by_centroid`)
-and per-method cell-type labels (from :func:`segbench.compare.cluster_cell_types`),
+Given a set of matched cell pairs (from :func:`segan.compare.match_cells_by_centroid`)
+and per-method cell-type labels (from :func:`segan.compare.cluster_cell_types`),
 this module builds a per-cell "disagreement" indicator and tests whether it is
 spatially clustered (Moran's I) rather than randomly scattered across the tissue.
 """
@@ -88,9 +88,9 @@ def disagreement_table(
 ) -> pd.DataFrame:
     """Per-matched-pair cell-type agreement, with spatial coordinates.
 
-    ``matches`` is the output of :func:`segbench.compare.match_cells_by_centroid`
+    ``matches`` is the output of :func:`segan.compare.match_cells_by_centroid`
     (columns ``id_a``, ``id_b``, ``distance``). ``labels_a``/``labels_b`` are
-    per-cell cluster labels (e.g. from :func:`segbench.compare.cluster_cell_types`),
+    per-cell cluster labels (e.g. from :func:`segan.compare.cluster_cell_types`),
     indexed by ``adata_a``/``adata_b``'s ``obs_names``. Coordinates are taken
     from ``adata_a.obs[["centroid_x", "centroid_y"]]`` (the two methods'
     matched cells are colocated by construction).

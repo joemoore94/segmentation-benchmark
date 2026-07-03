@@ -8,7 +8,7 @@ Writes: results/figures/pipeline_diagram.png
 
 Usage::
 
-    conda run -n segbench python scripts/make_pipeline_diagram.py
+    conda run -n segan python scripts/make_pipeline_diagram.py
 """
 
 from __future__ import annotations

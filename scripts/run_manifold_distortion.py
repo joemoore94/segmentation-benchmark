@@ -17,14 +17,13 @@ Writes: results/figures/manifold_distortion.png
 
 Usage::
 
-    conda run -n segbench python scripts/run_manifold_distortion.py
+    conda run -n segan python scripts/run_manifold_distortion.py
 """
 
 from __future__ import annotations
 
 from pathlib import Path
 
-import anndata as ad
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
 import numpy as np
@@ -33,12 +32,12 @@ import scipy.sparse as sp
 from scipy.stats import gaussian_kde
 from sklearn.decomposition import PCA
 import umap as umap_lib
-from segbench.style import apply_style
+from segan.style import apply_style
 
 ROI_DIR = Path("data/processed/roi")
 FIGURES = Path("results/figures")
 
-from segbench.constants import METHOD_COLORS as _MC, METHOD_LABELS, NUCLEAR_ONLY
+from segan.constants import METHOD_COLORS as _MC, METHOD_LABELS, NUCLEAR_ONLY
 
 _ALL_METHODS = [
     "cellpose", "stardist", "mesmer",
@@ -85,12 +84,12 @@ def main() -> None:
     rng = np.random.default_rng(RANDOM_STATE)
 
     print("Loading AnnData files...")
-    adata_10x = ad.read_h5ad(ROI_DIR / "adata_10x.h5ad")
+    adata_10x = load_method("10x_native")
     available_methods = [(m, l) for m, l in METHODS if (ROI_DIR / f"adata_{m}.h5ad").exists()]
     for m, l in METHODS:
         if not (ROI_DIR / f"adata_{m}.h5ad").exists():
             print(f"  {l}: skipped (file not found)")
-    adatas = {label: ad.read_h5ad(ROI_DIR / f"adata_{m}.h5ad") for m, label in available_methods}
+    adatas = {label: load_method(m) for m, label in available_methods}
 
     # ---------------------------------------------------------------- shared gene set
     all_genes = set(adata_10x.var_names)

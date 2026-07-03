@@ -13,27 +13,26 @@ Writes: results/tables/resolution_sensitivity.csv
 
 Usage::
 
-    conda run -n segbench python scripts/run_resolution_sensitivity.py
+    conda run -n segan python scripts/run_resolution_sensitivity.py
 """
 
 from __future__ import annotations
 
 from pathlib import Path
 
-import anndata as ad
 import matplotlib.pyplot as plt
 import pandas as pd
 import scanpy as sc
 
-from segbench.compare import (
+from segan.compare import (
     cell_type_agreement,
     cluster_cell_types,
     match_cluster_labels,
     match_cluster_labels_argmax,
 )
-from segbench.constants import METHOD_COLORS as _MC, METHOD_LABELS, NUCLEAR_ONLY
-from segbench.spatial import disagreement_table, morans_i
-from segbench.style import apply_style
+from segan.constants import METHOD_COLORS as _MC, METHOD_LABELS, NUCLEAR_ONLY
+from segan.spatial import disagreement_table, morans_i
+from segan.style import apply_style
 
 ROI_DIR   = Path("data/processed/roi")
 TABLES    = Path("results/tables")
@@ -70,12 +69,12 @@ def main() -> None:
     apply_style()
 
     print("Loading AnnData files...")
-    adata_10x = ad.read_h5ad(ROI_DIR / "adata_10x.h5ad")
+    adata_10x = load_method("10x_native")
     available = [(m, l) for m, l in METHODS if (ROI_DIR / f"adata_{m}.h5ad").exists()]
     skipped = [(m, l) for m, l in METHODS if not (ROI_DIR / f"adata_{m}.h5ad").exists()]
     for m, l in skipped:
         print(f"  {l}: skipped (file not found)")
-    adatas = {m: ad.read_h5ad(ROI_DIR / f"adata_{m}.h5ad") for m, _ in available}
+    adatas = {m: load_method(m) for m, _ in available}
 
     print("Loading match tables...")
     matches = {

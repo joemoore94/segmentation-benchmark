@@ -4,13 +4,13 @@ A fast version of the section 4 computation from run_tangent_deviation.py,
 extended to all 29 methods. Skips the expensive Leiden-resolution sweep and
 pairwise matrix. Writes (and overwrites) celltype_centroid_distance.csv.
 
-Reads:  data/reference/scrna_3p_filtered_feature_bc_matrix.h5
+Reads:  reference_data/scrna_3p_filtered_feature_bc_matrix.h5
         data/processed/roi/adata_*.h5ad
 Writes: results/tables/celltype_centroid_distance.csv
         results/tables/celltype_centroid_distance_summary.csv
 
 Usage:
-    conda run -n segbench python scripts/compute_celltype_centroid_distances.py
+    conda run -n segan python scripts/compute_celltype_centroid_distances.py
 """
 from __future__ import annotations
 
@@ -23,9 +23,10 @@ import scanpy as sc
 import scipy.sparse as sp
 from sklearn.decomposition import PCA
 
+from segan.load import load_method, method_exists
+
 REPO = Path(__file__).resolve().parents[1]
-ROI_DIR = REPO / "data" / "processed" / "roi"
-REF_PATH = REPO / "data" / "reference" / "scrna_3p_filtered_feature_bc_matrix.h5"
+REF_PATH = REPO / "reference_data" / "scrna_3p_filtered_feature_bc_matrix.h5"
 TABLES = REPO / "results" / "tables"
 
 N_PCS = 30
@@ -76,7 +77,7 @@ METHODS = [
 ]
 
 try:
-    from segbench.constants import METHOD_LABELS
+    from segan.constants import METHOD_LABELS
 except ImportError:
     METHOD_LABELS = {k: k for k, _ in METHODS}
 
@@ -136,13 +137,12 @@ def main() -> None:
     print("\nLoading Xenium adatas...")
     adatas: dict[str, ad.AnnData] = {}
     available: list[tuple[str, str]] = []
-    for key, fname in METHODS:
-        path = ROI_DIR / fname
-        if not path.exists():
+    for key, _fname in METHODS:
+        if not method_exists(key):
             print(f"  {key}: skipped (not found)")
             continue
         label = METHOD_LABELS.get(key, key)
-        adatas[label] = ad.read_h5ad(path)
+        adatas[label] = load_method(key)
         available.append((key, label))
         print(f"  {label}: {adatas[label].n_obs} cells")
 

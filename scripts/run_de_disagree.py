@@ -15,7 +15,7 @@ Reads ``data/processed/roi/adata_10x.h5ad`` and the per-comparison
 
 Usage::
 
-    conda run -n segbench python scripts/run_de_disagree.py
+    conda run -n segan python scripts/run_de_disagree.py
 """
 
 from __future__ import annotations
@@ -25,9 +25,9 @@ from pathlib import Path
 import anndata as ad
 import pandas as pd
 import scanpy as sc
-from segbench.constants import METHOD_LABELS
+from segan.constants import METHOD_LABELS
+from segan.load import load_method
 
-ROI_DIR = Path("data/processed/roi")
 TABLES_DIR = Path("results/tables")
 
 _METHODS = [
@@ -71,7 +71,7 @@ def run_de(adata_full: ad.AnnData, disagreement: pd.DataFrame, label: str) -> pd
 
 def main() -> None:
     TABLES_DIR.mkdir(parents=True, exist_ok=True)
-    adata_10x = ad.read_h5ad(ROI_DIR / "adata_10x.h5ad")
+    adata_10x = load_method("10x_native")
 
     _MATCHER_SUFFIXES = {"hungarian": "", "argmax": "_argmax"}
     for matcher_name, suffix in _MATCHER_SUFFIXES.items():

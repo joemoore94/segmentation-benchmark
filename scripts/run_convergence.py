@@ -8,14 +8,14 @@ For the same set of expansion methods, computes pairwise ARI in two regimes:
 The delta (reference - internal) shows whether the reference projection makes
 methods agree more (positive = convergence) or less (negative = divergence).
 
-Reads:  data/reference/scrna_3p_filtered_feature_bc_matrix.h5
+Reads:  reference_data/scrna_3p_filtered_feature_bc_matrix.h5
         data/processed/roi/adata_*.h5ad
 Writes: results/figures/convergence_delta_ari.png
         results/tables/convergence_ari.csv
 
 Usage::
 
-    conda run -n segbench python scripts/run_convergence.py
+    conda run -n segan python scripts/run_convergence.py
 """
 
 from __future__ import annotations
@@ -32,16 +32,16 @@ import scipy.sparse as sp
 import seaborn as sns
 from sklearn.decomposition import PCA
 
-from segbench.compare import (
+from segan.compare import (
     cell_type_agreement,
     cluster_cell_types,
     match_cells_by_centroid,
 )
-from segbench.constants import METHOD_FAMILIES, METHOD_LABELS
-from segbench.style import apply_style
+from segan.constants import METHOD_FAMILIES, METHOD_LABELS
+from segan.load import load_method, method_exists
+from segan.style import apply_style
 
-ROI_DIR  = Path("data/processed/roi")
-REF_PATH = Path("data/reference/scrna_3p_filtered_feature_bc_matrix.h5")
+REF_PATH = Path("reference_data/scrna_3p_filtered_feature_bc_matrix.h5")
 TABLES   = Path("results/tables")
 FIGURES  = Path("results/figures")
 
@@ -90,13 +90,12 @@ def main() -> None:
     print("Loading AnnData files...")
     adatas: dict[str, ad.AnnData] = {}
     available: list[tuple[str, str]] = []
-    for key, fname in METHODS:
-        path = ROI_DIR / fname
-        if not path.exists():
+    for key, _fname in METHODS:
+        if not method_exists(key):
             print(f"  {METHOD_LABELS[key]}: skipped")
             continue
         label = METHOD_LABELS[key]
-        adatas[label] = ad.read_h5ad(path)
+        adatas[label] = load_method(key)
         available.append((key, label))
         print(f"  {label}: {adatas[label].n_obs} cells")
 

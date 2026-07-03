@@ -12,7 +12,7 @@ Writes: results/figures/cross_lineage_bleed.png
 
 Usage::
 
-    conda run -n segbench python scripts/run_cross_lineage_bleed.py
+    conda run -n segan python scripts/run_cross_lineage_bleed.py
 """
 
 from __future__ import annotations
@@ -27,14 +27,13 @@ import scanpy as sc
 import scipy.sparse as sp
 from scipy.spatial import cKDTree
 
-from segbench.constants import (
+from segan.constants import (
     CELLTYPE_COLORS,
     CLUSTER_ANNOTATIONS,
     METHOD_LABELS,
 )
-from segbench.style import apply_style
-
-ROI_DIR = Path("data/processed/roi")
+from segan.load import load_method, method_exists
+from segan.style import apply_style
 FIGURES = Path("results/figures")
 TABLES = Path("results/tables")
 
@@ -270,15 +269,14 @@ def main() -> None:
 
     stats_rows = []
 
-    for i, (key, fname) in enumerate(METHODS):
-        path = ROI_DIR / fname
-        if not path.exists():
+    for i, (key, _fname) in enumerate(METHODS):
+        if not method_exists(key):
             print(f"  {key}: skipped (not found)")
             continue
 
         label = METHOD_LABELS[key]
         print(f"Processing {label}...")
-        adata = ad.read_h5ad(path)
+        adata = load_method(key)
         adata = _cluster_and_annotate(adata)
 
         stats = fig_bleed_spatial(adata, label, axes[i])
@@ -306,11 +304,10 @@ def main() -> None:
     print(stats_df.to_string(index=False))
 
     # Detailed single-method figure (Voronoi CP — typically highest bleed)
-    detail_key, detail_fname = "voronoi", "adata_voronoi.h5ad"
-    detail_path = ROI_DIR / detail_fname
-    if detail_path.exists():
+    detail_key = "voronoi"
+    if method_exists(detail_key):
         print(f"\nGenerating detail figure for {METHOD_LABELS[detail_key]}...")
-        adata = ad.read_h5ad(detail_path)
+        adata = load_method(detail_key)
         adata = _cluster_and_annotate(adata)
         fig_detail = fig_bleed_detail(adata, METHOD_LABELS[detail_key])
         fig_detail.savefig(

@@ -1,7 +1,7 @@
 [project]
-name = "segbench"
+name = "segan"
 version = "0.1.0"
-description = "Segmentation method benchmarking on Xenium spatial transcriptomics data"
+description = "Downstream biology, three-anchor benchmark comparison, and figures for the segmentation benchmark"
 requires-python = ">=3.11"
 
 [build-system]
@@ -22,12 +22,14 @@ disallow_untyped_defs = true
 
 [[tool.mypy.overrides]]
 module = [
-    "cellpose.*",
     "scanpy.*",
     "squidpy.*",
     "anndata.*",
-    "pyvips.*",
+    "spatialdata.*",
     "scipy.*",
-    "deepcell.*",
+    "sklearn.*",
+    "mellon.*",
+    "umap.*",
+    "adjustText.*",
 ]
 ignore_missing_imports = true
