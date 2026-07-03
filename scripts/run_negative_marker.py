@@ -29,6 +29,7 @@ import numpy as np
 import pandas as pd
 import scipy.sparse as sp
 import seaborn as sns
+from adjustText import adjust_text
 
 from segbench.constants import (
     METHOD_COLORS,
@@ -220,8 +221,8 @@ def main() -> None:
     plot_detail = detail_df[~detail_df["method"].isin(nuclear_labels)].copy()
 
     apply_style()
-    fig = plt.figure(figsize=(44, 14))
-    gs = gridspec.GridSpec(1, 3, width_ratios=[1, 1.5, 1], wspace=0.4)
+    fig = plt.figure(figsize=(64, 20))
+    gs = gridspec.GridSpec(1, 3, width_ratios=[1, 1.8, 1.4], wspace=0.4)
 
     ax_a = fig.add_subplot(gs[0])
     order = plot_summary.sort_values("tier1_violation_rate", ascending=True)
@@ -242,15 +243,17 @@ def main() -> None:
     )["method"] if m in heatmap_data.columns]
     heatmap_data = heatmap_data.reindex(columns=method_order)
     sns.heatmap(
-        heatmap_data * 100, annot=True, fmt=".2f", cmap="YlOrRd",
+        heatmap_data * 100, annot=False, cmap="YlOrRd",
         ax=ax_b, cbar_kws={"label": "Violation rate (%)"},
         linewidths=0.5, linecolor="white",
     )
     ax_b.set_title("Per-pair violation rate (%)", fontweight="bold")
     ax_b.set_xlabel("")
     ax_b.set_ylabel("")
+    ax_b.set_xticklabels(ax_b.get_xticklabels(), rotation=45, ha="right", fontsize=8)
 
     ax_c = fig.add_subplot(gs[2])
+    texts = []
     for _, row in plot_summary.iterrows():
         ax_c.scatter(
             row["median_tx_per_cell"],
@@ -258,10 +261,13 @@ def main() -> None:
             color=METHOD_COLORS.get(row["method_key"], "#999999"),
             s=160, zorder=5, edgecolors="white", linewidth=1.5,
         )
-        ax_c.annotate(
-            row["method"], (row["median_tx_per_cell"], row["tier1_violation_rate"] * 100),
-            textcoords="offset points", xytext=(10, 0),
-        )
+        texts.append(ax_c.text(
+            row["median_tx_per_cell"], row["tier1_violation_rate"] * 100,
+            row["method"], fontsize=8,
+        ))
+    adjust_text(texts, ax=ax_c, arrowprops=dict(arrowstyle="-", color="gray", lw=0.5))
+    ylo, yhi = ax_c.get_ylim()
+    ax_c.set_ylim(ylo, yhi * 1.2)
     ax_c.set_xlabel("Median transcripts per cell")
     ax_c.set_ylabel("Cells with Tier 1 violation (%)")
     ax_c.set_title("Violation vs. transcript capture", fontweight="bold")
