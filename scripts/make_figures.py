@@ -280,15 +280,14 @@ def fig_density_vs_disagreement() -> None:
         plt.close(fig)
 
 
-def _save_single_umap(
+def _draw_umap_panel(
+    ax: plt.Axes,
     emb: pd.DataFrame,
     color_labels: pd.Series,
     palette: dict[str, object],
     title: str,
-    out_path: Path,
+    legend: bool = True,
 ) -> None:
-    apply_style(scatter=True)
-
     present = sorted(
         [k for k in color_labels.unique() if k != "unmatched"],
         key=lambda x: (0, int(x)) if str(x).lstrip("-").isdigit() else (1, str(x)),
@@ -297,7 +296,6 @@ def _save_single_umap(
         present.append("unmatched")
     pal = {k: palette.get(k, "#AAAAAA") for k in present}
 
-    fig, ax = plt.subplots(figsize=(10, 8))
     for label_val in present:
         mask = color_labels == label_val
         alpha = 0.15 if label_val == "unmatched" else 0.6
@@ -309,10 +307,51 @@ def _save_single_umap(
     ax.set_title(title, fontweight="bold")
     ax.set_xlabel("UMAP1")
     ax.set_ylabel("UMAP2")
-    ax.legend(markerscale=2, fontsize=7, ncol=3, loc="lower right",
-              framealpha=0.8, handletextpad=0.3, columnspacing=0.8)
+    if legend:
+        ax.legend(markerscale=2, fontsize=7, ncol=3, loc="lower right",
+                  framealpha=0.8, handletextpad=0.3, columnspacing=0.8)
+
+
+def _save_single_umap(
+    emb: pd.DataFrame,
+    color_labels: pd.Series,
+    palette: dict[str, object],
+    title: str,
+    out_path: Path,
+) -> None:
+    apply_style(scatter=True)
+    fig, ax = plt.subplots(figsize=(10, 8))
+    _draw_umap_panel(ax, emb, color_labels, palette, title, legend=True)
     fig.tight_layout()
     fig.savefig(out_path, dpi=DPI, bbox_inches="tight")
+    plt.close(fig)
+
+
+def _save_umap_grid(
+    panels: list[tuple[str, pd.DataFrame, pd.Series]],
+    palette: dict[str, object],
+    suptitle: str,
+    out_path: Path,
+) -> None:
+    apply_style(scatter=True)
+    fig, flat, _, _ = _make_grid(len(panels))
+    for ax, (title, emb, color_labels) in zip(flat, panels):
+        _draw_umap_panel(ax, emb, color_labels, palette, title, legend=False)
+
+    legend_keys = sorted(
+        [k for k in palette if k != "unmatched"],
+        key=lambda x: (0, int(x)) if str(x).lstrip("-").isdigit() else (1, str(x)),
+    )
+    if "unmatched" in palette:
+        legend_keys.append("unmatched")
+    legend_handles = [mpatches.Patch(color=palette[k], label=k) for k in legend_keys]
+    fig.legend(handles=legend_handles, loc="lower center",
+               ncol=min(len(legend_keys), 8), title="10x native cluster",
+               frameon=True, fontsize=14, framealpha=0.9)
+
+    fig.suptitle(suptitle, fontweight="bold")
+    fig.tight_layout(rect=[0, 0.08, 1, 0.95])
+    fig.savefig(out_path, dpi=DPI)
     plt.close(fig)
 
 
@@ -328,9 +367,16 @@ def fig_pca_umap() -> None:
     palette = {str(c): sns.color_palette("tab20", n_ref)[c] for c in range(n_ref)}
     palette["unmatched"] = "#DDDDDD"
 
-    _save_single_umap(emb_ref, emb_ref["leiden"].astype(str), palette,
-                       f"10x native ({n_ref} clusters)",
+    grid_panels: dict[str, list[tuple[str, pd.DataFrame, pd.Series]]] = {
+        "hungarian": [], "argmax": [],
+    }
+
+    ref_title = f"10x native ({n_ref} clusters)"
+    ref_color_col = emb_ref["leiden"].astype(str)
+    _save_single_umap(emb_ref, ref_color_col, palette, ref_title,
                        umap_dir / "umap_10x_native.png")
+    grid_panels["hungarian"].append((ref_title, emb_ref, ref_color_col))
+    grid_panels["argmax"].append((ref_title, emb_ref, ref_color_col))
 
     for method in methods:
         emb = pd.read_csv(TABLES_DIR / f"embedding_{method}.csv", index_col=0)
@@ -347,8 +393,16 @@ def fig_pca_umap() -> None:
             out = umap_dir / f"umap_{method}_{alg}.png"
             _save_single_umap(emb, color_col, palette,
                               f"{label} ({alg}, {n_clusters_method} clusters)", out)
+            grid_panels[alg].append((f"{label} ({n_clusters_method} clusters)", emb, color_col))
 
     print(f"  Individual UMAPs saved to {umap_dir}/")
+
+    for alg, alg_label in [("hungarian", "Hungarian"), ("argmax", "Argmax")]:
+        if grid_panels[alg]:
+            _save_umap_grid(grid_panels[alg], palette,
+                             f"All method UMAPs - {alg_label} alignment",
+                             FIGURES_DIR / f"umap_grid_{alg}.png")
+    print(f"  Combined UMAP grids saved to {FIGURES_DIR}/")
 
 
 def fig_local_morans_map() -> None:

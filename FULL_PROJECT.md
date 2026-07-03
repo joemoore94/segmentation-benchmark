@@ -208,33 +208,11 @@ UMAP embeddings colored by aligned cluster labels illustrate how the alignment a
 
 **All method UMAPs - Hungarian alignment**
 
-![10x native](results/figures/umap/umap_10x_native.png)
-![Voronoi (CellPose)](results/figures/umap/umap_voronoi_hungarian.png)
-![Voronoi (StarDist)](results/figures/umap/umap_voronoi_stardist_hungarian.png)
-![Voronoi (Mesmer)](results/figures/umap/umap_voronoi_mesmer_hungarian.png)
-![Voronoi (10x Ranger)](results/figures/umap/umap_voronoi_10x_ranger_hungarian.png)
-![Baysor (no prior)](results/figures/umap/umap_baysor_hungarian.png)
-![Baysor (CellPose prior)](results/figures/umap/umap_baysor_prior_hungarian.png)
-![Baysor (CellPose prior, PSC=0.8)](results/figures/umap/umap_baysor_prior_c08_hungarian.png)
-![Baysor (CellPose prior, PSC=1.0)](results/figures/umap/umap_baysor_prior_c10_hungarian.png)
-![Baysor (StarDist prior, PSC=1.0)](results/figures/umap/umap_baysor_stardist_prior_c10_hungarian.png)
-![Baysor (Mesmer prior, PSC=1.0)](results/figures/umap/umap_baysor_mesmer_prior_c10_hungarian.png)
-![Baysor (10x Ranger prior, PSC=1.0)](results/figures/umap/umap_baysor_10x_ranger_prior_c10_hungarian.png)
+![All method UMAPs - Hungarian alignment](results/figures/umap_grid_hungarian.png)
 
 **All method UMAPs - argmax alignment**
 
-![10x native](results/figures/umap/umap_10x_native.png)
-![Voronoi (CellPose)](results/figures/umap/umap_voronoi_argmax.png)
-![Voronoi (StarDist)](results/figures/umap/umap_voronoi_stardist_argmax.png)
-![Voronoi (Mesmer)](results/figures/umap/umap_voronoi_mesmer_argmax.png)
-![Voronoi (10x Ranger)](results/figures/umap/umap_voronoi_10x_ranger_argmax.png)
-![Baysor (no prior)](results/figures/umap/umap_baysor_argmax.png)
-![Baysor (CellPose prior)](results/figures/umap/umap_baysor_prior_argmax.png)
-![Baysor (CellPose prior, PSC=0.8)](results/figures/umap/umap_baysor_prior_c08_argmax.png)
-![Baysor (CellPose prior, PSC=1.0)](results/figures/umap/umap_baysor_prior_c10_argmax.png)
-![Baysor (StarDist prior, PSC=1.0)](results/figures/umap/umap_baysor_stardist_prior_c10_argmax.png)
-![Baysor (Mesmer prior, PSC=1.0)](results/figures/umap/umap_baysor_mesmer_prior_c10_argmax.png)
-![Baysor (10x Ranger prior, PSC=1.0)](results/figures/umap/umap_baysor_10x_ranger_prior_c10_argmax.png)
+![All method UMAPs - argmax alignment](results/figures/umap_grid_argmax.png)
 
 #### Cluster alignment
 
