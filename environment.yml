@@ -1,3 +1,8 @@
+# Human-curated top-level spec. scanpy/scikit-learn/python-igraph/leidenalg
+# are pinned because Leiden clustering is version-sensitive even with a
+# fixed random_state (see TEST.md#known-limitations). For a full transitive
+# snapshot of the exact env these results were verified against, see
+# environment.lock.yml (conda env export).
 name: segan
 channels:
   - conda-forge

@@ -89,6 +89,10 @@ The H&E morphology anchor (Benchmark 2) produces a fundamentally different ranki
 
 All analysis runs on a 2mm × 2mm ROI (~23,600 cells, ~3.4M transcripts, 380-gene panel) with a mix of tumor, stroma, and immune-infiltrated regions. See [`docs/dataset.md`](docs/dataset.md) for download and ROI details.
 
+### Reproducibility
+
+The Leiden-clustering-dependent numbers below (ARI, disagreement %) are not exactly reproducible from a clean environment rebuild — unpinned `scanpy`/`python-igraph`/`leidenalg`/`scikit-learn` versions shift Leiden's neighbor-graph construction even with a fixed random seed, by up to 0.09 ARI on some methods. See [`TEST.md`](TEST.md#known-limitations) for the full writeup; the tables this document cites are the source of truth.
+
 ### Methods
 
 | Method | Input | Notes |

@@ -1,0 +1,361 @@
+resolution,method,ari,n_clusters_10x,n_clusters_comp,matcher,disagree_pct,morans_i
+0.3,CellPose,0.7811,8,7,hungarian,15.66,0.1362
+0.3,CellPose,0.7811,8,7,argmax,14.22,0.0906
+0.3,StarDist,0.7001,8,6,hungarian,20.47,0.2607
+0.3,StarDist,0.7001,8,6,argmax,19.27,0.2447
+0.3,Mesmer,0.7199,8,8,hungarian,17.73,0.2659
+0.3,Mesmer,0.7199,8,8,argmax,14.92,0.276
+0.3,10x Ranger,0.6827,8,7,hungarian,22.18,0.2652
+0.3,10x Ranger,0.6827,8,7,argmax,19.57,0.2508
+0.3,Voronoi (CP),0.7217,8,7,hungarian,21.36,0.1726
+0.3,Voronoi (CP),0.7217,8,7,argmax,21.36,0.1726
+0.3,Voronoi (SD),0.6718,8,6,hungarian,23.0,0.2591
+0.3,Voronoi (SD),0.6718,8,6,argmax,23.0,0.2591
+0.3,Voronoi (M),0.8414,8,8,hungarian,8.5,0.0674
+0.3,Voronoi (M),0.8414,8,8,argmax,8.5,0.0674
+0.3,Voronoi (10x),0.8243,8,8,hungarian,9.23,0.077
+0.3,Voronoi (10x),0.8243,8,8,argmax,9.23,0.077
+0.3,Baysor,0.3998,8,11,hungarian,35.38,0.032
+0.3,Baysor,0.3998,8,11,argmax,31.63,0.0472
+0.3,Baysor (CP prior 0.2),0.4361,8,11,hungarian,32.67,0.0314
+0.3,Baysor (CP prior 0.2),0.4361,8,11,argmax,29.58,0.0405
+0.3,Baysor (CP prior 0.8),0.668,8,10,hungarian,20.63,0.219
+0.3,Baysor (CP prior 0.8),0.668,8,10,argmax,19.78,0.2236
+0.3,Baysor (CP prior 1.0),0.6671,8,10,hungarian,21.34,0.2072
+0.3,Baysor (CP prior 1.0),0.6671,8,10,argmax,19.7,0.2212
+0.3,Baysor (SD prior 1.0),0.6791,8,9,hungarian,20.35,0.2103
+0.3,Baysor (SD prior 1.0),0.6791,8,9,argmax,19.31,0.2208
+0.3,Baysor (M prior 1.0),0.6768,8,10,hungarian,20.95,0.1963
+0.3,Baysor (M prior 1.0),0.6768,8,10,argmax,19.26,0.2161
+0.3,Baysor (10x prior 1.0),0.6921,8,10,hungarian,19.35,0.223
+0.3,Baysor (10x prior 1.0),0.6921,8,10,argmax,18.19,0.2344
+0.3,Watershed (10x),0.7749,8,7,hungarian,12.64,0.3322
+0.3,Watershed (10x),0.7749,8,7,argmax,12.64,0.3322
+0.3,Cellpose cyto3 (DAPI+density),0.7252,8,8,hungarian,17.26,0.2578
+0.3,Cellpose cyto3 (DAPI+density),0.7252,8,8,argmax,14.22,0.2629
+0.3,Mesmer WC (DAPI+density),0.8077,8,9,hungarian,12.02,0.1118
+0.3,Mesmer WC (DAPI+density),0.8077,8,9,argmax,9.24,0.0645
+0.5,CellPose,0.7197,9,9,hungarian,17.84,0.111
+0.5,CellPose,0.7197,9,9,argmax,14.25,0.0542
+0.5,StarDist,0.6182,9,9,hungarian,23.67,0.2174
+0.5,StarDist,0.6182,9,9,argmax,22.48,0.266
+0.5,Mesmer,0.7457,9,10,hungarian,12.92,0.0761
+0.5,Mesmer,0.7457,9,10,argmax,12.52,0.0751
+0.5,10x Ranger,0.6263,9,9,hungarian,23.56,0.1921
+0.5,10x Ranger,0.6263,9,9,argmax,20.16,0.1822
+0.5,Voronoi (CP),0.6142,9,9,hungarian,26.04,0.2683
+0.5,Voronoi (CP),0.6142,9,9,argmax,19.09,0.2116
+0.5,Voronoi (SD),0.7637,9,8,hungarian,13.23,0.0902
+0.5,Voronoi (SD),0.7637,9,8,argmax,13.23,0.0902
+0.5,Voronoi (M),0.808,9,8,hungarian,10.88,0.0813
+0.5,Voronoi (M),0.808,9,8,argmax,10.88,0.0813
+0.5,Voronoi (10x),0.7918,9,8,hungarian,12.03,0.0963
+0.5,Voronoi (10x),0.7918,9,8,argmax,12.03,0.0963
+0.5,Baysor,0.3964,9,12,hungarian,38.99,0.0552
+0.5,Baysor,0.3964,9,12,argmax,34.88,0.0865
+0.5,Baysor (CP prior 0.2),0.423,9,12,hungarian,37.13,0.0637
+0.5,Baysor (CP prior 0.2),0.423,9,12,argmax,33.63,0.0943
+0.5,Baysor (CP prior 0.8),0.651,9,12,hungarian,20.89,0.0832
+0.5,Baysor (CP prior 0.8),0.651,9,12,argmax,19.23,0.0763
+0.5,Baysor (CP prior 1.0),0.5691,9,13,hungarian,27.24,0.1882
+0.5,Baysor (CP prior 1.0),0.5691,9,13,argmax,25.04,0.1865
+0.5,Baysor (SD prior 1.0),0.5735,9,13,hungarian,31.92,0.2807
+0.5,Baysor (SD prior 1.0),0.5735,9,13,argmax,30.16,0.3001
+0.5,Baysor (M prior 1.0),0.5847,9,13,hungarian,26.46,0.1947
+0.5,Baysor (M prior 1.0),0.5847,9,13,argmax,24.34,0.2056
+0.5,Baysor (10x prior 1.0),0.5762,9,14,hungarian,28.36,0.2036
+0.5,Baysor (10x prior 1.0),0.5762,9,14,argmax,23.96,0.2001
+0.5,Watershed (10x),0.8351,9,9,hungarian,7.82,0.0361
+0.5,Watershed (10x),0.8351,9,9,argmax,7.82,0.0361
+0.5,Cellpose cyto3 (DAPI+density),0.7526,9,10,hungarian,14.76,0.1176
+0.5,Cellpose cyto3 (DAPI+density),0.7526,9,10,argmax,11.24,0.0531
+0.5,Mesmer WC (DAPI+density),0.6851,9,10,hungarian,18.02,0.2067
+0.5,Mesmer WC (DAPI+density),0.6851,9,10,argmax,13.4,0.1087
+0.6,CellPose,0.6672,10,11,hungarian,25.21,0.2031
+0.6,CellPose,0.6672,10,11,argmax,14.56,0.0477
+0.6,StarDist,0.7053,10,10,hungarian,18.29,0.1011
+0.6,StarDist,0.7053,10,10,argmax,14.91,0.0525
+0.6,Mesmer,0.6021,10,12,hungarian,28.78,0.2349
+0.6,Mesmer,0.6021,10,12,argmax,18.34,0.2285
+0.6,10x Ranger,0.6051,10,10,hungarian,24.27,0.1594
+0.6,10x Ranger,0.6051,10,10,argmax,20.84,0.1468
+0.6,Voronoi (CP),0.5696,10,11,hungarian,32.69,0.3466
+0.6,Voronoi (CP),0.5696,10,11,argmax,17.96,0.1548
+0.6,Voronoi (SD),0.7806,10,10,hungarian,12.82,0.1068
+0.6,Voronoi (SD),0.7806,10,10,argmax,12.3,0.0899
+0.6,Voronoi (M),0.704,10,12,hungarian,20.84,0.284
+0.6,Voronoi (M),0.704,10,12,argmax,12.14,0.1195
+0.6,Voronoi (10x),0.8134,10,12,hungarian,10.78,0.1504
+0.6,Voronoi (10x),0.8134,10,12,argmax,8.51,0.045
+0.6,Baysor,0.3474,10,15,hungarian,41.57,0.0396
+0.6,Baysor,0.3474,10,15,argmax,32.23,0.0445
+0.6,Baysor (CP prior 0.2),0.3684,10,15,hungarian,43.42,0.054
+0.6,Baysor (CP prior 0.2),0.3684,10,15,argmax,33.8,0.1047
+0.6,Baysor (CP prior 0.8),0.6413,10,14,hungarian,24.12,0.1143
+0.6,Baysor (CP prior 0.8),0.6413,10,14,argmax,19.16,0.075
+0.6,Baysor (CP prior 1.0),0.5603,10,14,hungarian,29.79,0.1927
+0.6,Baysor (CP prior 1.0),0.5603,10,14,argmax,24.55,0.1778
+0.6,Baysor (SD prior 1.0),0.582,10,13,hungarian,26.84,0.1793
+0.6,Baysor (SD prior 1.0),0.582,10,13,argmax,24.89,0.1742
+0.6,Baysor (M prior 1.0),0.6017,10,14,hungarian,23.8,0.0996
+0.6,Baysor (M prior 1.0),0.6017,10,14,argmax,21.53,0.102
+0.6,Baysor (10x prior 1.0),0.6383,10,15,hungarian,24.4,0.1238
+0.6,Baysor (10x prior 1.0),0.6383,10,15,argmax,19.47,0.0931
+0.6,Watershed (10x),0.8148,10,11,hungarian,10.14,0.1453
+0.6,Watershed (10x),0.8148,10,11,argmax,8.29,0.0479
+0.6,Cellpose cyto3 (DAPI+density),0.7653,10,12,hungarian,14.68,0.1104
+0.6,Cellpose cyto3 (DAPI+density),0.7653,10,12,argmax,10.96,0.0385
+0.6,Mesmer WC (DAPI+density),0.6863,10,12,hungarian,19.34,0.2127
+0.6,Mesmer WC (DAPI+density),0.6863,10,12,argmax,13.95,0.1198
+0.7,CellPose,0.6846,12,11,hungarian,19.81,0.0988
+0.7,CellPose,0.6846,12,11,argmax,16.26,0.056
+0.7,StarDist,0.6423,12,10,hungarian,25.53,0.2476
+0.7,StarDist,0.6423,12,10,argmax,22.04,0.2507
+0.7,Mesmer,0.6272,12,13,hungarian,23.48,0.1691
+0.7,Mesmer,0.6272,12,13,argmax,19.82,0.1722
+0.7,10x Ranger,0.602,12,10,hungarian,28.01,0.2227
+0.7,10x Ranger,0.602,12,10,argmax,24.72,0.2278
+0.7,Voronoi (CP),0.6022,12,12,hungarian,26.96,0.2369
+0.7,Voronoi (CP),0.6022,12,12,argmax,19.37,0.1873
+0.7,Voronoi (SD),0.7514,12,13,hungarian,13.59,0.1112
+0.7,Voronoi (SD),0.7514,12,13,argmax,11.69,0.0463
+0.7,Voronoi (M),0.687,12,14,hungarian,18.69,0.1821
+0.7,Voronoi (M),0.687,12,14,argmax,13.52,0.1205
+0.7,Voronoi (10x),0.7167,12,11,hungarian,22.55,0.2754
+0.7,Voronoi (10x),0.7167,12,11,argmax,18.63,0.2403
+0.7,Baysor,0.3316,12,17,hungarian,47.87,0.0696
+0.7,Baysor,0.3316,12,17,argmax,35.8,0.0793
+0.7,Baysor (CP prior 0.2),0.3652,12,18,hungarian,45.36,0.0624
+0.7,Baysor (CP prior 0.2),0.3652,12,18,argmax,34.47,0.0724
+0.7,Baysor (CP prior 0.8),0.5702,12,17,hungarian,35.34,0.1884
+0.7,Baysor (CP prior 0.8),0.5702,12,17,argmax,24.99,0.1775
+0.7,Baysor (CP prior 1.0),0.6049,12,15,hungarian,29.64,0.1727
+0.7,Baysor (CP prior 1.0),0.6049,12,15,argmax,24.84,0.1723
+0.7,Baysor (SD prior 1.0),0.5883,12,17,hungarian,29.51,0.191
+0.7,Baysor (SD prior 1.0),0.5883,12,17,argmax,24.93,0.2061
+0.7,Baysor (M prior 1.0),0.647,12,15,hungarian,25.78,0.1663
+0.7,Baysor (M prior 1.0),0.647,12,15,argmax,23.97,0.1849
+0.7,Baysor (10x prior 1.0),0.6388,12,16,hungarian,27.7,0.1839
+0.7,Baysor (10x prior 1.0),0.6388,12,16,argmax,22.97,0.1844
+0.7,Watershed (10x),0.8158,12,12,hungarian,10.99,0.1442
+0.7,Watershed (10x),0.8158,12,12,argmax,9.12,0.0573
+0.7,Cellpose cyto3 (DAPI+density),0.7153,12,12,hungarian,21.45,0.2168
+0.7,Cellpose cyto3 (DAPI+density),0.7153,12,12,argmax,17.67,0.2194
+0.7,Mesmer WC (DAPI+density),0.6786,12,13,hungarian,19.15,0.1517
+0.7,Mesmer WC (DAPI+density),0.6786,12,13,argmax,15.72,0.1341
+0.8,CellPose,0.6711,13,11,hungarian,19.43,0.0611
+0.8,CellPose,0.6711,13,11,argmax,19.13,0.1027
+0.8,StarDist,0.6659,13,11,hungarian,23.58,0.1762
+0.8,StarDist,0.6659,13,11,argmax,23.08,0.2175
+0.8,Mesmer,0.7313,13,13,hungarian,16.34,0.0603
+0.8,Mesmer,0.7313,13,13,argmax,15.62,0.117
+0.8,10x Ranger,0.6021,13,12,hungarian,26.94,0.2032
+0.8,10x Ranger,0.6021,13,12,argmax,26.47,0.2364
+0.8,Voronoi (CP),0.5864,13,13,hungarian,27.19,0.2182
+0.8,Voronoi (CP),0.5864,13,13,argmax,19.93,0.1881
+0.8,Voronoi (SD),0.7421,13,14,hungarian,18.02,0.0723
+0.8,Voronoi (SD),0.7421,13,14,argmax,12.39,0.0541
+0.8,Voronoi (M),0.6734,13,14,hungarian,19.16,0.1646
+0.8,Voronoi (M),0.6734,13,14,argmax,15.33,0.131
+0.8,Voronoi (10x),0.7588,13,13,hungarian,14.48,0.1019
+0.8,Voronoi (10x),0.7588,13,13,argmax,11.32,0.0585
+0.8,Baysor,0.3359,13,20,hungarian,47.2,0.0433
+0.8,Baysor,0.3359,13,20,argmax,34.78,0.0764
+0.8,Baysor (CP prior 0.2),0.331,13,18,hungarian,50.46,0.0417
+0.8,Baysor (CP prior 0.2),0.331,13,18,argmax,35.45,0.0728
+0.8,Baysor (CP prior 0.8),0.5699,13,17,hungarian,34.03,0.1769
+0.8,Baysor (CP prior 0.8),0.5699,13,17,argmax,26.7,0.1656
+0.8,Baysor (CP prior 1.0),0.5964,13,17,hungarian,25.16,0.073
+0.8,Baysor (CP prior 1.0),0.5964,13,17,argmax,23.24,0.075
+0.8,Baysor (SD prior 1.0),0.5898,13,18,hungarian,28.63,0.1778
+0.8,Baysor (SD prior 1.0),0.5898,13,18,argmax,26.76,0.1972
+0.8,Baysor (M prior 1.0),0.5544,13,20,hungarian,30.41,0.0965
+0.8,Baysor (M prior 1.0),0.5544,13,20,argmax,22.52,0.0856
+0.8,Baysor (10x prior 1.0),0.6263,13,16,hungarian,27.84,0.1645
+0.8,Baysor (10x prior 1.0),0.6263,13,16,argmax,25.95,0.2077
+0.8,Watershed (10x),0.7817,13,13,hungarian,13.68,0.1119
+0.8,Watershed (10x),0.7817,13,13,argmax,9.61,0.06
+0.8,Cellpose cyto3 (DAPI+density),0.725,13,12,hungarian,19.81,0.1952
+0.8,Cellpose cyto3 (DAPI+density),0.725,13,12,argmax,19.26,0.2466
+0.8,Mesmer WC (DAPI+density),0.6761,13,13,hungarian,18.17,0.1235
+0.8,Mesmer WC (DAPI+density),0.6761,13,13,argmax,17.87,0.1306
+0.9,CellPose,0.601,14,13,hungarian,27.53,0.1745
+0.9,CellPose,0.601,14,13,argmax,26.44,0.2211
+0.9,StarDist,0.6098,14,12,hungarian,27.17,0.1694
+0.9,StarDist,0.6098,14,12,argmax,26.71,0.2108
+0.9,Mesmer,0.6386,14,13,hungarian,25.21,0.1858
+0.9,Mesmer,0.6386,14,13,argmax,24.59,0.1979
+0.9,10x Ranger,0.5295,14,13,hungarian,36.07,0.3082
+0.9,10x Ranger,0.5295,14,13,argmax,35.12,0.3496
+0.9,Voronoi (CP),0.5895,14,13,hungarian,25.72,0.1391
+0.9,Voronoi (CP),0.5895,14,13,argmax,23.79,0.1443
+0.9,Voronoi (SD),0.5946,14,16,hungarian,30.47,0.1822
+0.9,Voronoi (SD),0.5946,14,16,argmax,21.88,0.234
+0.9,Voronoi (M),0.6633,14,14,hungarian,24.0,0.216
+0.9,Voronoi (M),0.6633,14,14,argmax,19.87,0.2486
+0.9,Voronoi (10x),0.6635,14,14,hungarian,23.3,0.2426
+0.9,Voronoi (10x),0.6635,14,14,argmax,19.9,0.2566
+0.9,Baysor,0.3222,14,21,hungarian,49.95,0.0434
+0.9,Baysor,0.3222,14,21,argmax,38.03,0.078
+0.9,Baysor (CP prior 0.2),0.3194,14,20,hungarian,53.78,0.0443
+0.9,Baysor (CP prior 0.2),0.3194,14,20,argmax,38.19,0.1227
+0.9,Baysor (CP prior 0.8),0.4597,14,19,hungarian,43.52,0.1714
+0.9,Baysor (CP prior 0.8),0.4597,14,19,argmax,36.31,0.2052
+0.9,Baysor (CP prior 1.0),0.4947,14,21,hungarian,36.55,0.1246
+0.9,Baysor (CP prior 1.0),0.4947,14,21,argmax,30.37,0.151
+0.9,Baysor (SD prior 1.0),0.5544,14,20,hungarian,30.37,0.1185
+0.9,Baysor (SD prior 1.0),0.5544,14,20,argmax,28.62,0.1649
+0.9,Baysor (M prior 1.0),0.4963,14,21,hungarian,41.45,0.1977
+0.9,Baysor (M prior 1.0),0.4963,14,21,argmax,33.45,0.2165
+0.9,Baysor (10x prior 1.0),0.4874,14,20,hungarian,40.67,0.2105
+0.9,Baysor (10x prior 1.0),0.4874,14,20,argmax,34.43,0.2434
+0.9,Watershed (10x),0.676,14,13,hungarian,23.01,0.2095
+0.9,Watershed (10x),0.676,14,13,argmax,19.01,0.2356
+0.9,Cellpose cyto3 (DAPI+density),0.6462,14,13,hungarian,24.88,0.2098
+0.9,Cellpose cyto3 (DAPI+density),0.6462,14,13,argmax,24.4,0.2555
+0.9,Mesmer WC (DAPI+density),0.6963,14,14,hungarian,18.15,0.0539
+0.9,Mesmer WC (DAPI+density),0.6963,14,14,argmax,17.9,0.0597
+1.0,CellPose,0.5442,15,13,hungarian,33.51,0.1693
+1.0,CellPose,0.5442,15,13,argmax,32.78,0.189
+1.0,StarDist,0.5424,15,14,hungarian,31.22,0.0943
+1.0,StarDist,0.5424,15,14,argmax,30.56,0.1111
+1.0,Mesmer,0.5869,15,14,hungarian,27.34,0.095
+1.0,Mesmer,0.5869,15,14,argmax,26.67,0.0958
+1.0,10x Ranger,0.4941,15,13,hungarian,41.28,0.2093
+1.0,10x Ranger,0.4941,15,13,argmax,40.54,0.2931
+1.0,Voronoi (CP),0.5837,15,14,hungarian,28.08,0.1584
+1.0,Voronoi (CP),0.5837,15,14,argmax,27.71,0.1592
+1.0,Voronoi (SD),0.5833,15,16,hungarian,32.75,0.2028
+1.0,Voronoi (SD),0.5833,15,16,argmax,27.17,0.2121
+1.0,Voronoi (M),0.6328,15,14,hungarian,27.75,0.2196
+1.0,Voronoi (M),0.6328,15,14,argmax,27.08,0.2118
+1.0,Voronoi (10x),0.6318,15,13,hungarian,27.05,0.2207
+1.0,Voronoi (10x),0.6318,15,13,argmax,27.05,0.2207
+1.0,Baysor,0.3179,15,21,hungarian,49.68,0.0492
+1.0,Baysor,0.3179,15,21,argmax,44.91,0.1061
+1.0,Baysor (CP prior 0.2),0.2733,15,23,hungarian,55.39,0.0488
+1.0,Baysor (CP prior 0.2),0.2733,15,23,argmax,42.92,0.1032
+1.0,Baysor (CP prior 0.8),0.4488,15,21,hungarian,41.9,0.1339
+1.0,Baysor (CP prior 0.8),0.4488,15,21,argmax,39.96,0.1641
+1.0,Baysor (CP prior 1.0),0.4933,15,20,hungarian,37.82,0.1459
+1.0,Baysor (CP prior 1.0),0.4933,15,20,argmax,36.24,0.1622
+1.0,Baysor (SD prior 1.0),0.4813,15,23,hungarian,39.73,0.1161
+1.0,Baysor (SD prior 1.0),0.4813,15,23,argmax,35.33,0.1475
+1.0,Baysor (M prior 1.0),0.5096,15,24,hungarian,37.52,0.137
+1.0,Baysor (M prior 1.0),0.5096,15,24,argmax,34.93,0.162
+1.0,Baysor (10x prior 1.0),0.5095,15,22,hungarian,36.95,0.1386
+1.0,Baysor (10x prior 1.0),0.5095,15,22,argmax,35.31,0.1544
+1.0,Watershed (10x),0.6642,15,14,hungarian,25.08,0.2206
+1.0,Watershed (10x),0.6642,15,14,argmax,24.11,0.22
+1.0,Cellpose cyto3 (DAPI+density),0.5688,15,13,hungarian,32.56,0.1874
+1.0,Cellpose cyto3 (DAPI+density),0.5688,15,13,argmax,31.87,0.2093
+1.0,Mesmer WC (DAPI+density),0.6166,15,14,hungarian,25.68,0.1089
+1.0,Mesmer WC (DAPI+density),0.6166,15,14,argmax,25.28,0.1113
+1.2,CellPose,0.5161,17,14,hungarian,37.26,0.1722
+1.2,CellPose,0.5161,17,14,argmax,37.05,0.1787
+1.2,StarDist,0.4926,17,15,hungarian,38.06,0.1137
+1.2,StarDist,0.4926,17,15,argmax,35.66,0.1047
+1.2,Mesmer,0.5305,17,15,hungarian,32.98,0.0964
+1.2,Mesmer,0.5305,17,15,argmax,31.3,0.1162
+1.2,10x Ranger,0.4493,17,17,hungarian,41.77,0.1173
+1.2,10x Ranger,0.4493,17,17,argmax,39.05,0.1332
+1.2,Voronoi (CP),0.5217,17,16,hungarian,33.36,0.1231
+1.2,Voronoi (CP),0.5217,17,16,argmax,31.87,0.1072
+1.2,Voronoi (SD),0.5725,17,16,hungarian,28.16,0.1005
+1.2,Voronoi (SD),0.5725,17,16,argmax,28.16,0.1005
+1.2,Voronoi (M),0.5876,17,18,hungarian,27.68,0.1059
+1.2,Voronoi (M),0.5876,17,18,argmax,24.75,0.0945
+1.2,Voronoi (10x),0.5916,17,19,hungarian,28.4,0.0812
+1.2,Voronoi (10x),0.5916,17,19,argmax,23.15,0.0699
+1.2,Baysor,0.2667,17,25,hungarian,57.58,0.0593
+1.2,Baysor,0.2667,17,25,argmax,47.93,0.0865
+1.2,Baysor (CP prior 0.2),0.2727,17,25,hungarian,56.95,0.0558
+1.2,Baysor (CP prior 0.2),0.2727,17,25,argmax,48.13,0.0706
+1.2,Baysor (CP prior 0.8),0.4331,17,23,hungarian,45.23,0.1303
+1.2,Baysor (CP prior 0.8),0.4331,17,23,argmax,41.5,0.1366
+1.2,Baysor (CP prior 1.0),0.4743,17,26,hungarian,41.4,0.1249
+1.2,Baysor (CP prior 1.0),0.4743,17,26,argmax,37.76,0.1357
+1.2,Baysor (SD prior 1.0),0.4356,17,25,hungarian,46.48,0.121
+1.2,Baysor (SD prior 1.0),0.4356,17,25,argmax,40.13,0.1464
+1.2,Baysor (M prior 1.0),0.4848,17,26,hungarian,41.97,0.1408
+1.2,Baysor (M prior 1.0),0.4848,17,26,argmax,38.13,0.1475
+1.2,Baysor (10x prior 1.0),0.4996,17,25,hungarian,36.35,0.0754
+1.2,Baysor (10x prior 1.0),0.4996,17,25,argmax,34.78,0.081
+1.2,Watershed (10x),0.6451,17,20,hungarian,23.16,0.0682
+1.2,Watershed (10x),0.6451,17,20,argmax,19.58,0.0507
+1.2,Cellpose cyto3 (DAPI+density),0.578,17,15,hungarian,29.64,0.0968
+1.2,Cellpose cyto3 (DAPI+density),0.578,17,15,argmax,29.34,0.0992
+1.2,Mesmer WC (DAPI+density),0.5352,17,16,hungarian,36.23,0.1278
+1.2,Mesmer WC (DAPI+density),0.5352,17,16,argmax,30.05,0.1309
+1.5,CellPose,0.4615,19,17,hungarian,41.02,0.1045
+1.5,CellPose,0.4615,19,17,argmax,40.5,0.1232
+1.5,StarDist,0.4471,19,20,hungarian,43.16,0.094
+1.5,StarDist,0.4471,19,20,argmax,40.17,0.1089
+1.5,Mesmer,0.4954,19,18,hungarian,38.32,0.1031
+1.5,Mesmer,0.4954,19,18,argmax,36.64,0.1043
+1.5,10x Ranger,0.4292,19,17,hungarian,43.95,0.0911
+1.5,10x Ranger,0.4292,19,17,argmax,43.62,0.0953
+1.5,Voronoi (CP),0.4753,19,19,hungarian,38.67,0.1241
+1.5,Voronoi (CP),0.4753,19,19,argmax,31.67,0.0862
+1.5,Voronoi (SD),0.6048,19,18,hungarian,24.33,0.0579
+1.5,Voronoi (SD),0.6048,19,18,argmax,23.66,0.0542
+1.5,Voronoi (M),0.6119,19,20,hungarian,24.41,0.0757
+1.5,Voronoi (M),0.6119,19,20,argmax,22.47,0.0629
+1.5,Voronoi (10x),0.6005,19,21,hungarian,26.7,0.0725
+1.5,Voronoi (10x),0.6005,19,21,argmax,23.41,0.0624
+1.5,Baysor,0.2394,19,29,hungarian,58.0,0.0409
+1.5,Baysor,0.2394,19,29,argmax,55.72,0.0583
+1.5,Baysor (CP prior 0.2),0.2776,19,29,hungarian,55.57,0.0334
+1.5,Baysor (CP prior 0.2),0.2776,19,29,argmax,50.7,0.0504
+1.5,Baysor (CP prior 0.8),0.3695,19,28,hungarian,48.86,0.0765
+1.5,Baysor (CP prior 0.8),0.3695,19,28,argmax,47.9,0.0757
+1.5,Baysor (CP prior 1.0),0.4414,19,31,hungarian,41.2,0.0746
+1.5,Baysor (CP prior 1.0),0.4414,19,31,argmax,39.82,0.0733
+1.5,Baysor (SD prior 1.0),0.4385,19,26,hungarian,45.14,0.1272
+1.5,Baysor (SD prior 1.0),0.4385,19,26,argmax,43.96,0.1259
+1.5,Baysor (M prior 1.0),0.443,19,33,hungarian,42.21,0.103
+1.5,Baysor (M prior 1.0),0.443,19,33,argmax,41.18,0.0998
+1.5,Baysor (10x prior 1.0),0.4428,19,27,hungarian,42.41,0.0937
+1.5,Baysor (10x prior 1.0),0.4428,19,27,argmax,41.3,0.0937
+1.5,Watershed (10x),0.6167,19,20,hungarian,26.55,0.1145
+1.5,Watershed (10x),0.6167,19,20,argmax,21.92,0.0728
+1.5,Cellpose cyto3 (DAPI+density),0.5015,19,17,hungarian,35.26,0.0789
+1.5,Cellpose cyto3 (DAPI+density),0.5015,19,17,argmax,35.01,0.1032
+1.5,Mesmer WC (DAPI+density),0.5235,19,16,hungarian,36.86,0.1256
+1.5,Mesmer WC (DAPI+density),0.5235,19,16,argmax,36.22,0.1368
+2.0,CellPose,0.4598,24,22,hungarian,41.64,0.0929
+2.0,CellPose,0.4598,24,22,argmax,41.07,0.0974
+2.0,StarDist,0.4279,24,26,hungarian,44.49,0.093
+2.0,StarDist,0.4279,24,26,argmax,42.15,0.1071
+2.0,Mesmer,0.4781,24,24,hungarian,39.82,0.093
+2.0,Mesmer,0.4781,24,24,argmax,36.5,0.1058
+2.0,10x Ranger,0.4209,24,23,hungarian,45.38,0.0729
+2.0,10x Ranger,0.4209,24,23,argmax,44.16,0.0772
+2.0,Voronoi (CP),0.4676,24,25,hungarian,39.57,0.0853
+2.0,Voronoi (CP),0.4676,24,25,argmax,34.63,0.0971
+2.0,Voronoi (SD),0.5551,24,25,hungarian,32.42,0.0809
+2.0,Voronoi (SD),0.5551,24,25,argmax,28.48,0.0679
+2.0,Voronoi (M),0.5096,24,25,hungarian,35.64,0.0912
+2.0,Voronoi (M),0.5096,24,25,argmax,28.21,0.076
+2.0,Voronoi (10x),0.5133,24,26,hungarian,38.63,0.1456
+2.0,Voronoi (10x),0.5133,24,26,argmax,30.28,0.1257
+2.0,Baysor,0.2816,24,40,hungarian,54.52,0.0284
+2.0,Baysor,0.2816,24,40,argmax,51.15,0.0449
+2.0,Baysor (CP prior 0.2),0.3088,24,36,hungarian,51.73,0.0368
+2.0,Baysor (CP prior 0.2),0.3088,24,36,argmax,49.53,0.0601
+2.0,Baysor (CP prior 0.8),0.3925,24,38,hungarian,46.44,0.0651
+2.0,Baysor (CP prior 0.8),0.3925,24,38,argmax,42.75,0.093
+2.0,Baysor (CP prior 1.0),0.4121,24,36,hungarian,44.57,0.0568
+2.0,Baysor (CP prior 1.0),0.4121,24,36,argmax,43.18,0.0606
+2.0,Baysor (SD prior 1.0),0.4353,24,37,hungarian,45.97,0.1159
+2.0,Baysor (SD prior 1.0),0.4353,24,37,argmax,44.65,0.1188
+2.0,Baysor (M prior 1.0),0.4088,24,38,hungarian,46.96,0.0924
+2.0,Baysor (M prior 1.0),0.4088,24,38,argmax,43.33,0.1061
+2.0,Baysor (10x prior 1.0),0.4107,24,34,hungarian,47.62,0.0925
+2.0,Baysor (10x prior 1.0),0.4107,24,34,argmax,43.44,0.1245
+2.0,Watershed (10x),0.5507,24,26,hungarian,31.85,0.1086
+2.0,Watershed (10x),0.5507,24,26,argmax,23.3,0.0665
+2.0,Cellpose cyto3 (DAPI+density),0.4777,24,22,hungarian,38.55,0.0825
+2.0,Cellpose cyto3 (DAPI+density),0.4777,24,22,argmax,33.09,0.0852
+2.0,Mesmer WC (DAPI+density),0.4852,24,23,hungarian,36.13,0.0802
+2.0,Mesmer WC (DAPI+density),0.4852,24,23,argmax,33.1,0.0874

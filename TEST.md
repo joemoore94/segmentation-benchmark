@@ -121,3 +121,39 @@ If you're about to add a new analysis script with a similarly heavy
 computation-then-plot structure, use this pattern from the start rather than
 discovering the need for it after burning several full reruns on layout
 tweaks.
+
+## Known limitations
+
+### Leiden clustering results are not exactly reproducible across environments
+
+Rebuilding the `segan` conda environment from a clean `environment.yml` and
+rerunning `run_comparison.py` reproduces the transcript-to-cell data
+bit-for-bit, but not the Leiden-clustering-dependent metrics (ARI,
+disagreement %). Some methods' ARI drifted by up to 0.09, and the Benchmark 2
+(H&E anchor) top-2 ranking actually flipped — Mesmer WC density and Cellpose
+cyto3 DAPI+density swapped places. `scanpy`, `python-igraph`, `leidenalg`,
+and `scikit-learn` were never version-pinned in `environment.yml`; Leiden
+clustering builds its neighbor graph via approximate nearest-neighbor search,
+which is known to be sensitive to the exact versions of these libraries even
+with a fixed `random_state`. This is a pre-existing fragility in the
+pipeline itself, not something any particular migration introduced — it
+would bite anyone rerunning the original code on a fresh machine.
+
+`environment.yml` now pins `scanpy==1.11.5`, `scikit-learn==1.9.0`,
+`python-igraph==1.0.0`, and `leidenalg==0.12.0` (commit `a143602`) to
+whatever happened to be installed when this was caught, so reruns from here
+forward are at least self-consistent. That pin does **not** recover the
+exact versions that produced the numbers cited in `FULL_PROJECT.md` — those
+were never recorded anywhere, so hunting for them isn't worth attempting.
+`environment.lock.yml` (a full `conda env export`, added alongside this
+note) locks the complete transitive dependency set for anyone who needs the
+current env reproduced exactly, but even that is a snapshot of "what's
+installed now," not a recovery of the original numbers.
+
+Treat the committed tables under `results/tables/` (a curated subset is
+tracked in git specifically so this can't happen silently — see
+`.gitignore`) and the numbers in `FULL_PROJECT.md` as the source of truth.
+Don't expect a fresh Leiden-dependent rerun (`run_comparison.py`,
+`annotate_clusters.py`, and anything downstream of them) to reproduce those
+numbers exactly, and don't overwrite the committed tables with a fresh run's
+output without diffing first.

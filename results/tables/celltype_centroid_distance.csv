@@ -1,0 +1,331 @@
+method,cell_type,n_ref,n_method,distance
+10x native,Adipocytes,32,215,3.2356
+10x native,B cells,202,448,2.9722
+10x native,CAFs,129,6683,3.3628
+10x native,Endothelial,253,1483,3.6517
+10x native,Luminal epithelial,4599,8626,4.968
+10x native,Macrophages,200,2469,3.2982
+10x native,Myoepithelial,74,894,3.5351
+10x native,Plasma cells,140,336,3.3688
+10x native,Smooth muscle,81,1034,2.0649
+10x native,T cells,1619,1441,4.496
+CellPose,Adipocytes,32,142,2.5316
+CellPose,B cells,202,623,3.6789
+CellPose,CAFs,129,3675,5.5322
+CellPose,Endothelial,253,1274,5.4514
+CellPose,Luminal epithelial,4599,8041,5.9941
+CellPose,Macrophages,200,2254,4.3882
+CellPose,Myoepithelial,74,948,3.8664
+CellPose,Plasma cells,140,401,3.7068
+CellPose,Smooth muscle,81,900,3.7806
+CellPose,T cells,1619,1908,5.647
+StarDist,Adipocytes,32,205,2.6108
+StarDist,B cells,202,868,3.7486
+StarDist,CAFs,129,4851,5.6486
+StarDist,Endothelial,253,1596,5.5963
+StarDist,Luminal epithelial,4599,8939,6.1274
+StarDist,Macrophages,200,2934,4.5316
+StarDist,Myoepithelial,74,1187,3.9363
+StarDist,Plasma cells,140,470,3.7788
+StarDist,Smooth muscle,81,1169,3.9238
+StarDist,T cells,1619,2526,5.7376
+Mesmer,Adipocytes,32,125,2.5428
+Mesmer,B cells,202,647,3.2105
+Mesmer,CAFs,129,4603,4.8527
+Mesmer,Endothelial,253,1317,4.7117
+Mesmer,Luminal epithelial,4599,8102,5.5449
+Mesmer,Macrophages,200,2516,3.8894
+Mesmer,Myoepithelial,74,899,3.5958
+Mesmer,Plasma cells,140,366,3.4218
+Mesmer,Smooth muscle,81,978,3.1969
+Mesmer,T cells,1619,2144,5.1072
+10x Ranger,Adipocytes,32,223,2.5737
+10x Ranger,B cells,202,834,3.737
+10x Ranger,CAFs,129,4412,5.6463
+10x Ranger,Endothelial,253,1526,5.6349
+10x Ranger,Luminal epithelial,4599,8697,6.1115
+10x Ranger,Macrophages,200,2741,4.5312
+10x Ranger,Myoepithelial,74,1190,3.9375
+10x Ranger,Plasma cells,140,463,3.7917
+10x Ranger,Smooth muscle,81,1066,3.9634
+10x Ranger,T cells,1619,2472,5.7223
+Voronoi (CP),Adipocytes,32,190,3.7875
+Voronoi (CP),B cells,202,296,3.4134
+Voronoi (CP),CAFs,129,5483,2.8468
+Voronoi (CP),Endothelial,253,1313,3.4172
+Voronoi (CP),Luminal epithelial,4599,7979,4.8557
+Voronoi (CP),Macrophages,200,2050,3.3977
+Voronoi (CP),Myoepithelial,74,789,3.754
+Voronoi (CP),Plasma cells,140,285,3.6424
+Voronoi (CP),Smooth muscle,81,885,1.8291
+Voronoi (CP),T cells,1619,896,4.3935
+Voronoi (SD),Adipocytes,32,227,3.3064
+Voronoi (SD),B cells,202,466,3.0164
+Voronoi (SD),CAFs,129,7249,3.4014
+Voronoi (SD),Endothelial,253,1608,3.7289
+Voronoi (SD),Luminal epithelial,4599,8927,4.966
+Voronoi (SD),Macrophages,200,2461,3.3616
+Voronoi (SD),Myoepithelial,74,967,3.5674
+Voronoi (SD),Plasma cells,140,349,3.4455
+Voronoi (SD),Smooth muscle,81,1094,2.0541
+Voronoi (SD),T cells,1619,1395,4.5276
+Voronoi (M),Adipocytes,32,201,3.6719
+Voronoi (M),B cells,202,408,3.0805
+Voronoi (M),CAFs,129,6265,2.9563
+Voronoi (M),Endothelial,253,1388,3.43
+Voronoi (M),Luminal epithelial,4599,8042,4.8695
+Voronoi (M),Macrophages,200,2240,3.361
+Voronoi (M),Myoepithelial,74,798,3.7127
+Voronoi (M),Plasma cells,140,291,3.5214
+Voronoi (M),Smooth muscle,81,913,1.8876
+Voronoi (M),T cells,1619,1151,4.2961
+Voronoi (10x),Adipocytes,32,214,3.4189
+Voronoi (10x),B cells,202,446,3.0351
+Voronoi (10x),CAFs,129,6880,3.2541
+Voronoi (10x),Endothelial,253,1532,3.6439
+Voronoi (10x),Luminal epithelial,4599,8701,4.9309
+Voronoi (10x),Macrophages,200,2289,3.2998
+Voronoi (10x),Myoepithelial,74,915,3.5843
+Voronoi (10x),Plasma cells,140,328,3.4144
+Voronoi (10x),Smooth muscle,81,978,1.9905
+Voronoi (10x),T cells,1619,1339,4.4316
+Expansion 10µm (CP),Adipocytes,32,163,3.3515
+Expansion 10µm (CP),B cells,202,307,3.3023
+Expansion 10µm (CP),CAFs,129,5391,3.057
+Expansion 10µm (CP),Endothelial,253,1278,3.409
+Expansion 10µm (CP),Luminal epithelial,4599,7908,4.8825
+Expansion 10µm (CP),Macrophages,200,2137,3.2701
+Expansion 10µm (CP),Myoepithelial,74,786,3.6422
+Expansion 10µm (CP),Plasma cells,140,299,3.4846
+Expansion 10µm (CP),Smooth muscle,81,878,1.8476
+Expansion 10µm (CP),T cells,1619,1019,4.4345
+Expansion 10µm (SD),Adipocytes,32,203,3.0276
+Expansion 10µm (SD),B cells,202,492,3.0554
+Expansion 10µm (SD),CAFs,129,7068,3.6067
+Expansion 10µm (SD),Endothelial,253,1580,3.8224
+Expansion 10µm (SD),Luminal epithelial,4599,8829,5.0359
+Expansion 10µm (SD),Macrophages,200,2608,3.3668
+Expansion 10µm (SD),Myoepithelial,74,968,3.5011
+Expansion 10µm (SD),Plasma cells,140,360,3.3673
+Expansion 10µm (SD),Smooth muscle,81,1117,2.19
+Expansion 10µm (SD),T cells,1619,1520,4.6486
+Expansion 10µm (M),Adipocytes,32,180,3.4329
+Expansion 10µm (M),B cells,202,430,3.0604
+Expansion 10µm (M),CAFs,129,6256,3.1662
+Expansion 10µm (M),Endothelial,253,1336,3.4811
+Expansion 10µm (M),Luminal epithelial,4599,8020,4.9085
+Expansion 10µm (M),Macrophages,200,2161,3.214
+Expansion 10µm (M),Myoepithelial,74,791,3.6094
+Expansion 10µm (M),Plasma cells,140,311,3.468
+Expansion 10µm (M),Smooth muscle,81,923,1.9563
+Expansion 10µm (M),T cells,1619,1289,4.4232
+Expansion 10µm (10x),Adipocytes,32,197,3.1196
+Expansion 10µm (10x),B cells,202,475,3.0265
+Expansion 10µm (10x),CAFs,129,6586,3.4298
+Expansion 10µm (10x),Endothelial,253,1486,3.6864
+Expansion 10µm (10x),Luminal epithelial,4599,8648,4.9832
+Expansion 10µm (10x),Macrophages,200,2518,3.2992
+Expansion 10µm (10x),Myoepithelial,74,893,3.5289
+Expansion 10µm (10x),Plasma cells,140,344,3.3355
+Expansion 10µm (10x),Smooth muscle,81,1025,2.0859
+Expansion 10µm (10x),T cells,1619,1452,4.5209
+Expansion 20µm (CP),Adipocytes,32,194,3.5962
+Expansion 20µm (CP),B cells,202,300,3.311
+Expansion 20µm (CP),CAFs,129,5536,2.9481
+Expansion 20µm (CP),Endothelial,253,1271,3.3956
+Expansion 20µm (CP),Luminal epithelial,4599,7888,4.8732
+Expansion 20µm (CP),Macrophages,200,2077,3.3052
+Expansion 20µm (CP),Myoepithelial,74,767,3.6678
+Expansion 20µm (CP),Plasma cells,140,286,3.5336
+Expansion 20µm (CP),Smooth muscle,81,864,1.8116
+Expansion 20µm (CP),T cells,1619,983,4.4311
+Expansion 20µm (SD),Adipocytes,32,226,3.1331
+Expansion 20µm (SD),B cells,202,476,3.0203
+Expansion 20µm (SD),CAFs,129,7238,3.535
+Expansion 20µm (SD),Endothelial,253,1572,3.7909
+Expansion 20µm (SD),Luminal epithelial,4599,8808,5.0175
+Expansion 20µm (SD),Macrophages,200,2531,3.3616
+Expansion 20µm (SD),Myoepithelial,74,963,3.5108
+Expansion 20µm (SD),Plasma cells,140,360,3.393
+Expansion 20µm (SD),Smooth muscle,81,1105,2.1535
+Expansion 20µm (SD),T cells,1619,1466,4.6156
+Expansion 20µm (M),Adipocytes,32,202,3.5437
+Expansion 20µm (M),B cells,202,419,3.0514
+Expansion 20µm (M),CAFs,129,6319,3.0986
+Expansion 20µm (M),Endothelial,253,1339,3.4784
+Expansion 20µm (M),Luminal epithelial,4599,7998,4.8993
+Expansion 20µm (M),Macrophages,200,2156,3.2385
+Expansion 20µm (M),Myoepithelial,74,792,3.6329
+Expansion 20µm (M),Plasma cells,140,305,3.4739
+Expansion 20µm (M),Smooth muscle,81,902,1.9243
+Expansion 20µm (M),T cells,1619,1265,4.4047
+Expansion 20µm (10x),Adipocytes,32,219,3.2585
+Expansion 20µm (10x),B cells,202,451,2.9891
+Expansion 20µm (10x),CAFs,129,6706,3.357
+Expansion 20µm (10x),Endothelial,253,1467,3.6452
+Expansion 20µm (10x),Luminal epithelial,4599,8626,4.9677
+Expansion 20µm (10x),Macrophages,200,2430,3.2971
+Expansion 20µm (10x),Myoepithelial,74,892,3.5373
+Expansion 20µm (10x),Plasma cells,140,334,3.348
+Expansion 20µm (10x),Smooth muscle,81,1028,2.0576
+Expansion 20µm (10x),T cells,1619,1471,4.5133
+Watershed (10x),Adipocytes,32,219,3.3046
+Watershed (10x),B cells,202,465,3.0059
+Watershed (10x),CAFs,129,6617,3.3906
+Watershed (10x),Endothelial,253,1486,3.6527
+Watershed (10x),Luminal epithelial,4599,8629,4.9764
+Watershed (10x),Macrophages,200,2477,3.2931
+Watershed (10x),Myoepithelial,74,893,3.534
+Watershed (10x),Plasma cells,140,340,3.3665
+Watershed (10x),Smooth muscle,81,1023,2.0591
+Watershed (10x),T cells,1619,1475,4.5549
+Watershed (SD),Adipocytes,32,229,3.1978
+Watershed (SD),B cells,202,490,3.0605
+Watershed (SD),CAFs,129,7076,3.5724
+Watershed (SD),Endothelial,253,1584,3.818
+Watershed (SD),Luminal epithelial,4599,8869,5.0317
+Watershed (SD),Macrophages,200,2576,3.364
+Watershed (SD),Myoepithelial,74,943,3.5051
+Watershed (SD),Plasma cells,140,361,3.4025
+Watershed (SD),Smooth muscle,81,1130,2.1791
+Watershed (SD),T cells,1619,1487,4.6586
+Watershed (M),Adipocytes,32,205,3.5408
+Watershed (M),B cells,202,431,3.0753
+Watershed (M),CAFs,129,6277,3.127
+Watershed (M),Endothelial,253,1343,3.4442
+Watershed (M),Luminal epithelial,4599,8016,4.9007
+Watershed (M),Macrophages,200,2138,3.1965
+Watershed (M),Myoepithelial,74,793,3.614
+Watershed (M),Plasma cells,140,309,3.4604
+Watershed (M),Smooth muscle,81,901,1.9161
+Watershed (M),T cells,1619,1284,4.4189
+Baysor,Adipocytes,32,440,3.0113
+Baysor,B cells,202,545,4.0348
+Baysor,CAFs,129,6823,5.435
+Baysor,Endothelial,253,1046,5.5957
+Baysor,Luminal epithelial,4599,1967,6.3314
+Baysor,Macrophages,200,3656,4.3161
+Baysor,Myoepithelial,74,1071,4.3475
+Baysor,Plasma cells,140,427,3.7398
+Baysor,Smooth muscle,81,670,3.8631
+Baysor,T cells,1619,1676,5.8006
+Baysor (CP prior 0.2),Adipocytes,32,451,2.9855
+Baysor (CP prior 0.2),B cells,202,582,3.899
+Baysor (CP prior 0.2),CAFs,129,6956,5.3978
+Baysor (CP prior 0.2),Endothelial,253,1108,5.5523
+Baysor (CP prior 0.2),Luminal epithelial,4599,2001,6.2842
+Baysor (CP prior 0.2),Macrophages,200,3747,4.2875
+Baysor (CP prior 0.2),Myoepithelial,74,1116,4.3317
+Baysor (CP prior 0.2),Plasma cells,140,444,3.6934
+Baysor (CP prior 0.2),Smooth muscle,81,743,3.8613
+Baysor (CP prior 0.2),T cells,1619,1913,5.7952
+Baysor (CP prior 0.5),Adipocytes,32,519,2.9251
+Baysor (CP prior 0.5),B cells,202,824,3.9526
+Baysor (CP prior 0.5),CAFs,129,7607,5.5119
+Baysor (CP prior 0.5),Endothelial,253,1427,5.6425
+Baysor (CP prior 0.5),Luminal epithelial,4599,4077,6.3507
+Baysor (CP prior 0.5),Macrophages,200,4247,4.3858
+Baysor (CP prior 0.5),Myoepithelial,74,1363,4.1677
+Baysor (CP prior 0.5),Plasma cells,140,568,3.766
+Baysor (CP prior 0.5),Smooth muscle,81,1240,3.9435
+Baysor (CP prior 0.5),T cells,1619,2275,5.7668
+Baysor (CP prior 0.8),Adipocytes,32,450,2.9704
+Baysor (CP prior 0.8),B cells,202,766,3.6197
+Baysor (CP prior 0.8),CAFs,129,8332,5.0454
+Baysor (CP prior 0.8),Endothelial,253,1545,5.0376
+Baysor (CP prior 0.8),Luminal epithelial,4599,8603,5.6877
+Baysor (CP prior 0.8),Macrophages,200,4526,4.0137
+Baysor (CP prior 0.8),Myoepithelial,74,1371,4.0467
+Baysor (CP prior 0.8),Plasma cells,140,488,3.4879
+Baysor (CP prior 0.8),Smooth muscle,81,1256,3.4565
+Baysor (CP prior 0.8),T cells,1619,2434,5.5289
+Baysor (CP prior 1.0),Adipocytes,32,441,2.9866
+Baysor (CP prior 1.0),B cells,202,798,3.6626
+Baysor (CP prior 1.0),CAFs,129,8647,5.0218
+Baysor (CP prior 1.0),Endothelial,253,1554,4.9907
+Baysor (CP prior 1.0),Luminal epithelial,4599,8758,5.6529
+Baysor (CP prior 1.0),Macrophages,200,4506,4.0002
+Baysor (CP prior 1.0),Myoepithelial,74,1449,4.0222
+Baysor (CP prior 1.0),Plasma cells,140,501,3.4613
+Baysor (CP prior 1.0),Smooth muscle,81,1378,3.4166
+Baysor (CP prior 1.0),T cells,1619,2441,5.5427
+Baysor (SD prior 1.0),Adipocytes,32,483,2.9452
+Baysor (SD prior 1.0),B cells,202,1005,3.7224
+Baysor (SD prior 1.0),CAFs,129,9635,5.1951
+Baysor (SD prior 1.0),Endothelial,253,1831,5.17
+Baysor (SD prior 1.0),Luminal epithelial,4599,9632,5.8087
+Baysor (SD prior 1.0),Macrophages,200,5030,4.1508
+Baysor (SD prior 1.0),Myoepithelial,74,1658,4.0435
+Baysor (SD prior 1.0),Plasma cells,140,568,3.5835
+Baysor (SD prior 1.0),Smooth muscle,81,1611,3.5684
+Baysor (SD prior 1.0),T cells,1619,2777,5.6033
+Baysor (M prior 1.0),Adipocytes,32,462,2.9385
+Baysor (M prior 1.0),B cells,202,817,3.5865
+Baysor (M prior 1.0),CAFs,129,9177,4.9262
+Baysor (M prior 1.0),Endothelial,253,1668,4.8711
+Baysor (M prior 1.0),Luminal epithelial,4599,9018,5.5801
+Baysor (M prior 1.0),Macrophages,200,4552,3.9527
+Baysor (M prior 1.0),Myoepithelial,74,1575,3.9531
+Baysor (M prior 1.0),Plasma cells,140,529,3.5033
+Baysor (M prior 1.0),Smooth muscle,81,1374,3.3111
+Baysor (M prior 1.0),T cells,1619,2592,5.5842
+Baysor (10x prior 1.0),Adipocytes,32,486,2.9288
+Baysor (10x prior 1.0),B cells,202,1064,3.7727
+Baysor (10x prior 1.0),CAFs,129,9234,5.1193
+Baysor (10x prior 1.0),Endothelial,253,1736,5.121
+Baysor (10x prior 1.0),Luminal epithelial,4599,9406,5.741
+Baysor (10x prior 1.0),Macrophages,200,4869,4.0778
+Baysor (10x prior 1.0),Myoepithelial,74,1602,4.0445
+Baysor (10x prior 1.0),Plasma cells,140,576,3.5735
+Baysor (10x prior 1.0),Smooth muscle,81,1516,3.5232
+Baysor (10x prior 1.0),T cells,1619,2624,5.4455
+Cellpose cyto3 (DAPI),Adipocytes,32,163,2.5151
+Cellpose cyto3 (DAPI),B cells,202,746,3.4849
+Cellpose cyto3 (DAPI),CAFs,129,4046,5.2887
+Cellpose cyto3 (DAPI),Endothelial,253,1349,5.2042
+Cellpose cyto3 (DAPI),Luminal epithelial,4599,8206,5.8953
+Cellpose cyto3 (DAPI),Macrophages,200,2521,4.2433
+Cellpose cyto3 (DAPI),Myoepithelial,74,904,3.7905
+Cellpose cyto3 (DAPI),Plasma cells,140,377,3.575
+Cellpose cyto3 (DAPI),Smooth muscle,81,1015,3.5853
+Cellpose cyto3 (DAPI),T cells,1619,2314,5.4572
+Cellpose cyto3 (DAPI+eosin),Adipocytes,32,100,2.5902
+Cellpose cyto3 (DAPI+eosin),B cells,202,621,3.0642
+Cellpose cyto3 (DAPI+eosin),CAFs,129,3225,4.6541
+Cellpose cyto3 (DAPI+eosin),Endothelial,253,1091,4.4832
+Cellpose cyto3 (DAPI+eosin),Luminal epithelial,4599,6701,5.3724
+Cellpose cyto3 (DAPI+eosin),Macrophages,200,1970,3.6346
+Cellpose cyto3 (DAPI+eosin),Myoepithelial,74,701,3.5183
+Cellpose cyto3 (DAPI+eosin),Plasma cells,140,295,3.261
+Cellpose cyto3 (DAPI+eosin),Smooth muscle,81,762,2.9186
+Cellpose cyto3 (DAPI+eosin),T cells,1619,1984,4.8615
+Cellpose cyto3 (DAPI+density),Adipocytes,32,118,2.5523
+Cellpose cyto3 (DAPI+density),B cells,202,644,3.1029
+Cellpose cyto3 (DAPI+density),CAFs,129,4288,4.6482
+Cellpose cyto3 (DAPI+density),Endothelial,253,1305,4.489
+Cellpose cyto3 (DAPI+density),Luminal epithelial,4599,7590,5.3942
+Cellpose cyto3 (DAPI+density),Macrophages,200,2588,3.7258
+Cellpose cyto3 (DAPI+density),Myoepithelial,74,853,3.5268
+Cellpose cyto3 (DAPI+density),Plasma cells,140,345,3.2949
+Cellpose cyto3 (DAPI+density),Smooth muscle,81,926,2.9684
+Cellpose cyto3 (DAPI+density),T cells,1619,2125,4.9515
+Mesmer WC (DAPI+eosin),Adipocytes,32,127,2.7428
+Mesmer WC (DAPI+eosin),B cells,202,581,3.0278
+Mesmer WC (DAPI+eosin),CAFs,129,5039,4.2044
+Mesmer WC (DAPI+eosin),Endothelial,253,1361,4.1092
+Mesmer WC (DAPI+eosin),Luminal epithelial,4599,8092,5.2088
+Mesmer WC (DAPI+eosin),Macrophages,200,2545,3.4798
+Mesmer WC (DAPI+eosin),Myoepithelial,74,859,3.4326
+Mesmer WC (DAPI+eosin),Plasma cells,140,357,3.2325
+Mesmer WC (DAPI+eosin),Smooth muscle,81,979,2.6057
+Mesmer WC (DAPI+eosin),T cells,1619,1901,4.7431
+Mesmer WC (DAPI+density),Adipocytes,32,114,2.5528
+Mesmer WC (DAPI+density),B cells,202,574,3.029
+Mesmer WC (DAPI+density),CAFs,129,4864,4.3331
+Mesmer WC (DAPI+density),Endothelial,253,1328,4.2124
+Mesmer WC (DAPI+density),Luminal epithelial,4599,7997,5.2662
+Mesmer WC (DAPI+density),Macrophages,200,2506,3.5406
+Mesmer WC (DAPI+density),Myoepithelial,74,859,3.444
+Mesmer WC (DAPI+density),Plasma cells,140,352,3.2498
+Mesmer WC (DAPI+density),Smooth muscle,81,950,2.731
+Mesmer WC (DAPI+density),T cells,1619,1949,4.8128
