@@ -17,20 +17,37 @@ Writes: results/figures/ref_projection_umap.png
         results/figures/ref_projection_ref_clustering.png
         results/figures/ref_projection_spatial.png
         results/figures/ref_projection_ari.png
+        results/cache/ref_projection_analysis.pkl (see below)
+
+The PCA fit, per-method Leiden clustering, and UMAP fit/transform are the
+slow part of this script (multiple minutes) and don't depend on anything
+plot-specific, so their outputs are cached to
+results/cache/ref_projection_analysis.pkl after the first run. Subsequent
+runs reuse the cache and only redo the (fast) plotting code, so tweaking a
+figure's labels/layout takes seconds instead of minutes. Pass --recompute
+to force a fresh analysis (e.g. after changing an input adata or N_PCS).
+
+Each output is also independently regenerable via --figure, so fixing one
+figure doesn't require redrawing (or recomputing) the other five:
+
+    umap | density | ref_clustering | ari | spatial | displacement | summary
 
 Usage::
 
     conda run -n segbench python scripts/run_reference_projection.py
+    conda run -n segbench python scripts/run_reference_projection.py --recompute
+    conda run -n segbench python scripts/run_reference_projection.py --figure displacement
 """
 
 from __future__ import annotations
 
+import argparse
+import pickle
 from pathlib import Path
 
 import anndata as ad
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
-import matplotlib.patches as mpatches
 import numpy as np
 import pandas as pd
 import scanpy as sc
@@ -41,7 +58,6 @@ from sklearn.metrics import adjusted_rand_score
 
 from segbench.constants import (
     CLUSTER_ANNOTATIONS,
-    CELLTYPE_COLORS,
     METHOD_COLORS as _MC,
     METHOD_LABELS as _ML,
     NUCLEAR_ONLY,
@@ -53,6 +69,7 @@ ROI_DIR = Path("data/processed/roi")
 REF_PATH = Path("data/reference/scrna_3p_filtered_feature_bc_matrix.h5")
 FIGURES = Path("results/figures")
 TABLES_DIR = Path("results/tables")
+CACHE_PATH = Path("results/cache/ref_projection_analysis.pkl")
 
 # key → (file stem, display label)
 # 10x native is adata_10x.h5ad (not adata_10x_native.h5ad).
@@ -120,12 +137,30 @@ def density_grid(xy: np.ndarray, grid_x: np.ndarray, grid_y: np.ndarray) -> np.n
     return z / z.sum()
 
 
-def main() -> None:
-    FIGURES.mkdir(parents=True, exist_ok=True)
-    sc.settings.verbosity = 0
-    apply_style(scatter=True)
-    rng = np.random.default_rng(RANDOM_STATE)
+def _reserve_suptitle_space(fig, inches: float = 1.3) -> None:
+    """Push the top row of subplots down to make room for fig.suptitle().
 
+    tight_layout() already reserves just enough room for each panel's own
+    ax.set_title(), but knows nothing about fig.suptitle() on top of that,
+    so on a tall multi-row grid the suptitle ends up overlapping the top
+    row's title. Subtract a fixed inch height (not a fixed fraction) from
+    tight_layout()'s own result, so this stays correct regardless of how
+    many rows the grid has. Must be called after fig.tight_layout().
+    """
+    fig.subplots_adjust(top=fig.subplotpars.top - inches / fig.get_figheight())
+
+
+def _run_expensive_analysis(
+    available: list[tuple[str, str]],
+    adatas_raw: dict[str, ad.AnnData],
+    rng: np.random.Generator,
+) -> dict:
+    """PCA fit, Leiden clustering (ref-space and own-space), UMAP fit/transform.
+
+    This is the slow part of the script (multiple minutes) and doesn't depend
+    on anything plot-specific, so the caller caches the returned dict to
+    disk and skips straight to plotting on subsequent runs.
+    """
     # ---------------------------------------------------------------- load reference
     print("Loading scRNA-seq reference...")
     ref = sc.read_10x_h5(str(REF_PATH))
@@ -137,21 +172,8 @@ def main() -> None:
     ref = ref[ref.obs["n_genes"] < 6000].copy()
     print(f"  After QC: {ref.n_obs} cells, {ref.n_vars} genes")
 
-    # ---------------------------------------------------------------- load Xenium
-    print("Loading Xenium AnnData files...")
     adata_10x_raw = ad.read_h5ad(ROI_DIR / "adata_10x.h5ad")
     xenium_genes = sorted(set(adata_10x_raw.var_names))
-
-    available: list[tuple[str, str]] = []
-    adatas_raw: dict[str, ad.AnnData] = {}
-    for key, label in EXPANSION_METHODS:
-        path = ROI_DIR / f"adata_{key}.h5ad"
-        if path.exists():
-            adatas_raw[label] = ad.read_h5ad(path)
-            available.append((key, label))
-            print(f"  {label}: {adatas_raw[label].n_obs} cells")
-        else:
-            print(f"  {label}: skipped (file not found)")
 
     # ---------------------------------------------------------------- shared gene set
     ref_genes = set(ref.var_names)
@@ -222,24 +244,119 @@ def main() -> None:
         umap_coords[label] = reducer.transform(Z)
         print(f"  {label}: done")
 
-    ref_xy = umap_coords["scRNA-seq reference"]
-    plot_methods = [(k, l) for k, l in available if k not in NUCLEAR_ONLY]
-    n_methods = len(plot_methods)
-    ncols = min(3, n_methods)
-    nrows = (n_methods + ncols - 1) // ncols
+    # ---------------------------------------------------------------- internal-space clustering
+    # Used by the summary table to isolate the effect of projecting into the
+    # reference space (own-PCA clustering vs. reference-PCA clustering).
+    print("\nClustering each method in its own PCA space...")
+    internal_leiden: dict[str, pd.Series] = {}
+    for key, label in available:
+        internal_leiden[label] = cluster_cell_types(
+            adatas_raw[label], resolution=LEIDEN_RES, seed=RANDOM_STATE,
+        )
+        internal_leiden[label].index = internal_leiden[label].index.astype(str)
 
-    # ================================================================ FIGURE 1: cell-by-cell UMAP
+    xy_10x = np.column_stack([
+        adata_10x_own.obs["centroid_x"], adata_10x_own.obs["centroid_y"]
+    ])
+
+    return {
+        "ref_n_obs": ref.n_obs,
+        "shared_genes": shared_genes,
+        "var_explained": var_explained,
+        "ct_labels_10x": ct_labels_10x,
+        "xy_10x": xy_10x,
+        "projections": projections,
+        "ref_leiden": ref_leiden,
+        "umap_coords": umap_coords,
+        "internal_leiden": internal_leiden,
+    }
+
+
+class Context:
+    """Everything a figure/table function needs, either cached or cheap to derive."""
+
+    def __init__(
+        self,
+        available: list[tuple[str, str]],
+        adatas_raw: dict[str, ad.AnnData],
+        rng: np.random.Generator,
+        data: dict,
+    ) -> None:
+        self.available = available
+        self.adatas_raw = adatas_raw
+        self.rng = rng
+        self.ref_n_obs = data["ref_n_obs"]
+        self.shared_genes = data["shared_genes"]
+        self.var_explained = data["var_explained"]
+        self.ct_labels_10x = data["ct_labels_10x"]
+        self.xy_10x = data["xy_10x"]
+        self.projections = data["projections"]
+        self.ref_leiden = data["ref_leiden"]
+        self.umap_coords = data["umap_coords"]
+        self.internal_leiden = data["internal_leiden"]
+        self.ref_xy = self.umap_coords["scRNA-seq reference"]
+        self.plot_methods = [(k, l) for k, l in available if k not in NUCLEAR_ONLY]
+        self.compare_methods = [(k, l) for k, l in self.plot_methods if l != "10x native"]
+
+    def grid_shape(self) -> tuple[int, int]:
+        n_methods = len(self.plot_methods)
+        ncols = min(3, n_methods)
+        nrows = (n_methods + ncols - 1) // ncols
+        return nrows, ncols
+
+    def compute_displacement(self) -> tuple[dict[str, np.ndarray], dict[str, dict[str, np.ndarray]]]:
+        """Per-method, and per-method-per-cell-type, displacement in reference PCA space.
+
+        Cheap (KDTree query + Euclidean distance), so every caller just
+        recomputes it from the cached projections rather than passing it
+        around — keeps each figure/table function independently callable.
+        """
+        from scipy.spatial import cKDTree
+
+        Z_10x = self.projections["10x native"]
+        celltypes = sorted(set(self.ct_labels_10x))
+        disp_by_method: dict[str, np.ndarray] = {}
+        disp_by_ct: dict[str, dict[str, np.ndarray]] = {}
+
+        for key, label in self.compare_methods:
+            adata_m = self.adatas_raw[label]
+            Z_m = self.projections[label]
+            xy_m = np.column_stack([adata_m.obs["centroid_x"], adata_m.obs["centroid_y"]])
+            tree_m = cKDTree(xy_m)
+            match_dists, match_idx = tree_m.query(self.xy_10x)
+            matched = match_dists < 15
+
+            displacement = np.sqrt(
+                ((Z_10x[matched] - Z_m[match_idx[matched]]) ** 2).sum(axis=1)
+            )
+            disp_by_method[label] = displacement
+
+            ct_disp = {}
+            for ct in celltypes:
+                ct_mask = (self.ct_labels_10x == ct) & matched
+                if ct_mask.sum() < 20:
+                    continue
+                ct_disp[ct] = np.sqrt(
+                    ((Z_10x[ct_mask] - Z_m[match_idx[ct_mask]]) ** 2).sum(axis=1)
+                )
+            disp_by_ct[label] = ct_disp
+
+        return disp_by_method, disp_by_ct
+
+
+def _fig_umap(ctx: Context) -> None:
     print("\nRendering cell-by-cell UMAP figure...")
+    nrows, ncols = ctx.grid_shape()
     fig, axes = plt.subplots(nrows, ncols, figsize=(8 * ncols, 7 * nrows))
     axes = np.atleast_1d(axes).flatten()
 
-    for i, (key, label) in enumerate(plot_methods):
+    for i, (key, label) in enumerate(ctx.plot_methods):
         ax = axes[i]
-        idx = rng.choice(len(ref_xy), size=min(3000, len(ref_xy)), replace=False)
-        ax.scatter(ref_xy[idx, 0], ref_xy[idx, 1],
+        idx = ctx.rng.choice(len(ctx.ref_xy), size=min(3000, len(ctx.ref_xy)), replace=False)
+        ax.scatter(ctx.ref_xy[idx, 0], ctx.ref_xy[idx, 1],
                    c="#DDDDDD", s=2, alpha=0.3, rasterized=True)
-        method_xy = umap_coords[label]
-        idx_m = rng.choice(len(method_xy), size=min(3000, len(method_xy)), replace=False)
+        method_xy = ctx.umap_coords[label]
+        idx_m = ctx.rng.choice(len(method_xy), size=min(3000, len(method_xy)), replace=False)
         ax.scatter(method_xy[idx_m, 0], method_xy[idx_m, 1],
                    c=METHOD_COLORS.get(label, "#333333"), s=3, alpha=0.4,
                    rasterized=True)
@@ -252,17 +369,24 @@ def main() -> None:
 
     fig.suptitle(
         "Xenium cells projected into scRNA-seq reference PCA/UMAP space\n"
-        f"(PCA fit on {ref.n_obs:,} scRNA-seq cells, {len(shared_genes)} genes, "
-        f"{var_explained:.0%} variance explained)",
+        f"(PCA fit on {ctx.ref_n_obs:,} scRNA-seq cells, {len(ctx.shared_genes)} genes, "
+        f"{ctx.var_explained:.0%} variance explained)",
         fontsize=18, fontweight="bold",
     )
     fig.tight_layout()
+    _reserve_suptitle_space(fig)
     fig.savefig(FIGURES / "ref_projection_umap.png", dpi=150, bbox_inches="tight")
     plt.close(fig)
     print("Saved ref_projection_umap.png")
 
-    # ================================================================ FIGURE 2: density distortion vs reference
+
+def _fig_density(ctx: Context) -> None:
     print("\nComputing density ratios vs scRNA-seq reference...")
+    nrows, ncols = ctx.grid_shape()
+    plot_methods = ctx.plot_methods
+    umap_coords = ctx.umap_coords
+    ref_xy = ctx.ref_xy
+    rng = ctx.rng
     all_u = np.concatenate([ref_xy] + [umap_coords[l] for _, l in plot_methods])
     x_min, x_max = np.percentile(all_u[:, 0], [1, 99])
     y_min, y_max = np.percentile(all_u[:, 1], [1, 99])
@@ -301,12 +425,19 @@ def main() -> None:
         fontsize=18, fontweight="bold",
     )
     fig.tight_layout()
+    _reserve_suptitle_space(fig)
     fig.savefig(FIGURES / "ref_projection_density.png", dpi=150, bbox_inches="tight")
     plt.close(fig)
     print("Saved ref_projection_density.png")
 
-    # ================================================================ FIGURE 3: reference-space clustering UMAP
+
+def _fig_ref_clustering(ctx: Context) -> None:
     print("\nRendering reference-space clustering UMAPs...")
+    nrows, ncols = ctx.grid_shape()
+    plot_methods = ctx.plot_methods
+    umap_coords = ctx.umap_coords
+    ref_leiden = ctx.ref_leiden
+    rng = ctx.rng
     fig, axes = plt.subplots(nrows, ncols, figsize=(8 * ncols, 7 * nrows))
     axes = np.atleast_1d(axes).flatten()
 
@@ -323,7 +454,7 @@ def main() -> None:
         idx_m = rng.choice(len(method_xy), size=min(5000, len(method_xy)), replace=False)
         ax.scatter(method_xy[idx_m, 0], method_xy[idx_m, 1],
                    c=[colors[k] for k in idx_m], s=3, alpha=0.5, rasterized=True)
-        ax.set_title(f"{label} ({n_cl} clusters)", fontweight="bold")
+        ax.set_title(f"{label}\n({n_cl} clusters)", fontweight="bold")
         ax.set_xlabel("UMAP1")
         ax.set_ylabel("UMAP2")
 
@@ -336,14 +467,19 @@ def main() -> None:
         fontsize=18, fontweight="bold",
     )
     fig.tight_layout()
+    _reserve_suptitle_space(fig)
     fig.savefig(FIGURES / "ref_projection_ref_clustering.png", dpi=150, bbox_inches="tight")
     plt.close(fig)
     print("Saved ref_projection_ref_clustering.png")
 
-    # ================================================================ FIGURE 4: pairwise ARI in reference space
+
+def _fig_ari(ctx: Context) -> None:
     print("\nComputing pairwise ARI in reference PCA space...")
     from scipy.spatial import cKDTree
 
+    plot_methods = ctx.plot_methods
+    adatas_raw = ctx.adatas_raw
+    ref_leiden = ctx.ref_leiden
     method_labels = [l for _, l in plot_methods]
     n = len(method_labels)
     ari_matrix = np.zeros((n, n))
@@ -406,8 +542,12 @@ def main() -> None:
     plt.close(fig)
     print("Saved ref_projection_ari.png")
 
-    # ================================================================ FIGURE 5: spatial maps of ref-space clusters
+
+def _fig_spatial(ctx: Context) -> None:
     print("\nRendering spatial maps of reference-space clusters...")
+    plot_methods = ctx.plot_methods
+    adatas_raw = ctx.adatas_raw
+    ref_leiden = ctx.ref_leiden
 
     spatial_methods = [
         (k, l) for k, l in plot_methods
@@ -447,47 +587,17 @@ def main() -> None:
     plt.close(fig)
     print("Saved ref_projection_spatial.png")
 
-    # ================================================================ FIGURE 6: matched-cell displacement
+
+def _fig_displacement(ctx: Context) -> None:
     # For each comparison method, match cells to 10x native by nearest centroid,
     # then measure how far the same cell moves in reference PCA space.
     print("\nComputing matched-cell displacement in reference PCA space...")
-    from scipy.spatial import cKDTree
-
-    Z_10x = projections["10x native"]
-    xy_10x = np.column_stack([
-        adata_10x_own.obs["centroid_x"], adata_10x_own.obs["centroid_y"]
-    ])
-    celltypes = sorted(set(ct_labels_10x))
-
-    compare_methods = [(k, l) for k, l in plot_methods if l != "10x native"]
-
-    disp_by_method: dict[str, np.ndarray] = {}
-    disp_by_ct: dict[str, dict[str, np.ndarray]] = {}
-
-    for key, label in compare_methods:
-        adata_m = adatas_raw[label]
-        Z_m = projections[label]
-        xy_m = np.column_stack([adata_m.obs["centroid_x"], adata_m.obs["centroid_y"]])
-        tree_m = cKDTree(xy_m)
-        match_dists, match_idx = tree_m.query(xy_10x)
-        matched = match_dists < 15
-
-        displacement = np.sqrt(
-            ((Z_10x[matched] - Z_m[match_idx[matched]]) ** 2).sum(axis=1)
-        )
-        disp_by_method[label] = displacement
-        print(f"  {label}: {matched.sum()} matched, "
+    compare_methods = ctx.compare_methods
+    celltypes = sorted(set(ctx.ct_labels_10x))
+    disp_by_method, disp_by_ct = ctx.compute_displacement()
+    for label, displacement in disp_by_method.items():
+        print(f"  {label}: {len(displacement)} matched, "
               f"median displacement = {np.median(displacement):.2f}")
-
-        ct_disp = {}
-        for ct in celltypes:
-            ct_mask = (ct_labels_10x == ct) & matched
-            if ct_mask.sum() < 20:
-                continue
-            ct_disp[ct] = np.sqrt(
-                ((Z_10x[ct_mask] - Z_m[match_idx[ct_mask]]) ** 2).sum(axis=1)
-            )
-        disp_by_ct[label] = ct_disp
 
     # --- violin: displacement by method ---
     fig, ax = plt.subplots(figsize=(max(22, len(compare_methods) * 0.9), 9))
@@ -501,14 +611,16 @@ def main() -> None:
     parts["cmedians"].set_color("black")
     ax.set_xticks(range(len(labels_ordered)))
     ax.set_xticklabels(labels_ordered, rotation=45, ha="right")
-    ax.set_ylabel("Displacement from 10x native position\n(Euclidean distance in 30-PC reference space)")
+    ax.set_ylabel("Displacement from 10x native position")
     ax.set_title(
         "How far does the same cell move in reference space depending on segmentation method?\n"
-        "(matched cells by nearest centroid, <15 µm)",
+        "(matched cells by nearest centroid, <15 µm; 30-PC Euclidean distance)",
         fontweight="bold",
     )
     fig.tight_layout()
-    fig.savefig(FIGURES / "ref_projection_displacement.png", dpi=150, bbox_inches="tight")
+    # pad_inches keeps the long rotated y-axis label from getting clipped by
+    # a too-tight bbox crop (matplotlib underestimates its extent otherwise).
+    fig.savefig(FIGURES / "ref_projection_displacement.png", dpi=150, bbox_inches="tight", pad_inches=0.3)
     plt.close(fig)
     print("Saved ref_projection_displacement.png")
 
@@ -528,27 +640,33 @@ def main() -> None:
 
     ax.set_xticks(x_pos + width * n_meth / 2)
     ax.set_xticklabels(celltypes, rotation=45, ha="right")
-    ax.set_ylabel("Median displacement from 10x native\n(Euclidean in 30-PC reference space)")
+    ax.set_ylabel("Median displacement from 10x native")
     ax.set_title(
         "Per-cell-type displacement in scRNA-seq reference space\n"
-        "(how far segmentation method choice moves matched cells from their 10x native position)",
+        "(how far segmentation method choice moves matched cells from their 10x native "
+        "position; 30-PC Euclidean distance)",
         fontweight="bold",
     )
     ax.legend(fontsize=10, loc="upper right", ncol=2)
-    fig.tight_layout()
-    fig.savefig(FIGURES / "ref_projection_displacement_by_ct.png", dpi=150, bbox_inches="tight")
+    # subplots_adjust(top=...) instead of tight_layout(): the two-line title
+    # + long rotated ylabel combination overlaps under tight_layout() here.
+    fig.subplots_adjust(top=0.82)
+    fig.savefig(
+        FIGURES / "ref_projection_displacement_by_ct.png", dpi=150,
+        bbox_inches="tight", pad_inches=0.3,
+    )
     plt.close(fig)
     print("Saved ref_projection_displacement_by_ct.png")
 
-    # ================================================================ summary table
-    # Internal-space clustering for before/after comparison
-    print("\nClustering each method in its own PCA space...")
-    internal_leiden: dict[str, pd.Series] = {}
-    for key, label in available:
-        internal_leiden[label] = cluster_cell_types(
-            adatas_raw[label], resolution=LEIDEN_RES, seed=RANDOM_STATE,
-        )
-        internal_leiden[label].index = internal_leiden[label].index.astype(str)
+
+def _write_summary_table(ctx: Context) -> None:
+    from scipy.spatial import cKDTree
+
+    available = ctx.available
+    adatas_raw = ctx.adatas_raw
+    ref_leiden = ctx.ref_leiden
+    internal_leiden = ctx.internal_leiden
+    disp_by_method, _ = ctx.compute_displacement()
 
     # ARI vs 10x native's internal clustering (fixed anchor).
     # "Before": method X in own PCA vs 10x native in own PCA.
@@ -616,6 +734,67 @@ def main() -> None:
     summary_df = pd.DataFrame(summary_rows)
     summary_df.to_csv(TABLES_DIR / "scrna_ref_projection_summary.csv", index=False)
     print(f"\nSaved summary to results/tables/scrna_ref_projection_summary.csv")
+
+
+FIGURE_FUNCS = {
+    "umap": _fig_umap,
+    "density": _fig_density,
+    "ref_clustering": _fig_ref_clustering,
+    "ari": _fig_ari,
+    "spatial": _fig_spatial,
+    "displacement": _fig_displacement,
+    "summary": _write_summary_table,
+}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--recompute", action="store_true",
+        help="Ignore results/cache/ref_projection_analysis.pkl and redo the "
+             "full PCA/Leiden/UMAP analysis instead of reusing the cache.",
+    )
+    parser.add_argument(
+        "--figure", nargs="+", choices=[*FIGURE_FUNCS, "all"], default=["all"],
+        help="Which output(s) to (re)generate. Default: all. Each one is "
+             "independent, so e.g. '--figure displacement' only touches "
+             "ref_projection_displacement*.png, not the other 5 outputs.",
+    )
+    args = parser.parse_args()
+
+    FIGURES.mkdir(parents=True, exist_ok=True)
+    sc.settings.verbosity = 0
+    apply_style(scatter=True)
+    rng = np.random.default_rng(RANDOM_STATE)
+
+    print("Loading Xenium AnnData files...")
+    available: list[tuple[str, str]] = []
+    adatas_raw: dict[str, ad.AnnData] = {}
+    for key, label in EXPANSION_METHODS:
+        path = ROI_DIR / f"adata_{key}.h5ad"
+        if path.exists():
+            adatas_raw[label] = ad.read_h5ad(path)
+            available.append((key, label))
+            print(f"  {label}: {adatas_raw[label].n_obs} cells")
+        else:
+            print(f"  {label}: skipped (file not found)")
+
+    if CACHE_PATH.exists() and not args.recompute:
+        print(f"\nLoading cached analysis from {CACHE_PATH} (pass --recompute to redo it)...")
+        with open(CACHE_PATH, "rb") as f:
+            data = pickle.load(f)
+    else:
+        data = _run_expensive_analysis(available, adatas_raw, rng)
+        CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+        with open(CACHE_PATH, "wb") as f:
+            pickle.dump(data, f)
+        print(f"\nCached analysis to {CACHE_PATH}")
+
+    ctx = Context(available, adatas_raw, rng, data)
+
+    selected = list(FIGURE_FUNCS) if "all" in args.figure else args.figure
+    for name in selected:
+        FIGURE_FUNCS[name](ctx)
 
     print("\nDone.")
 

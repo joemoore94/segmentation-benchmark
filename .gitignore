@@ -7,8 +7,10 @@ data/processed/*
 # Results that can be regenerated
 results/figures/*
 results/tables/*
+results/cache/*
 !results/figures/.gitkeep
 !results/tables/.gitkeep
+!results/cache/.gitkeep
 # ...except figure PNGs, which the README links to and should render on GitHub
 !results/figures/*.png
 !results/figures/umap/

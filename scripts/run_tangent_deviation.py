@@ -18,7 +18,6 @@ Usage::
 
 from __future__ import annotations
 
-from itertools import combinations
 from pathlib import Path
 
 import anndata as ad

@@ -12,7 +12,6 @@ Usage::
 from __future__ import annotations
 
 from pathlib import Path
-import sys
 
 import anndata as ad
 import matplotlib.patches as mpatches
@@ -24,9 +23,7 @@ import scanpy as sc
 REPO = Path(__file__).resolve().parents[1]
 ROI_DIR = REPO / "data" / "processed" / "roi"
 FIGURES = REPO / "results" / "figures"
-sys.path.insert(0, str(REPO / "src"))
 
-from segbench.constants import CELLTYPE_COLORS
 from segbench.style import apply_style
 
 CANONICAL_MARKERS: dict[str, list[str]] = {

@@ -27,7 +27,6 @@ import anndata as ad
 import pandas as pd
 
 from segbench.compare import (
-    cell_count_summary,
     cell_type_agreement,
     cluster_cell_types,
     cluster_embedding,

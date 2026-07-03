@@ -40,7 +40,6 @@ def main() -> None:
     if not ranger_mask_path.exists():
         print(f"  {ranger_mask_path.name} not found, trying to rasterize from adata...")
         import anndata as ad
-        from skimage.draw import polygon as draw_polygon
 
         adata_ranger = ad.read_h5ad(ROI_DIR / "adata_10x_ranger.h5ad")
         mask = np.zeros(dapi.shape[:2], dtype=np.int32)

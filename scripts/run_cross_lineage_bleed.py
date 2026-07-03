@@ -21,7 +21,6 @@ from pathlib import Path
 
 import anndata as ad
 import matplotlib.pyplot as plt
-import matplotlib.colors as mcolors
 import numpy as np
 import pandas as pd
 import scanpy as sc

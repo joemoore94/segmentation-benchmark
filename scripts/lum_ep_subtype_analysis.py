@@ -5,7 +5,6 @@ Two questions:
 2. At what Leiden resolution do these subclusters first split?
 """
 
-import sys
 from pathlib import Path
 
 import anndata as ad
@@ -14,7 +13,6 @@ import numpy as np
 import pandas as pd
 import scanpy as sc
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from segbench.constants import CLUSTER_ANNOTATIONS
 
 DATA = Path(__file__).resolve().parents[1] / "data" / "processed" / "roi"

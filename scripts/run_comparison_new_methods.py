@@ -23,7 +23,6 @@ from pathlib import Path
 
 import anndata as ad
 import pandas as pd
-from sklearn.metrics import adjusted_rand_score
 
 from segbench.compare import (
     cell_type_agreement,
