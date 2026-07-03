@@ -20,6 +20,21 @@ rule all:
         f"{FIGURES}/celltype_spatial_by_method.png",
         f"{FIGURES}/negative_marker.png",
         f"{FIGURES}/cross_lineage_bleed.png",
+        f"{TABLES}/resolution_sensitivity.csv",
+        f"{FIGURES}/cell_size_disagreement.png",
+        f"{TABLES}/density_disagreement_summary.csv",
+        f"{FIGURES}/manifold_distortion.png",
+        f"{TABLES}/convergence_ari.csv",
+        f"{TABLES}/pairwise_ari.csv",
+        f"{FIGURES}/marker_recovery.png",
+        f"{TABLES}/pseudobulk_correlation.csv",
+        f"{TABLES}/many_to_one_accuracy.csv",
+        f"{TABLES}/cluster_annotations.csv",
+        f"{FIGURES}/agreement_explainer.png",
+        f"{FIGURES}/clustering_agreement.png",
+        # local_morans and de_disagree write a dynamic per-method/per-matcher
+        # file set with no fixed name to declare here — run them by rule name
+        # directly: `snakemake local_morans de_disagree`.
 
 # ── Stage 6: cross-method comparison (B1/B2 anchors) ─────────────────────
 
@@ -89,11 +104,135 @@ rule make_figures:
     shell:
         "conda run -n segan python scripts/make_figures.py"
 
-# Stages 7, 10, 11-12, 14-15 (resolution sensitivity, spatial disagreement,
-# sensitivity/drivers, pairwise consensus/marker recovery) aren't yet wired
-# in as Snakemake rules — run run_resolution_sensitivity.py,
-# run_local_morans.py, run_density_disagreement.py, run_cell_size_disagreement.py,
-# run_de_disagree.py, run_manifold_distortion.py, run_convergence.py,
-# run_pairwise_consensus.py, run_marker_recovery.py, run_pseudobulk_correlation.py,
-# compute_many_to_one.py, annotate_clusters.py, make_agreement_explainer.py,
-# make_cluster_comparison.py directly for now.
+# ── Stage 7: resolution sensitivity ───────────────────────────────────────
+
+rule resolution_sensitivity:
+    input:
+        f"{TABLES}/cell_counts.csv",
+    output:
+        f"{TABLES}/resolution_sensitivity.csv",
+        f"{FIGURES}/resolution_sensitivity_hungarian.png",
+        f"{FIGURES}/resolution_sensitivity_argmax.png",
+    shell:
+        "conda run -n segan python scripts/run_resolution_sensitivity.py"
+
+# ── Stage 10: spatial disagreement ────────────────────────────────────────
+
+rule local_morans:
+    input:
+        f"{TABLES}/cell_counts.csv",
+    shell:
+        "conda run -n segan python scripts/run_local_morans.py"
+
+rule density_disagreement:
+    input:
+        f"{TABLES}/cell_counts.csv",
+    output:
+        f"{TABLES}/10x_log_density.csv",
+        f"{TABLES}/density_disagreement_summary.csv",
+        f"{TABLES}/density_disagreement_summary_argmax.csv",
+    shell:
+        "conda run -n segan python scripts/run_density_disagreement.py"
+
+rule cell_size_disagreement:
+    input:
+        f"{TABLES}/cell_counts.csv",
+    output:
+        f"{FIGURES}/cell_size_disagreement.png",
+        f"{FIGURES}/cell_size_disagreement_argmax.png",
+    shell:
+        "conda run -n segan python scripts/run_cell_size_disagreement.py"
+
+rule de_disagree:
+    input:
+        f"{TABLES}/cell_counts.csv",
+    shell:
+        "conda run -n segan python scripts/run_de_disagree.py"
+
+# ── Stages 11-12: sensitivity/drivers (B3 manifold + convergence) ─────────
+
+rule manifold_distortion:
+    input:
+        f"{TABLES}/cell_counts.csv",
+    output:
+        f"{FIGURES}/manifold_shared_umap.png",
+        f"{FIGURES}/manifold_distortion.png",
+    shell:
+        "conda run -n segan python scripts/run_manifold_distortion.py"
+
+rule convergence:
+    input:
+        "reference_data/scrna_3p_filtered_feature_bc_matrix.h5",
+    output:
+        f"{TABLES}/convergence_ari.csv",
+        f"{FIGURES}/convergence_delta_ari.png",
+    shell:
+        "conda run -n segan python scripts/run_convergence.py"
+
+# ── Stages 14-15: pairwise consensus, marker recovery, pseudobulk ─────────
+
+rule pairwise_consensus:
+    input:
+        f"{TABLES}/cell_counts.csv",
+    output:
+        f"{TABLES}/pairwise_ari.csv",
+        f"{FIGURES}/pairwise_consensus.png",
+    shell:
+        "conda run -n segan python scripts/run_pairwise_consensus.py"
+
+rule marker_recovery:
+    input:
+        f"{TABLES}/cell_counts.csv",
+    output:
+        f"{FIGURES}/marker_recovery.png",
+    shell:
+        "conda run -n segan python scripts/run_marker_recovery.py"
+
+rule pseudobulk_correlation:
+    input:
+        f"{TABLES}/cell_counts.csv",
+    output:
+        f"{TABLES}/pseudobulk_correlation.csv",
+        f"{FIGURES}/pseudobulk_correlation.png",
+        f"{TABLES}/pseudobulk_by_cluster.csv",
+        f"{FIGURES}/pseudobulk_by_cluster.png",
+    shell:
+        "conda run -n segan python scripts/run_pseudobulk_correlation.py"
+
+rule many_to_one:
+    input:
+        f"{TABLES}/cell_counts.csv",
+    output:
+        f"{TABLES}/many_to_one_accuracy.csv",
+    shell:
+        "conda run -n segan python scripts/compute_many_to_one.py"
+
+# ── Cluster annotation + explainer figures ────────────────────────────────
+
+rule annotate_clusters:
+    output:
+        f"{TABLES}/cluster_annotations.csv",
+        f"{FIGURES}/umap_annotated.png",
+        f"{TABLES}/celltype_disagreement.csv",
+        f"{TABLES}/celltype_disagreement_argmax.csv",
+        f"{FIGURES}/celltype_disagreement.png",
+    shell:
+        "conda run -n segan python scripts/annotate_clusters.py"
+
+rule agreement_explainer:
+    input:
+        f"{TABLES}/celltype_disagreement.csv",
+        f"{TABLES}/celltype_disagreement_argmax.csv",
+    output:
+        f"{FIGURES}/agreement_explainer.png",
+        f"{FIGURES}/agreement_explainer_argmax.png",
+    shell:
+        "conda run -n segan python scripts/make_agreement_explainer.py"
+
+rule cluster_comparison:
+    input:
+        f"{TABLES}/pairwise_ari.csv",
+    output:
+        f"{FIGURES}/clustering_agreement.png",
+    shell:
+        "conda run -n segan python scripts/make_cluster_comparison.py"
