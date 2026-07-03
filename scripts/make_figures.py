@@ -334,7 +334,7 @@ def _save_umap_grid(
     out_path: Path,
 ) -> None:
     apply_style(scatter=True)
-    fig, flat, _, _ = _make_grid(len(panels))
+    fig, flat, nrows, _ = _make_grid(len(panels))
     for ax, (title, emb, color_labels) in zip(flat, panels):
         _draw_umap_panel(ax, emb, color_labels, palette, title, legend=False)
 
@@ -349,8 +349,15 @@ def _save_umap_grid(
                ncol=min(len(legend_keys), 8), title="10x native cluster",
                frameon=True, fontsize=14, framealpha=0.9)
 
+    # Reserve an ~constant absolute margin (inches) for the suptitle/legend so
+    # short (few-row) grids don't crowd the legend into the bottom row's axis
+    # labels the way a fixed fraction would.
+    total_h = PANEL_H * nrows
+    bottom = max(0.08, 1.6 / total_h)
+    top = min(0.95, 1 - 0.8 / total_h)
+
     fig.suptitle(suptitle, fontweight="bold")
-    fig.tight_layout(rect=[0, 0.08, 1, 0.95])
+    fig.tight_layout(rect=[0, bottom, 1, top])
     fig.savefig(out_path, dpi=DPI)
     plt.close(fig)
 
@@ -370,6 +377,8 @@ def fig_pca_umap() -> None:
     grid_panels: dict[str, list[tuple[str, pd.DataFrame, pd.Series]]] = {
         "hungarian": [], "argmax": [],
     }
+    alg_titles = {"hungarian": "Hungarian", "argmax": "Argmax"}
+    baysor_alignment_panels: dict[str, tuple[str, pd.DataFrame, pd.Series]] = {}
 
     ref_title = f"10x native ({n_ref} clusters)"
     ref_color_col = emb_ref["leiden"].astype(str)
@@ -394,15 +403,30 @@ def fig_pca_umap() -> None:
             _save_single_umap(emb, color_col, palette,
                               f"{label} ({alg}, {n_clusters_method} clusters)", out)
             grid_panels[alg].append((f"{label} ({n_clusters_method} clusters)", emb, color_col))
+            if method == "baysor":
+                baysor_alignment_panels[alg] = (
+                    f"{alg_titles[alg]} alignment ({n_clusters_method} clusters)", emb, color_col,
+                )
 
     print(f"  Individual UMAPs saved to {umap_dir}/")
 
-    for alg, alg_label in [("hungarian", "Hungarian"), ("argmax", "Argmax")]:
+    n_total_methods = 33  # fixed size of the full benchmarked-method set (see FULL_PROJECT.md)
+    for alg, alg_label in alg_titles.items():
         if grid_panels[alg]:
-            _save_umap_grid(grid_panels[alg], palette,
-                             f"All method UMAPs - {alg_label} alignment",
-                             FIGURES_DIR / f"umap_grid_{alg}.png")
+            _save_umap_grid(
+                grid_panels[alg], palette,
+                f"Method UMAPs ({len(grid_panels[alg])} of {n_total_methods} methods) - {alg_label} alignment",
+                FIGURES_DIR / f"umap_grid_{alg}.png",
+            )
     print(f"  Combined UMAP grids saved to {FIGURES_DIR}/")
+
+    if "hungarian" in baysor_alignment_panels and "argmax" in baysor_alignment_panels:
+        _save_umap_grid(
+            [baysor_alignment_panels["hungarian"], baysor_alignment_panels["argmax"]],
+            palette, "Baysor UMAP: Hungarian vs argmax alignment",
+            FIGURES_DIR / "umap_baysor_alignment_comparison.png",
+        )
+        print(f"  Baysor alignment comparison saved to {FIGURES_DIR}/umap_baysor_alignment_comparison.png")
 
 
 def fig_local_morans_map() -> None:

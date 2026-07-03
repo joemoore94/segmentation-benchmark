@@ -206,13 +206,13 @@ UMAP embeddings colored by aligned cluster labels illustrate how the alignment a
 
 ![Baysor UMAP: Hungarian vs argmax alignment](results/figures/umap_baysor_alignment_comparison.png)
 
-**All method UMAPs - Hungarian alignment**
+**Method UMAPs (12 of 33 methods) - Hungarian alignment**
 
-![All method UMAPs - Hungarian alignment](results/figures/umap_grid_hungarian.png)
+![Method UMAPs (12 of 33 methods) - Hungarian alignment](results/figures/umap_grid_hungarian.png)
 
-**All method UMAPs - argmax alignment**
+**Method UMAPs (12 of 33 methods) - argmax alignment**
 
-![All method UMAPs - argmax alignment](results/figures/umap_grid_argmax.png)
+![Method UMAPs (12 of 33 methods) - argmax alignment](results/figures/umap_grid_argmax.png)
 
 #### Cluster alignment
 
