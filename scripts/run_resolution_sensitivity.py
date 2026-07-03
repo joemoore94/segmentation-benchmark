@@ -31,10 +31,10 @@ from segan.compare import (
     match_cluster_labels_argmax,
 )
 from segan.constants import METHOD_COLORS as _MC, METHOD_LABELS, NUCLEAR_ONLY
+from segan.load import load_method, method_exists
 from segan.spatial import disagreement_table, morans_i
 from segan.style import apply_style
 
-ROI_DIR   = Path("data/processed/roi")
 TABLES    = Path("results/tables")
 FIGURES   = Path("results/figures")
 
@@ -70,10 +70,10 @@ def main() -> None:
 
     print("Loading AnnData files...")
     adata_10x = load_method("10x_native")
-    available = [(m, l) for m, l in METHODS if (ROI_DIR / f"adata_{m}.h5ad").exists()]
-    skipped = [(m, l) for m, l in METHODS if not (ROI_DIR / f"adata_{m}.h5ad").exists()]
+    available = [(m, l) for m, l in METHODS if method_exists(m)]
+    skipped = [(m, l) for m, l in METHODS if not method_exists(m)]
     for m, l in skipped:
-        print(f"  {l}: skipped (file not found)")
+        print(f"  {l}: skipped (not found)")
     adatas = {m: load_method(m) for m, _ in available}
 
     print("Loading match tables...")

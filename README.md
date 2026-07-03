@@ -105,7 +105,7 @@ This project is split across three repos, connected only through a shared, non-g
 
 - [spatial-segmentation-images](../spatial-segmentation-images) — raw Xenium bundle + H&E in, per-method label masks out. Owns the heavy multi-toolchain environment (conda + Docker + a separate TensorFlow env + Julia).
 - [spatial-segmentation-core](../spatial-segmentation-core) — masks + raw transcripts in, one frozen `SpatialData` `.zarr` object per method out. No PyTorch/TensorFlow.
-- **spatial-segmentation-analysis** (this repo) — `SpatialData` in, comparison tables + figures + PDF report out. The lightest environment of the three: no image-processing library at all.
+- **spatial-segmentation-analysis** (this repo) — `SpatialData` in, comparison tables + figures out. The lightest environment of the three: no image-processing library at all.
 
 ## Repo Layout
 

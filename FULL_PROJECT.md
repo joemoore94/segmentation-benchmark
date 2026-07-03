@@ -196,6 +196,29 @@ Leiden clustering runs independently on each method's cells (normalize → PCA �
 
 ARI is partition-based and does not depend on cluster alignment, so it is the same under Hungarian and argmax. The method ordering is stable across Leiden resolutions 0.3–2.0. Voronoi (Mesmer) leads at most resolutions (0.3, 0.6, 0.8–1.2); at resolutions 0.5 and 0.7, Voronoi (StarDist) briefly takes the lead, and at 1.5+ StarDist's higher cell count gives it a durable advantage as finer clustering demands more cells per cluster. Baysor without a prior is consistently lowest.
 
+| Method | 0.3 | 0.5 | 0.8 | 1.0 | 1.2 | 1.5 | 2.0 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Watershed (10x) | 0.775 | 0.835 | 0.782 | 0.664 | 0.645 | 0.617 | 0.551 |
+| Voronoi (M) | 0.841 | 0.808 | 0.673 | 0.633 | 0.588 | 0.612 | 0.510 |
+| Voronoi (10x) | 0.824 | 0.792 | 0.759 | 0.632 | 0.592 | 0.600 | 0.513 |
+| Mesmer WC (DAPI+density) | 0.808 | 0.685 | 0.676 | 0.617 | 0.535 | 0.524 | 0.485 |
+| Mesmer | 0.720 | 0.746 | 0.731 | 0.587 | 0.530 | 0.495 | 0.478 |
+| Voronoi (CP) | 0.722 | 0.614 | 0.586 | 0.584 | 0.522 | 0.475 | 0.468 |
+| Voronoi (SD) | 0.672 | 0.764 | 0.742 | 0.583 | 0.572 | 0.605 | 0.555 |
+| Cellpose cyto3 (DAPI+density) | 0.725 | 0.753 | 0.725 | 0.569 | 0.578 | 0.501 | 0.478 |
+| CellPose | 0.781 | 0.720 | 0.671 | 0.544 | 0.516 | 0.462 | 0.460 |
+| StarDist | 0.700 | 0.618 | 0.666 | 0.542 | 0.493 | 0.447 | 0.428 |
+| Baysor (M prior 1.0) | 0.677 | 0.585 | 0.554 | 0.510 | 0.485 | 0.443 | 0.409 |
+| Baysor (10x prior 1.0) | 0.692 | 0.576 | 0.626 | 0.509 | 0.500 | 0.443 | 0.411 |
+| 10x Ranger | 0.683 | 0.626 | 0.602 | 0.494 | 0.449 | 0.429 | 0.421 |
+| Baysor (CP prior 1.0) | 0.667 | 0.569 | 0.596 | 0.493 | 0.474 | 0.441 | 0.412 |
+| Baysor (SD prior 1.0) | 0.679 | 0.574 | 0.590 | 0.481 | 0.436 | 0.438 | 0.435 |
+| Baysor (CP prior 0.8) | 0.668 | 0.651 | 0.570 | 0.449 | 0.433 | 0.370 | 0.392 |
+| Baysor | 0.400 | 0.396 | 0.336 | 0.318 | 0.267 | 0.239 | 0.282 |
+| Baysor (CP prior 0.2) | 0.436 | 0.423 | 0.331 | 0.273 | 0.273 | 0.278 | 0.309 |
+
+*ARI vs. 10x native by Leiden resolution (Hungarian alignment; argmax gives identical ARI since ARI is alignment-agnostic). Full sweep (0.3–2.0, both matchers) in `results/tables/resolution_sensitivity.csv`.*
+
 ![Disagreement and Moran's I across Leiden resolutions - Hungarian alignment](results/figures/resolution_disagree_morans_hungarian.png)
 
 ![Disagreement and Moran's I across Leiden resolutions - argmax alignment](results/figures/resolution_disagree_morans_argmax.png)
@@ -225,6 +248,8 @@ Each row is one 10x native cluster; columns are the comparison method's clusters
 **Clustering agreement vs. 10x native**
 
 ![Clustering agreement vs. 10x native](results/figures/clustering_agreement.png)
+
+*ARI, Hungarian/argmax disagreement, and Moran's I per method are the same columns as the "Full results table (Benchmark 1)" near the top of this document — see that table for exact per-method values.*
 
 Voronoi methods achieve the highest ARI (0.584–0.686), with Voronoi (M) leading. Nuclear-only methods cluster at ARI 0.504–0.557, and Baysor without a prior is lowest at 0.305. Argmax reduces Baysor's disagreement by ~8pp (51.7% to 43.8%) by eliminating forced mismatches from unmatched clusters. Voronoi methods with matched cluster counts are barely affected. The Moran's I increase for Baysor under argmax (0.033 to 0.079) shows that removing alignment noise reveals spatially structured disagreement that was previously masked.
 
@@ -304,6 +329,21 @@ Nuclear and Voronoi disagreements are spatially structured (Moran's I 0.076–0.
 ![Cell type vs. agreement - argmax](results/figures/agreement_explainer_argmax.png)
 
 Adipocytes and myoepithelial cells have the highest per-cell disagreement (~50–68% and ~40–47%) but are rare. Luminal epithelial cells dominate by volume: ~35% disagreement across ~8,500 cells drives the majority of total disagreement events. T cells and B cells are robustly identified regardless of method or alignment algorithm.
+
+| Cell type | CellPose | StarDist | Mesmer | Voronoi (CP) | Voronoi (SD) | Voronoi (M) | Baysor |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Endothelial | 93.6% | 96.6% | 27.3% | 51.8% | 24.4% | 18.8% | 34.6% |
+| Myoepithelial | 71.2% | 73.3% | 57.9% | 37.7% | 65.7% | 60.3% | 72.7% |
+| Adipocytes | 65.2% | 99.4% | 68.2% | 7.2% | 5.2% | 6.0% | 47.4% |
+| Smooth muscle | 37.4% | 33.9% | 27.8% | 12.2% | 10.8% | 13.1% | 34.5% |
+| Macrophages | 27.0% | 26.4% | 24.4% | 27.6% | 43.8% | 17.5% | 69.8% |
+| Luminal epithelial | 25.3% | 29.9% | 28.9% | 16.8% | 30.9% | 12.9% | 48.4% |
+| CAFs | 17.2% | 19.7% | 19.0% | 21.3% | 20.1% | 16.1% | 46.3% |
+| B cells | 16.4% | 17.8% | 14.6% | 17.2% | 17.8% | 15.3% | 35.1% |
+| T cells | 16.0% | 15.6% | 11.2% | 4.2% | 4.0% | 3.6% | 29.1% |
+| Plasma cells | 7.1% | 6.2% | 5.8% | 4.2% | 3.9% | 6.1% | 94.8% |
+
+*Per-cell-type disagreement rate vs. 10x native (Hungarian alignment), the 7 methods `celltype_disagreement.csv` covers. Rare cell types (Adipocytes n≈150-1550, Plasma cells n≈150-580 per method) swing widely between methods; high-volume types (Luminal epithelial, CAFs, Macrophages, B cells — thousands of cells each) are more stable.*
 
 ### Disagreement drivers: cell state vs. geometry
 
@@ -445,6 +485,40 @@ Methods that score poorly here are capturing transcripts in patterns that don't 
 ![Density distortion vs. scRNA-seq reference](results/figures/ref_projection_density.png)
 
 All methods project into the same regions of the scRNA-seq reference landscape, but Baysor without a prior collapses into a narrow band — consistent with its lower transcript-per-cell counts compressing the phenotypic range. Voronoi methods and 10x native show nearly identical density profiles. Baysor PSC=1.0 variants are intermediate.
+
+| Method | Ref clusters | ARI (internal) | ARI (ref space) | Delta ARI | Median displacement |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Expansion 10µm (10x) | 14 | 0.691 | 0.518 | -0.172 | 0.373 |
+| Expansion 10µm (M) | 12 | 0.653 | 0.511 | -0.142 | 0.874 |
+| Expansion 20µm (10x) | 15 | 0.710 | 0.510 | -0.199 | 0.319 |
+| Expansion 10µm (SD) | 13 | 0.595 | 0.510 | -0.085 | 0.794 |
+| Expansion 20µm (M) | 13 | 0.663 | 0.496 | -0.167 | 0.887 |
+| 10x native | 14 | 1.000 | 0.494 | -0.506 | — |
+| Voronoi (10x) | 11 | 0.624 | 0.489 | -0.135 | 0.922 |
+| Cellpose cyto3 (DAPI+eosin) | 11 | 0.583 | 0.488 | -0.094 | 2.240 |
+| Watershed (SD) | 12 | 0.606 | 0.488 | -0.118 | 1.016 |
+| Mesmer WC (DAPI+density) | 12 | 0.595 | 0.478 | -0.117 | 1.891 |
+| Watershed (M) | 13 | 0.651 | 0.477 | -0.174 | 1.112 |
+| Voronoi (M) | 13 | 0.614 | 0.477 | -0.137 | 1.178 |
+| Mesmer WC (DAPI+eosin) | 12 | 0.566 | 0.471 | -0.095 | 1.710 |
+| Watershed (10x) | 12 | 0.658 | 0.468 | -0.190 | 0.733 |
+| Voronoi (CP) | 13 | 0.568 | 0.466 | -0.102 | 1.411 |
+| Cellpose cyto3 (DAPI+density) | 12 | 0.553 | 0.458 | -0.095 | 2.151 |
+| Expansion 20µm (CP) | 13 | 0.593 | 0.453 | -0.141 | 1.060 |
+| Expansion 20µm (SD) | 14 | 0.606 | 0.453 | -0.154 | 0.746 |
+| Voronoi (SD) | 14 | 0.555 | 0.452 | -0.103 | 1.082 |
+| Expansion 10µm (CP) | 14 | 0.591 | 0.450 | -0.141 | 0.997 |
+| Cellpose cyto3 (DAPI) | 15 | 0.512 | 0.443 | -0.069 | 2.923 |
+| Baysor (10x prior 1.0) | 22 | 0.343 | 0.298 | -0.045 | 2.285 |
+| Baysor (M prior 1.0) | 26 | 0.324 | 0.296 | -0.028 | 2.011 |
+| Baysor (CP prior 1.0) | 21 | 0.327 | 0.290 | -0.036 | 2.272 |
+| Baysor (CP prior 0.8) | 23 | 0.297 | 0.283 | -0.015 | 2.405 |
+| Baysor (SD prior 1.0) | 25 | 0.306 | 0.275 | -0.031 | 2.414 |
+| Baysor (CP prior 0.5) | 20 | 0.206 | 0.229 | +0.023 | 3.137 |
+| Baysor (CP prior 0.2) | 24 | 0.140 | 0.192 | +0.052 | 2.935 |
+| Baysor | 24 | 0.172 | 0.179 | +0.007 | 2.981 |
+
+*ARI (internal) = Leiden ARI in the method's own PCA space vs. 10x native's own clustering; ARI (ref space) = same comparison after both are projected into the shared scRNA-seq reference PCA. A negative delta means projecting into reference space reduces agreement with 10x native (nuclear-seeded methods lose the least); Baysor's small positive deltas at low PSC reflect how little structure survives projection either way, not genuine convergence. 10x native has no displacement value (identity projection, zero self-distance).*
 
 ### Clustering convergence in reference space
 
@@ -773,6 +847,20 @@ Clusters 0 and 1 map to recognized luminal subtypes in breast cancer: cluster 0 
 
 ![Leiden resolution sweep - luminal epithelial splitting](results/figures/lum_ep_subtypes/lum_ep_resolution_sweep.png)
 
+| Resolution | Total clusters | Lum ep subclusters |
+| ---: | ---: | ---: |
+| 0.1 | 3 | 2 |
+| 0.3 | 8 | 5 |
+| 0.5 | 9 | 5 |
+| 0.7 | 13 | 6 |
+| 0.9 | 14 | 5 |
+| 1.0 | 15 | 4 |
+| 1.2 | 16 | 7 |
+| 1.5 | 22 | 9 |
+| 2.0 | 24 | 9 |
+
+*Full sweep (0.1–2.0, step 0.1) in `results/tables/lum_ep_resolution_sweep_10x.csv`. "Lum ep subclusters" = number of distinct Leiden clusters the four res=1.0 luminal epithelial clusters (0, 1, 3, 8) fragment into at each resolution — non-monotonic since Leiden clusters aren't nested across resolutions.*
+
 A Leiden resolution sweep from 0.1 to 2.0 reveals that the four subclusters do not emerge simultaneously. Cluster 8 (EGR1/STC2/KRT7) splits off first at resolution 0.3. Clusters 0 and 1 separate from each other at resolution 0.6. Cluster 3 (NNMT/LUM/POSTN) is the last to emerge, not appearing as a distinct cluster until resolution 0.9. The late splitting and stromal marker expression together make cluster 3 the weakest of the four subtypes.
 
 ![Luminal epithelial subclusters in UMAP context](results/figures/lum_ep_subtypes/lum_ep_umap_context.png)
@@ -913,6 +1001,18 @@ Under 10x native, Voronoi methods, Watershed (10x), and Cellpose cyto3 density, 
 
 Mesmer WC density is qualitatively different from every other method. Only 9.6% of its T cells score above the high-bleed threshold — a factor of four to five lower than any other method in the benchmark — and the median distance from all T cells to the nearest CAF is 131µm, versus 15–33µm for all other methods. At 131µm, the high-bleed T cells are not adjacent to CAF boundaries at all; the small fraction of violations that do occur are not a proximity artifact. The contrast with Cellpose cyto3 density (49.9% high-bleed, 33µm) is striking: both are whole-cell NN methods at similar transcript capture rates (54% vs 64%), but Mesmer's training on nuclear-plus-density signal produces boundaries that exclude the narrow zones between CAFs and immune cells that every centroid-based and density-gradient method treats as fillable space. This is the largest single-method spatial signal in the benchmark — not a marginal improvement but a qualitative step-change that only becomes visible at the per-cell spatial level.
 
+| Method | T cells (n) | High-bleed (%) | Median dist, all T cells (µm) | Median dist, high-bleed T cells (µm) |
+| --- | ---: | ---: | ---: | ---: |
+| Mesmer WC (DAPI+density) | 2,907 | 9.6% | 131.3 | 126.3 |
+| Baysor (CP prior 1.0) | 2,482 | 37.8% | 33.2 | 30.0 |
+| Cellpose cyto3 (DAPI+density) | 611 | 49.9% | 32.7 | 29.3 |
+| 10x native | 665 | 49.9% | 14.6 | 14.2 |
+| Voronoi (M) | 2,437 | 50.0% | 27.0 | 30.3 |
+| Voronoi (CP) | 3,011 | 50.0% | 21.4 | 25.2 |
+| Watershed (10x) | 3,072 | 50.0% | 29.7 | 33.9 |
+
+*T cells scored by mean CAF-marker expression; "high-bleed" = above-median score. Full detail in `results/tables/cross_lineage_bleed_stats.csv`.*
+
 ![Cross-lineage bleed detail — Voronoi (CP)](results/figures/cross_lineage_bleed_detail.png)
 
 The detail panel for Voronoi (CP) confirms the proximity dependence: T cells closer to CAFs have higher CAF-marker expression (center), and the distance distribution of high-bleed cells is shifted toward shorter distances compared to low-bleed cells (right). This spatial gradient is the expected signature of transcript leakage across segmentation boundaries and would not arise from genuine T cell biology.
@@ -921,51 +1021,32 @@ The detail panel for Voronoi (CP) confirms the proximity dependence: T cells clo
 
 ## Repo layout
 
+This project is now split across three repos, connected only through a shared, non-git `data/` folder in the workspace: [spatial-segmentation-images](../spatial-segmentation-images) (raw bundle + H&E in, per-method masks out — owns the Docker/TensorFlow/Julia toolchains), [spatial-segmentation-core](../spatial-segmentation-core) (masks + transcripts in, one SpatialData `.zarr` per method out), and this repo, **spatial-segmentation-analysis** (SpatialData in, comparison tables + figures out). See each repo's README for details.
+
 ```text
-segmentation-benchmark/
-├── environment.yml          # conda env (CellPose, Scanpy, Squidpy, SpatialData, ...)
-├── data/
-│   ├── raw/                 # downloaded Xenium bundle (gitignored)
-│   └── processed/           # cropped ROI + derived files (gitignored)
-├── notebooks/
-├── src/segbench/
-│   ├── constants.py         # method metadata, cell-type annotations, negative marker pairs
-│   ├── io.py                # load Xenium bundle, ROI cropping
-│   ├── segmentation/        # per-method wrappers (CellPose, StarDist, Mesmer, Baysor)
-│   ├── quantify.py          # transcript aggregation -> per-cell AnnData
-│   ├── compare.py           # cross-method comparison metrics
-│   ├── spatial.py           # spatial structure of disagreement
-│   └── style.py             # shared matplotlib theme
-├── scripts/                 # CLI entry points
+segmentation-benchmark/            # this repo — analysis-only layer
+├── environment.yml                # conda env (scanpy, squidpy, spatialdata, scikit-learn, ...)
+├── reference_data/                # scRNA-seq companion (B3 anchor), tracked in git
+├── data -> ../data                # shared workspace data (SpatialData .zarr stores), gitignored
+├── src/segan/
+│   ├── constants.py               # method metadata, cell-type annotations, negative marker pairs
+│   ├── load.py                    # load_method()/method_exists() — reads data/spatialdata/<method>.zarr
+│   ├── compare.py                 # cross-method comparison metrics
+│   ├── spatial.py                 # spatial structure of disagreement
+│   └── style.py                   # shared matplotlib theme
+├── scripts/                       # CLI entry points
 ├── results/{figures,tables}/
 └── tests/
 ```
 
 ## Environment setup
 
-This project uses three toolchains: a main conda env for CellPose + Scanpy/Squidpy/SpatialData, a separate env for StarDist (TensorFlow-based), and Julia for Baysor. Mesmer runs via Docker.
-
-### 1. Main env
-
 ```bash
 conda env create -f environment.yml
-conda activate segbench
+conda activate segan
 ```
 
-### 2. StarDist
-
-```bash
-conda create -n stardist python=3.10
-conda run -n stardist pip install stardist tensorflow-cpu
-```
-
-### 3. Mesmer (DeepCell)
-
-```bash
-docker pull vanvalenlab/deepcell-applications:latest
-```
-
-The image bundles pretrained model weights and does not require a `DEEPCELL_ACCESS_TOKEN`. See [`scripts/run_mesmer.sh`](scripts/run_mesmer.sh).
+No Docker, no separate TensorFlow env, no Julia — those live in spatial-segmentation-images. This repo only reads the `.zarr` stores spatial-segmentation-core already produced.
 
 ### 4. Julia + Baysor
 

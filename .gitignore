@@ -32,3 +32,4 @@ Manifest.toml
 
 # OS
 .DS_Store
+.snakemake/

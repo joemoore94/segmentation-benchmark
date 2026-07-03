@@ -1,4 +1,4 @@
-"""spatial-segmentation-analysis: SpatialData in -> comparison tables + figures + PDF report out.
+"""spatial-segmentation-analysis: SpatialData in -> comparison tables + figures out.
 
 Everything here runs in one lightweight scanpy/squidpy env (no image
 processing, no PyTorch/TensorFlow — this repo never opens a TIFF). Inputs
@@ -20,7 +20,6 @@ rule all:
         f"{FIGURES}/celltype_spatial_by_method.png",
         f"{FIGURES}/negative_marker.png",
         f"{FIGURES}/cross_lineage_bleed.png",
-        "segmentation_benchmark_complete_results.pdf",
 
 # ── Stage 6: cross-method comparison (B1/B2 anchors) ─────────────────────
 
@@ -82,22 +81,13 @@ rule cross_lineage_bleed:
     shell:
         "conda run -n segan python scripts/run_cross_lineage_bleed.py"
 
-# ── Report assembly ────────────────────────────────────────────────────
+# ── Figure assembly ────────────────────────────────────────────────────
 
 rule make_figures:
     input:
         f"{TABLES}/cell_counts.csv",
     shell:
         "conda run -n segan python scripts/make_figures.py"
-
-rule make_pdf_report:
-    input:
-        f"{FIGURES}/negative_marker.png",
-        f"{FIGURES}/cross_lineage_bleed.png",
-    output:
-        "segmentation_benchmark_complete_results.pdf",
-    shell:
-        "conda run -n segan python scripts/make_pdf_report.py"
 
 # Stages 7, 10, 11-12, 14-15 (resolution sensitivity, spatial disagreement,
 # sensitivity/drivers, pairwise consensus/marker recovery) aren't yet wired

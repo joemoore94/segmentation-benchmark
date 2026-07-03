@@ -11,13 +11,14 @@ dependencies:
   - jupyterlab
   - ipykernel
   - pyarrow
-  - scikit-learn
+  - scikit-learn==1.9.0
+  - snakemake
   - pytest
   - mypy
   - pandas-stubs
   - pip
   - pip:
-      - scanpy
+      - scanpy==1.11.5
       - squidpy
       - anndata
       - spatialdata
@@ -25,3 +26,5 @@ dependencies:
       - mellon
       - umap-learn
       - pillow
+      - python-igraph==1.0.0
+      - leidenalg==0.12.0

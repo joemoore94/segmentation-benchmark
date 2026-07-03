@@ -34,10 +34,10 @@ from sklearn.decomposition import PCA
 import umap as umap_lib
 from segan.style import apply_style
 
-ROI_DIR = Path("data/processed/roi")
 FIGURES = Path("results/figures")
 
 from segan.constants import METHOD_COLORS as _MC, METHOD_LABELS, NUCLEAR_ONLY
+from segan.load import load_method, method_exists
 
 _ALL_METHODS = [
     "cellpose", "stardist", "mesmer",
@@ -85,10 +85,10 @@ def main() -> None:
 
     print("Loading AnnData files...")
     adata_10x = load_method("10x_native")
-    available_methods = [(m, l) for m, l in METHODS if (ROI_DIR / f"adata_{m}.h5ad").exists()]
+    available_methods = [(m, l) for m, l in METHODS if method_exists(m)]
     for m, l in METHODS:
-        if not (ROI_DIR / f"adata_{m}.h5ad").exists():
-            print(f"  {l}: skipped (file not found)")
+        if not method_exists(m):
+            print(f"  {l}: skipped (not found)")
     adatas = {label: load_method(m) for m, label in available_methods}
 
     # ---------------------------------------------------------------- shared gene set
