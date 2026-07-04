@@ -11,7 +11,9 @@ the biological exclusivity of lineage markers is the reference.
 Reads:  data/processed/roi/adata_*.h5ad
 Writes: results/tables/negative_marker_violations.csv
         results/tables/negative_marker_summary.csv
+        results/tables/negative_marker_calibrated_thresholds.csv
         results/figures/negative_marker.png
+        results/figures/negative_marker_calibrated.png
 
 Usage::
 
@@ -31,7 +33,9 @@ import scipy.sparse as sp
 import seaborn as sns
 from adjustText import adjust_text
 
+from segan.compare import score_and_assign
 from segan.constants import (
+    CELLTYPE_COLORS,
     METHOD_COLORS,
     METHOD_LABELS,
     NEGATIVE_PAIRS_TIER1,
@@ -44,6 +48,25 @@ TABLES = Path("results/tables")
 FIGURES = Path("results/figures")
 
 MIN_COUNTS = 2
+
+# Percentile of a gene's background (non-expected-cell-type) count
+# distribution used as its calibrated violation threshold -- see
+# calibrate_thresholds(). The flat MIN_COUNTS=2 cutoff below is unaffected
+# and remains the headline metric; the calibrated version is an additional,
+# side-by-side robustness check (see run_negative_marker docstring).
+BACKGROUND_PCT = 99
+
+# NEGATIVE_PAIRS_TIER1/TIER2 use singular cell-type labels ("T cell") while
+# score_and_assign (via CANONICAL_MARKERS) returns plural ones ("T cells");
+# only the entries that actually differ need an alias.
+_TYPE_ALIASES = {
+    "T cell": "T cells",
+    "B cell": "B cells",
+    "Macrophage": "Macrophages",
+    "Adipocyte": "Adipocytes",
+    "Plasma cell": "Plasma cells",
+    "CAF": "CAFs",
+}
 
 _ALL_METHODS = [
     # Reference
@@ -137,11 +160,99 @@ def contamination_score(
     return score / total
 
 
+def _gene_expected_types(pairs: list[tuple[str, str, str, str]]) -> dict[str, str]:
+    """Map each gene to the single cell type it's expected to mark.
+
+    Every gene in NEGATIVE_PAIRS_TIER1/TIER2 names the same expected cell
+    type across all of its pair occurrences, so this is safe to build as a
+    flat dict (the assertion catches it if that ever stops being true).
+    """
+    expected: dict[str, str] = {}
+    for gene_a, gene_b, type_a, type_b in pairs:
+        for gene, ct in ((gene_a, type_a), (gene_b, type_b)):
+            ct = _TYPE_ALIASES.get(ct, ct)
+            assert expected.setdefault(gene, ct) == ct, (
+                f"{gene}: expected cell type {expected[gene]!r} vs {ct!r}"
+            )
+    return expected
+
+
+def calibrate_thresholds(
+    pairs: list[tuple[str, str, str, str]],
+    pct: float = BACKGROUND_PCT,
+    floor: int = MIN_COUNTS,
+) -> pd.DataFrame:
+    """Per-gene violation threshold, calibrated to each gene's own background.
+
+    The flat MIN_COUNTS cutoff flags a violation whenever both genes in a
+    pair hit >=2 raw counts, regardless of how often a gene crosses that bar
+    in cells that legitimately don't express it -- a highly-expressed gene
+    (GATA3, LUM) crosses "2" far more often by chance than a lowly-expressed
+    one (CD3E), so a flat cutoff over- and under-flags depending on each
+    gene's own baseline.
+
+    "Background" cells for a gene are cells 10x native's score_and_assign
+    does NOT call that gene's expected cell type -- computed once from 10x
+    native only and reused for every method, so a method's own boundary
+    contamination can't inflate its own threshold. score_and_assign (marker-
+    score based) rather than a Leiden-cluster-ID lookup, because Leiden
+    cluster numbering is not stable across scanpy/igraph/leidenalg versions
+    even at a fixed seed (see TEST.md#known-limitations) -- confirmed
+    directly while building this: looking up a specific historical cluster
+    ID resolves to a different cell type in this environment.
+    """
+    ref = load_method("10x_native")
+    cell_type = score_and_assign(ref, set(ref.var_names))
+
+    rows = []
+    for gene, expected_ct in _gene_expected_types(pairs).items():
+        counts = _get_counts(ref, gene)
+        background = counts[(cell_type != expected_ct).to_numpy()]
+        bg_pct = float(np.percentile(background, pct)) if len(background) else 0.0
+        threshold = max(floor, int(np.ceil(bg_pct)))
+        rows.append({
+            "gene": gene,
+            "expected_cell_type": expected_ct,
+            "n_background_cells": int(len(background)),
+            f"background_p{pct:g}": bg_pct,
+            "threshold": threshold,
+        })
+    return pd.DataFrame(rows)
+
+
+def score_method_calibrated(
+    adata: ad.AnnData,
+    pairs: list[tuple[str, str, str, str]],
+    thresholds: dict[str, int],
+) -> pd.DataFrame:
+    rows = []
+    for gene_a, gene_b, _, _ in pairs:
+        counts_a = _get_counts(adata, gene_a)
+        counts_b = _get_counts(adata, gene_b)
+        threshold_a = thresholds[gene_a]
+        threshold_b = thresholds[gene_b]
+        violations = (counts_a >= threshold_a) & (counts_b >= threshold_b)
+        rows.append({
+            "pair": f"{gene_a}+{gene_b}",
+            "threshold_a": threshold_a,
+            "threshold_b": threshold_b,
+            "n_violations_calibrated": int(violations.sum()),
+            "violation_rate_calibrated": violations.mean(),
+        })
+    return pd.DataFrame(rows)
+
+
 def main() -> None:
     TABLES.mkdir(parents=True, exist_ok=True)
     FIGURES.mkdir(parents=True, exist_ok=True)
 
     all_pairs = NEGATIVE_PAIRS_TIER1 + NEGATIVE_PAIRS_TIER2
+
+    print("Calibrating per-gene thresholds from 10x native background expression...")
+    thresholds_df = calibrate_thresholds(all_pairs)
+    thresholds_df.to_csv(TABLES / "negative_marker_calibrated_thresholds.csv", index=False)
+    thresholds = dict(zip(thresholds_df["gene"], thresholds_df["threshold"]))
+    print(thresholds_df.to_string(index=False))
 
     summary_rows = []
     detail_rows = []
@@ -156,6 +267,9 @@ def main() -> None:
         print(f"\n=== {label} ({adata.n_obs} cells) ===")
 
         pair_df = score_method(adata, all_pairs)
+        pair_df = pair_df.merge(
+            score_method_calibrated(adata, all_pairs, thresholds), on="pair",
+        )
         pair_df["method"] = label
         detail_rows.append(pair_df)
 
@@ -164,11 +278,16 @@ def main() -> None:
 
         tier1_df = score_method(adata, NEGATIVE_PAIRS_TIER1)
         counts_a_all = np.zeros(adata.n_obs, dtype=bool)
+        counts_a_all_calibrated = np.zeros(adata.n_obs, dtype=bool)
         for gene_a, gene_b, _, _ in NEGATIVE_PAIRS_TIER1:
             ca = _get_counts(adata, gene_a)
             cb = _get_counts(adata, gene_b)
             counts_a_all |= (ca >= MIN_COUNTS) & (cb >= MIN_COUNTS)
+            counts_a_all_calibrated |= (
+                (ca >= thresholds[gene_a]) & (cb >= thresholds[gene_b])
+            )
         tier1_violation_rate = counts_a_all.mean()
+        tier1_violation_rate_calibrated = counts_a_all_calibrated.mean()
 
         cont = contamination_score(adata, all_pairs)
 
@@ -182,9 +301,16 @@ def main() -> None:
             "mean_contamination_score": cont.mean(),
             "median_contamination_score": float(np.median(cont)),
             "violations_per_1000tx": tier1_violation_rate * 1000 / max(median_tx, 1),
+            "tier1_violation_rate_calibrated": tier1_violation_rate_calibrated,
+            "tier1_violations_calibrated": int(counts_a_all_calibrated.sum()),
+            "violations_per_1000tx_calibrated": (
+                tier1_violation_rate_calibrated * 1000 / max(median_tx, 1)
+            ),
         })
         print(f"  Tier 1 violation rate: {tier1_violation_rate:.4f} "
               f"({counts_a_all.sum()} / {adata.n_obs} cells)")
+        print(f"  Tier 1 violation rate (calibrated): {tier1_violation_rate_calibrated:.4f} "
+              f"({counts_a_all_calibrated.sum()} / {adata.n_obs} cells)")
         print(f"  Median tx/cell: {median_tx:.0f}")
         print(f"  Violations per 1000 tx: {summary_rows[-1]['violations_per_1000tx']:.2f}")
 
@@ -201,6 +327,9 @@ def main() -> None:
         "tier1_violation_rate",
         "tier1_violations",
         "violations_per_1000tx",
+        "tier1_violation_rate_calibrated",
+        "tier1_violations_calibrated",
+        "violations_per_1000tx_calibrated",
     ]]
     summary_out.to_csv(TABLES / "negative_marker_summary.csv", index=False)
 
@@ -275,6 +404,45 @@ def main() -> None:
     fig.savefig(FIGURES / "negative_marker.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
     print(f"\nSaved {FIGURES / 'negative_marker.png'}")
+
+    # ---------------------------------------------------- calibrated figure
+    fig2, (ax_d, ax_e) = plt.subplots(1, 2, figsize=(28, 20))
+
+    order_cal = plot_summary.sort_values("tier1_violation_rate_calibrated", ascending=True)
+    y = np.arange(len(order_cal))
+    colors_cal = [METHOD_COLORS.get(k, "#999999") for k in order_cal["method_key"]]
+    ax_d.barh(y - 0.2, order_cal["tier1_violation_rate"] * 100,
+              height=0.4, color=colors_cal, alpha=0.4, label="Flat (>=2 counts)")
+    ax_d.barh(y + 0.2, order_cal["tier1_violation_rate_calibrated"] * 100,
+              height=0.4, color=colors_cal, label="Calibrated (per-gene background)")
+    ax_d.set_yticks(y)
+    ax_d.set_yticklabels(order_cal["method"])
+    ax_d.set_xlabel("Cells with Tier 1 violation (%)")
+    ax_d.set_title("Flat vs. calibrated threshold", fontweight="bold")
+    ax_d.legend(loc="lower right", fontsize=10)
+
+    thresh_order = thresholds_df.sort_values("threshold", ascending=True)
+    gene_colors = [
+        CELLTYPE_COLORS.get(ct, "#999999")
+        for ct in thresh_order["expected_cell_type"]
+    ]
+    ax_e.barh(range(len(thresh_order)), thresh_order["threshold"], color=gene_colors)
+    ax_e.axvline(MIN_COUNTS, color="black", linestyle="--", linewidth=1,
+                 label=f"Flat threshold (={MIN_COUNTS})")
+    ax_e.set_yticks(range(len(thresh_order)))
+    ax_e.set_yticklabels(thresh_order["gene"])
+    ax_e.set_xlabel(f"Calibrated threshold (p{BACKGROUND_PCT:g} of background counts)")
+    ax_e.set_title("Per-gene calibrated threshold", fontweight="bold")
+    ax_e.legend(loc="lower right", fontsize=10)
+
+    fig2.suptitle(
+        "Negative marker analysis: per-gene calibrated threshold vs. flat cutoff",
+        fontweight="bold",
+    )
+    fig2.tight_layout(rect=(0, 0, 1, 0.94))
+    fig2.savefig(FIGURES / "negative_marker_calibrated.png", dpi=200, bbox_inches="tight")
+    plt.close(fig2)
+    print(f"Saved {FIGURES / 'negative_marker_calibrated.png'}")
 
 
 if __name__ == "__main__":

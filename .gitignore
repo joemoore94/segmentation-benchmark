@@ -25,6 +25,8 @@ results/cache/*
 !results/tables/lum_ep_resolution_sweep_10x.csv
 !results/tables/resolution_sensitivity.csv
 !results/tables/b1_new_methods_summary.csv
+!results/tables/cluster3_stromal_test.csv
+!results/tables/cluster3_caf_proximity.csv
 
 # Python
 __pycache__/

@@ -142,4 +142,4 @@ snakemake --cores 4          # everything the Snakefile currently covers
 snakemake -n                 # dry run
 ```
 
-Several stages (resolution sensitivity, spatial disagreement, sensitivity/drivers, pairwise consensus/marker recovery) aren't yet wired in as Snakemake rules — see the Snakefile's trailing comment for which scripts to run directly.
+Two rules, `local_morans` and `de_disagree`, write a dynamic per-method/per-matcher set of files with nothing fixed to declare in `rule all`, so `snakemake --cores 4` won't trigger them automatically — run them by explicit rule name instead: `snakemake local_morans de_disagree`. Every other stage (resolution sensitivity, the rest of spatial disagreement, sensitivity/drivers, pairwise consensus/marker recovery) is already wired into `rule all`.

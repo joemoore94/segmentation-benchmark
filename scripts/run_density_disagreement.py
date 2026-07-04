@@ -25,17 +25,20 @@ import mellon
 import pandas as pd
 import scanpy as sc
 from scipy.stats import mannwhitneyu
-from segan.constants import METHOD_LABELS
+from segan.constants import COMPARISON_ORDER, METHOD_LABELS
 from segan.load import load_method
 
 TABLES_DIR = Path("results/tables")
 
-_METHODS = [
-    "cellpose", "stardist", "mesmer",
-    "voronoi", "voronoi_stardist", "voronoi_mesmer",
-    "baysor", "baysor_prior", "baysor_prior_c08", "baysor_prior_c10", "baysor_stardist_prior_c10", "baysor_mesmer_prior_c10",
-    "watershed_10x", "cellpose_cyto3_density", "mesmer_wholecell_density",
-]
+# Nuclear detectors (CellPose/StarDist/Mesmer only — no 10x Ranger), the
+# Voronoi/Baysor comparisons excluding the 10x-Ranger-seeded variants, and
+# the three methods promoted after triage (see FULL_PROJECT.md "Promoted
+# methods").
+_METHODS = (
+    ["cellpose", "stardist", "mesmer"]
+    + [k for k, _ in COMPARISON_ORDER if "10x_ranger" not in k]
+    + ["watershed_10x", "cellpose_cyto3_density", "mesmer_wholecell_density"]
+)
 COMPARISONS = {
     f"10x native vs. {METHOD_LABELS[k]}": f"disagreement_table_10x_{k}.csv"
     for k in _METHODS

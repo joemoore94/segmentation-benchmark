@@ -20,19 +20,16 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from segan.constants import METHOD_LABELS
+from segan.constants import COMPARISON_ORDER, METHOD_LABELS
 from segan.style import apply_style
 
 TABLES_DIR = Path("results/tables")
 FIGURES = Path("results/figures")
 
-ALL_METHODS = [
-    "cellpose", "stardist", "mesmer", "10x_ranger",
-    "voronoi", "voronoi_stardist", "voronoi_mesmer", "voronoi_10x_ranger",
-    "baysor", "baysor_prior", "baysor_prior_c08", "baysor_prior_c10",
-    "baysor_stardist_prior_c10", "baysor_mesmer_prior_c10",
-    "baysor_10x_ranger_prior_c10",
-]
+# Nuclear-only detectors (cellpose/stardist/mesmer/10x_ranger) are excluded —
+# they belong only in the recovery section, not this downstream comparison
+# figure (see make_figures.py's fig_spatial_morans_dotplot for the same rule).
+ALL_METHODS = [k for k, _ in COMPARISON_ORDER]
 
 
 def _load_ari_lookup() -> dict[str, float]:

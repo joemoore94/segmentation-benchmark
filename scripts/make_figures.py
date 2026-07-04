@@ -511,17 +511,8 @@ def fig_spatial_morans_dotplot() -> None:
     apply_style()
     import json
 
-    ALL_METHODS_ORDERED = [
-        "cellpose", "stardist", "mesmer", "10x_ranger",
-        "voronoi", "voronoi_stardist", "voronoi_mesmer", "voronoi_10x_ranger",
-        "baysor", "baysor_prior",
-        "baysor_prior_c08", "baysor_prior_c10",
-        "baysor_stardist_prior_c10", "baysor_mesmer_prior_c10",
-        "baysor_10x_ranger_prior_c10",
-    ]
-
     rows = []
-    for m in ALL_METHODS_ORDERED:
+    for m, label in COMPARISON_ORDER:
         h_path = TABLES_DIR / f"disagreement_spatial_10x_{m}.json"
         a_path = TABLES_DIR / f"disagreement_spatial_10x_{m}_argmax.json"
         if not h_path.exists() or not a_path.exists():
@@ -531,7 +522,7 @@ def fig_spatial_morans_dotplot() -> None:
         with open(a_path) as f:
             a = json.load(f)
         rows.append({
-            "method": METHOD_LABELS.get(m, m),
+            "method": label,
             "hungarian": h["morans_i"],
             "argmax": a["morans_i"],
         })

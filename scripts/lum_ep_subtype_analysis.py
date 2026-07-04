@@ -52,6 +52,14 @@ TABLE_DIR.mkdir(parents=True, exist_ok=True)
 LUM_EP_CLUSTERS = set(args.clusters.split(","))
 METHOD_TAG = args.method
 
+# The default method (10x_native) writes plain, unsuffixed figure names to
+# match what's already tracked under results/figures/lum_ep_subtypes/; every
+# other method gets a "_{METHOD_TAG}" suffix. Tables always carry a suffix,
+# but the default method uses the short alias "_10x" (not "_10x_native") —
+# matching the tracked results/tables/lum_ep_*_10x.csv files.
+FIG_SUFFIX = "" if METHOD_TAG == "10x_native" else f"_{METHOD_TAG}"
+TABLE_SUFFIX = "_10x" if METHOD_TAG == "10x_native" else f"_{METHOD_TAG}"
+
 
 def preprocess(adata: ad.AnnData, resolution: float = 1.0) -> ad.AnnData:
     a = adata.copy()
@@ -99,7 +107,7 @@ else:
             print(f"  {row['names']:12s}  logFC={row['logfoldchanges']:+.2f}  "
                   f"pval_adj={row['pvals_adj']:.2e}  score={row['scores']:.1f}")
 
-    result_df.to_csv(TABLE_DIR / f"lum_ep_subcluster_markers_{METHOD_TAG}.csv", index=False)
+    result_df.to_csv(TABLE_DIR / f"lum_ep_subcluster_markers{TABLE_SUFFIX}.csv", index=False)
 
     # Dotplot of top markers
     top_genes = {}
@@ -119,16 +127,16 @@ else:
     plt.suptitle(f"Top markers per luminal epithelial subcluster ({METHOD_TAG}, res=1.0)",
                  y=1.02)
     plt.tight_layout()
-    plt.savefig(FIG_DIR / f"lum_ep_subcluster_dotplot_{METHOD_TAG}.png", dpi=200, bbox_inches="tight")
+    plt.savefig(FIG_DIR / f"lum_ep_subcluster_dotplot{FIG_SUFFIX}.png", dpi=200, bbox_inches="tight")
     plt.close()
-    print(f"\nSaved dotplot → {FIG_DIR / f'lum_ep_subcluster_dotplot_{METHOD_TAG}.png'}")
+    print(f"\nSaved dotplot → {FIG_DIR / f'lum_ep_subcluster_dotplot{FIG_SUFFIX}.png'}")
 
     # Heatmap of top markers
     sc.pl.rank_genes_groups_heatmap(lum, n_genes=8, groupby="subcluster",
                                     show=False, use_raw=False)
-    plt.savefig(FIG_DIR / f"lum_ep_subcluster_heatmap_{METHOD_TAG}.png", dpi=200, bbox_inches="tight")
+    plt.savefig(FIG_DIR / f"lum_ep_subcluster_heatmap{FIG_SUFFIX}.png", dpi=200, bbox_inches="tight")
     plt.close()
-    print(f"Saved heatmap → {FIG_DIR / f'lum_ep_subcluster_heatmap_{METHOD_TAG}.png'}")
+    print(f"Saved heatmap → {FIG_DIR / f'lum_ep_subcluster_heatmap{FIG_SUFFIX}.png'}")
 
 # UMAP colored by subcluster (lum ep cells only)
 fig, axes = plt.subplots(1, 2, figsize=(14, 5))
@@ -138,9 +146,9 @@ sc.pl.umap(adata, color="leiden", ax=axes[1], show=False,
            groups=list(LUM_EP_CLUSTERS),
            na_color="lightgrey", na_in_legend=False)
 plt.tight_layout()
-plt.savefig(FIG_DIR / f"lum_ep_umap_context_{METHOD_TAG}.png", dpi=200, bbox_inches="tight")
+plt.savefig(FIG_DIR / f"lum_ep_umap_context{FIG_SUFFIX}.png", dpi=200, bbox_inches="tight")
 plt.close()
-print(f"Saved UMAP context → {FIG_DIR / f'lum_ep_umap_context_{METHOD_TAG}.png'}")
+print(f"Saved UMAP context → {FIG_DIR / f'lum_ep_umap_context{FIG_SUFFIX}.png'}")
 
 # ── 2. Resolution sweep: when do lum ep clusters split? ──────────────────
 resolutions = np.arange(0.1, 2.05, 0.1)
@@ -173,7 +181,7 @@ sweep_df = pd.DataFrame([
      "lum_ep_clusters": r["lum_ep_clusters"]}
     for r in sweep_results
 ])
-sweep_df.to_csv(TABLE_DIR / f"lum_ep_resolution_sweep_{METHOD_TAG}.csv", index=False)
+sweep_df.to_csv(TABLE_DIR / f"lum_ep_resolution_sweep{TABLE_SUFFIX}.csv", index=False)
 
 # Plot resolution sweep
 fig, ax1 = plt.subplots(figsize=(8, 4))
@@ -193,8 +201,8 @@ ax1.axvline(1.0, color="grey", ls="--", alpha=0.5, label="res=1.0 (default)")
 ax1.set_title(f"Leiden resolution sweep — luminal epithelial splitting ({METHOD_TAG})")
 fig.legend(loc="upper left", bbox_to_anchor=(0.12, 0.88))
 plt.tight_layout()
-plt.savefig(FIG_DIR / f"lum_ep_resolution_sweep_{METHOD_TAG}.png", dpi=200, bbox_inches="tight")
+plt.savefig(FIG_DIR / f"lum_ep_resolution_sweep{FIG_SUFFIX}.png", dpi=200, bbox_inches="tight")
 plt.close()
-print(f"\nSaved resolution sweep → {FIG_DIR / f'lum_ep_resolution_sweep_{METHOD_TAG}.png'}")
+print(f"\nSaved resolution sweep → {FIG_DIR / f'lum_ep_resolution_sweep{FIG_SUFFIX}.png'}")
 
 print("\nDone.")

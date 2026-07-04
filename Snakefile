@@ -19,7 +19,10 @@ rule all:
         f"{TABLES}/celltype_centroid_distance.csv",
         f"{FIGURES}/celltype_spatial_by_method.png",
         f"{FIGURES}/negative_marker.png",
+        f"{FIGURES}/negative_marker_calibrated.png",
         f"{FIGURES}/cross_lineage_bleed.png",
+        f"{TABLES}/cluster3_stromal_test.csv",
+        f"{TABLES}/cluster3_caf_proximity.csv",
         f"{TABLES}/resolution_sensitivity.csv",
         f"{FIGURES}/cell_size_disagreement.png",
         f"{TABLES}/density_disagreement_summary.csv",
@@ -32,6 +35,8 @@ rule all:
         f"{TABLES}/cluster_annotations.csv",
         f"{FIGURES}/agreement_explainer.png",
         f"{FIGURES}/clustering_agreement.png",
+        f"{FIGURES}/lum_ep_subtypes/lum_ep_resolution_sweep.png",
+        f"{FIGURES}/lum_ep_subtypes/lum_ep_resolution_sweep_baysor.png",
         # local_morans and de_disagree write a dynamic per-method/per-matcher
         # file set with no fixed name to declare here — run them by rule name
         # directly: `snakemake local_morans de_disagree`.
@@ -82,6 +87,22 @@ rule celltype_spatial:
     shell:
         "conda run -n segan python scripts/make_celltype_spatial.py"
 
+rule lum_ep_subtypes_10x:
+    output:
+        f"{FIGURES}/lum_ep_subtypes/lum_ep_resolution_sweep.png",
+        f"{FIGURES}/lum_ep_subtypes/lum_ep_umap_context.png",
+        f"{TABLES}/lum_ep_resolution_sweep_10x.csv",
+    shell:
+        "conda run -n segan python scripts/lum_ep_subtype_analysis.py --method 10x_native"
+
+rule lum_ep_subtypes_baysor:
+    output:
+        f"{FIGURES}/lum_ep_subtypes/lum_ep_resolution_sweep_baysor.png",
+        f"{FIGURES}/lum_ep_subtypes/lum_ep_umap_context_baysor.png",
+        f"{TABLES}/lum_ep_resolution_sweep_baysor.csv",
+    shell:
+        "conda run -n segan python scripts/lum_ep_subtype_analysis.py --method baysor"
+
 # ── Stage 16: reference-free biology-grounded quality metrics ────────────
 
 rule negative_marker:
@@ -89,12 +110,25 @@ rule negative_marker:
         f"{TABLES}/cell_counts.csv",
     output:
         f"{FIGURES}/negative_marker.png",
+        f"{FIGURES}/negative_marker_calibrated.png",
+        f"{TABLES}/negative_marker_calibrated_thresholds.csv",
     shell:
         "conda run -n segan python scripts/run_negative_marker.py"
 
 rule cross_lineage_bleed:
     shell:
         "conda run -n segan python scripts/run_cross_lineage_bleed.py"
+
+rule cluster3_spatial:
+    input:
+        f"{TABLES}/cell_counts.csv",
+    output:
+        f"{TABLES}/cluster3_stromal_test.csv",
+        f"{TABLES}/cluster3_caf_proximity.csv",
+        f"{FIGURES}/cluster3_stromal_ratio.png",
+        f"{FIGURES}/cluster3_caf_proximity.png",
+    shell:
+        "conda run -n segan python scripts/run_cluster3_spatial.py"
 
 # ── Figure assembly ────────────────────────────────────────────────────
 

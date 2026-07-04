@@ -17,19 +17,19 @@ from pathlib import Path
 
 import pandas as pd
 
-from segan.constants import METHOD_LABELS
+from segan.constants import COMPARISON_ORDER, METHOD_LABELS, NUCLEAR_ONLY
 from segan.spatial import local_morans_i, local_morans_i_cluster
 
 TABLES_DIR = Path("results/tables")
 
-_METHODS = [
-    "cellpose", "stardist", "mesmer", "10x_ranger",
-    "voronoi", "voronoi_stardist", "voronoi_mesmer", "voronoi_10x_ranger",
-    "baysor", "baysor_prior", "baysor_prior_c08", "baysor_prior_c10",
-    "baysor_stardist_prior_c10", "baysor_mesmer_prior_c10",
-    "baysor_10x_ranger_prior_c10",
-    "watershed_10x", "cellpose_cyto3_density", "mesmer_wholecell_density",
-]
+# Nuclear-only detectors, the Voronoi/Baysor comparison set, and the three
+# methods promoted after triage (Watershed 10x, Cellpose cyto3 density,
+# Mesmer WC density — see FULL_PROJECT.md "Promoted methods").
+_METHODS = (
+    [m for m in ("cellpose", "stardist", "mesmer", "10x_ranger") if m in NUCLEAR_ONLY]
+    + [k for k, _ in COMPARISON_ORDER]
+    + ["watershed_10x", "cellpose_cyto3_density", "mesmer_wholecell_density"]
+)
 COMPARISONS = {
     f"10x native vs. {METHOD_LABELS[k]}": f"disagreement_table_10x_{k}.csv"
     for k in _METHODS

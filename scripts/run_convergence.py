@@ -28,7 +28,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import scanpy as sc
-import scipy.sparse as sp
 import seaborn as sns
 from sklearn.decomposition import PCA
 
@@ -36,8 +35,9 @@ from segan.compare import (
     cell_type_agreement,
     cluster_cell_types,
     match_cells_by_centroid,
+    normalize_log,
 )
-from segan.constants import METHOD_FAMILIES, METHOD_LABELS
+from segan.constants import MAIN_METHODS, METHOD_FAMILIES, METHOD_LABELS
 from segan.load import load_method, method_exists
 from segan.style import apply_style
 
@@ -50,34 +50,15 @@ LEIDEN_RES = 1.0
 N_PCS = 30
 RANDOM_STATE = 0
 
-METHODS = [
-    ("10x_native",                  "adata_10x.h5ad"),
-    ("voronoi",                     "adata_voronoi.h5ad"),
-    ("voronoi_stardist",            "adata_voronoi_stardist.h5ad"),
-    ("voronoi_mesmer",              "adata_voronoi_mesmer.h5ad"),
-    ("voronoi_10x_ranger",          "adata_voronoi_10x_ranger.h5ad"),
-    ("baysor",                      "adata_baysor.h5ad"),
-    ("baysor_prior_c10",            "adata_baysor_prior_c10.h5ad"),
-    ("baysor_stardist_prior_c10",   "adata_baysor_stardist_prior_c10.h5ad"),
-    ("baysor_mesmer_prior_c10",     "adata_baysor_mesmer_prior_c10.h5ad"),
-    ("baysor_10x_ranger_prior_c10", "adata_baysor_10x_ranger_prior_c10.h5ad"),
-]
+# MAIN_METHODS minus the lower-confidence Baysor PSC steps (0.2, 0.8) — this
+# analysis only needs the PSC=1.0 endpoint alongside the no-prior baseline.
+METHODS = [m for m in MAIN_METHODS if m not in ("baysor_prior", "baysor_prior_c08")]
 
 FAMILY_COLORS = {
     "Reference":          "#55A868",
     "Voronoi":            "#17BECF",
     "Transcript-density": "#DD8452",
 }
-
-
-def normalize_log(X) -> np.ndarray:
-    if sp.issparse(X):
-        X = X.toarray()
-    X = X.astype(np.float32)
-    totals = X.sum(axis=1, keepdims=True)
-    totals[totals == 0] = 1
-    X = X / totals * np.median(totals)
-    return np.log1p(X)
 
 
 def main() -> None:
@@ -90,7 +71,7 @@ def main() -> None:
     print("Loading AnnData files...")
     adatas: dict[str, ad.AnnData] = {}
     available: list[tuple[str, str]] = []
-    for key, _fname in METHODS:
+    for key in METHODS:
         if not method_exists(key):
             print(f"  {METHOD_LABELS[key]}: skipped")
             continue

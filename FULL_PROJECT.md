@@ -255,7 +255,7 @@ Each row is one 10x native cluster; columns are the comparison method's clusters
 
 *ARI, Hungarian/argmax disagreement, and Moran's I per method are the same columns as the "Full results table (Benchmark 1)" near the top of this document — see that table for exact per-method values.*
 
-Voronoi methods achieve the highest ARI (0.584–0.686), with Voronoi (M) leading. Nuclear-only methods cluster at ARI 0.504–0.557, and Baysor without a prior is lowest at 0.305. Argmax reduces Baysor's disagreement by ~8pp (51.7% to 43.8%) by eliminating forced mismatches from unmatched clusters. Voronoi methods with matched cluster counts are barely affected. The Moran's I increase for Baysor under argmax (0.033 to 0.079) shows that removing alignment noise reveals spatially structured disagreement that was previously masked.
+Voronoi methods achieve the highest ARI (0.584–0.686), with Voronoi (M) leading, and Baysor without a prior is lowest at 0.305. Argmax reduces Baysor's disagreement by ~4.8pp (49.7% to 44.9%) by eliminating forced mismatches from unmatched clusters; a nuclear prior narrows this further, down to a ~1.6–2.6pp gap at PSC=1.0 (37.5–39.7% Hungarian vs. 34.9–36.2% argmax). Voronoi methods with matched cluster counts are barely affected by the choice of alignment (27.0–32.7% Hungarian vs. 27.0–27.7% argmax). The Moran's I increase for Baysor under argmax (0.049 to 0.106) shows that removing alignment noise reveals spatially structured disagreement that was previously masked.
 
 **Per-cluster pseudobulk**
 
@@ -308,17 +308,21 @@ The spatial maps confirm the proportion shifts are not diffuse — they have cle
 
 ![LISA hotspot/coldspot maps - argmax](results/figures/local_morans_map_argmax.png)
 
-| Comparison | Global Moran's I | HH hotspots | LL coldspots |
+| Comparison | Global Moran's I (Hungarian) | HH hotspots | LL coldspots |
 | --- | --- | --- | --- |
-| 10x native vs. CellPose | 0.178 | 21.7% | 30.3% |
-| 10x native vs. StarDist | 0.215 | 18.6% | 15.0% |
-| 10x native vs. Mesmer | 0.090 | 17.1% | 32.5% |
-| 10x native vs. Voronoi (CP) | 0.076 | 11.1% | 27.2% |
-| 10x native vs. Voronoi (SD) | 0.194 | 23.2% | 30.8% |
-| 10x native vs. Voronoi (M) | 0.161 | 9.5% | 20.4% |
-| 10x native vs. Baysor | 0.033 | 21.4% | 17.5% |
+| 10x native vs. Voronoi (CP) | 0.158 | 18.5% | 29.8% |
+| 10x native vs. Voronoi (SD) | 0.203 | 24.5% | 30.9% |
+| 10x native vs. Voronoi (M) | 0.220 | 19.2% | 26.8% |
+| 10x native vs. Voronoi (10x) | 0.221 | 18.6% | 26.5% |
+| 10x native vs. Baysor | 0.049 | 33.7% | 30.1% |
+| 10x native vs. Baysor (CP prior 0.2) | 0.049 | 28.0% | 18.0% |
+| 10x native vs. Baysor (CP prior 0.8) | 0.134 | 25.1% | 23.3% |
+| 10x native vs. Baysor (CP prior 1.0) | 0.146 | 20.8% | 20.6% |
+| 10x native vs. Baysor (SD prior 1.0) | 0.116 | 22.1% | 22.2% |
+| 10x native vs. Baysor (M prior 1.0) | 0.137 | 19.9% | 20.5% |
+| 10x native vs. Baysor (10x prior 1.0) | 0.139 | 19.3% | 19.7% |
 
-Nuclear and Voronoi disagreements are spatially structured (Moran's I 0.076–0.215 under Hungarian), concentrated in luminal epithelial territory. Mesmer has the most agreement coldspots (32.5% LL); Voronoi (Mesmer) has the fewest disagreement hotspots (9.5% HH), consistent with residual errors being diffuse boundary noise. Under Hungarian alignment Baysor's near-zero Moran's I (0.033) reflects noise from forced cluster mismatches; under argmax alignment Moran's I increases to 0.079, revealing that Baysor's genuine disagreements are spatially structured — just less so than morphological methods.
+Voronoi disagreements are the most spatially structured of all methods (Moran's I 0.158–0.221 under Hungarian alignment), concentrated in luminal epithelial territory; Voronoi (M) and Voronoi (10x) have the highest autocorrelation (0.220–0.221) even though Voronoi (CP) has the fewest disagreement hotspots (18.5% HH). Baysor without a nuclear prior has the weakest structure under Hungarian alignment (0.049) and the most hotspots (33.7% HH), consistent with forced cluster mismatches rather than genuine spatial patterning. Adding a nuclear prior recovers structure monotonically with prior confidence — Moran's I rises to 0.134 at PSC=0.8 and 0.137–0.146 at PSC=1.0 regardless of detector, while HH hotspots fall from 28.0% (PSC=0.2) to 19.3–20.8% (PSC=1.0), nearly closing the gap with Voronoi. Under argmax alignment Baysor's Moran's I rises further across the board (0.103–0.164), showing that its genuine disagreements are spatially structured — the Hungarian-alignment numbers understate this because forced cluster mismatches add spatial noise.
 
 *LISA labels*: Local Moran's I (Anselin 1995) decomposes the global statistic to a per-cell level. HH = disagreeing cell surrounded by disagreeing neighbors (hotspot), LL = agreeing cell surrounded by agreeing neighbors (coldspot), HL/LH = spatial outliers.
 

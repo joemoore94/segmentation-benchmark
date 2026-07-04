@@ -134,8 +134,12 @@ def test_no_superseded_scripts():
         "run_comparison_he_anchor.py": "run_comparison.py (--anchor he)",
         "run_mesmer_comparison.py": "run_comparison.py (--anchor 10x --methods mesmer)",
         "run_voronoi_mesmer_comparison.py": "run_comparison.py (--anchor 10x --methods voronoi_mesmer)",
+        "run_candidate_comparison.py": "run_comparison.py (--anchor 10x)",
+        "run_comparison_new_methods.py": "run_comparison.py (--anchor 10x)",
+        "run_tangent_deviation.py": "compute_celltype_centroid_distances.py",
     }
     for old, replacement in superseded.items():
-        assert not (SCRIPTS_DIR / old).exists(), (
+        matches = list(SCRIPTS_DIR.rglob(old))
+        assert not matches, (
             f"scripts/{old} is superseded by {replacement} — delete it"
         )

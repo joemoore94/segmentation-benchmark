@@ -32,11 +32,19 @@ figure doesn't require redrawing (or recomputing) the other five:
 
     umap | density | ref_clustering | ari | spatial | displacement | summary
 
+--space tx skips the PCA fit/transform entirely and compares methods
+directly in the ~380-dim normalized shared-transcript space instead --
+the "same tx sub-manifold" for both datasets, with no linear compression
+step in between. Every output gets a "_tx" suffix and its own cache file
+(results/cache/ref_projection_analysis_tx.pkl), so it never touches the
+default pca-mode outputs cited in FULL_PROJECT.md.
+
 Usage::
 
     conda run -n segan python scripts/run_reference_projection.py
     conda run -n segan python scripts/run_reference_projection.py --recompute
     conda run -n segan python scripts/run_reference_projection.py --figure displacement
+    conda run -n segan python scripts/run_reference_projection.py --space tx
 """
 
 from __future__ import annotations
@@ -51,8 +59,6 @@ import matplotlib.colors as mcolors
 import numpy as np
 import pandas as pd
 import scanpy as sc
-import scipy.sparse as sp
-from scipy.stats import gaussian_kde
 from sklearn.decomposition import PCA
 from sklearn.metrics import adjusted_rand_score
 
@@ -62,8 +68,9 @@ from segan.constants import (
     METHOD_LABELS as _ML,
     NUCLEAR_ONLY,
 )
-from segan.compare import cluster_cell_types
+from segan.compare import cluster_cell_types, normalize_log
 from segan.load import load_method, method_exists
+from segan.spatial import density_grid
 from segan.style import apply_style
 REF_PATH = Path("reference_data/scrna_3p_filtered_feature_bc_matrix.h5")
 FIGURES = Path("results/figures")
@@ -119,23 +126,6 @@ GRID_SIZE = 100
 RANDOM_STATE = 0
 
 
-def normalize_log(X) -> np.ndarray:
-    if sp.issparse(X):
-        X = X.toarray()
-    X = X.astype(np.float32)
-    totals = X.sum(axis=1, keepdims=True)
-    totals[totals == 0] = 1
-    X = X / totals * np.median(totals)
-    return np.log1p(X)
-
-
-def density_grid(xy: np.ndarray, grid_x: np.ndarray, grid_y: np.ndarray) -> np.ndarray:
-    kde = gaussian_kde(xy.T, bw_method=0.15)
-    positions = np.vstack([grid_x.ravel(), grid_y.ravel()])
-    z = kde(positions).reshape(grid_x.shape)
-    return z / z.sum()
-
-
 def _reserve_suptitle_space(fig, inches: float = 1.3) -> None:
     """Push the top row of subplots down to make room for fig.suptitle().
 
@@ -153,12 +143,18 @@ def _run_expensive_analysis(
     available: list[tuple[str, str]],
     adatas_raw: dict[str, ad.AnnData],
     rng: np.random.Generator,
+    space: str = "pca",
 ) -> dict:
-    """PCA fit, Leiden clustering (ref-space and own-space), UMAP fit/transform.
+    """PCA fit (or raw tx space), Leiden clustering, UMAP fit/transform.
 
     This is the slow part of the script (multiple minutes) and doesn't depend
     on anything plot-specific, so the caller caches the returned dict to
     disk and skips straight to plotting on subsequent runs.
+
+    ``space="pca"`` (default): fit a 30-PC PCA on the shared-gene reference,
+    exactly as before. ``space="tx"``: skip the PCA fit/transform and work
+    directly in the ~380-dim normalized shared-transcript space -- the "same
+    tx sub-manifold" for both datasets, with no linear compression step.
     """
     # ---------------------------------------------------------------- load reference
     print("Loading scRNA-seq reference...")
@@ -186,13 +182,18 @@ def _run_expensive_analysis(
         print(f"  Note: {len(dropped)} gene(s) dropped (not in all adatas): {sorted(dropped)}")
     print(f"\nXenium panel genes in reference: {len(shared_genes)} / {len(xenium_genes)}")
 
-    # ---------------------------------------------------------------- fit reference PCA
-    print("Fitting PCA on scRNA-seq reference ({}-gene subset)...".format(len(shared_genes)))
+    # ---------------------------------------------------------------- fit reference PCA (or raw tx space)
     X_ref = normalize_log(ref[:, shared_genes].X)
-    pca = PCA(n_components=N_PCS, random_state=RANDOM_STATE)
-    Z_ref = pca.fit_transform(X_ref)
-    var_explained = pca.explained_variance_ratio_.sum()
-    print(f"  {N_PCS} PCs explain {var_explained:.1%} of variance in reference")
+    if space == "pca":
+        print("Fitting PCA on scRNA-seq reference ({}-gene subset)...".format(len(shared_genes)))
+        pca = PCA(n_components=N_PCS, random_state=RANDOM_STATE)
+        Z_ref = pca.fit_transform(X_ref)
+        var_explained = pca.explained_variance_ratio_.sum()
+        print(f"  {N_PCS} PCs explain {var_explained:.1%} of variance in reference")
+    else:
+        print(f"Using raw normalized shared-transcript space ({len(shared_genes)} genes, no PCA)...")
+        Z_ref = X_ref
+        var_explained = None
 
     # ---------------------------------------------------------------- 10x native cell type labels (own-space)
     print("\nClustering 10x native in its own space for cell type labels...")
@@ -205,17 +206,17 @@ def _run_expensive_analysis(
     adata_10x_own.obs["cell_type"] = adata_10x_own.obs["leiden"].map(CLUSTER_ANNOTATIONS)
     ct_labels_10x = adata_10x_own.obs["cell_type"].values
 
-    # ---------------------------------------------------------------- project all methods into ref PCA
-    print("\nProjecting all methods into reference PCA space...")
+    # ---------------------------------------------------------------- project all methods into ref space
+    print(f"\nProjecting all methods into reference {space} space...")
     projections: dict[str, np.ndarray] = {}
     for key, label in available:
         adata = adatas_raw[label]
         X_norm = normalize_log(adata[:, shared_genes].X)
-        projections[label] = pca.transform(X_norm)
+        projections[label] = pca.transform(X_norm) if space == "pca" else X_norm
         print(f"  {label}: {adata.n_obs} cells projected")
 
-    # ---------------------------------------------------------------- cluster each method in ref PCA space
-    print(f"\nClustering each method in reference PCA space (Leiden res={LEIDEN_RES})...")
+    # ---------------------------------------------------------------- cluster each method in ref space
+    print(f"\nClustering each method in reference {space} space (Leiden res={LEIDEN_RES})...")
     ref_leiden: dict[str, np.ndarray] = {}
     for label in projections:
         Z = projections[label]
@@ -280,10 +281,12 @@ class Context:
         adatas_raw: dict[str, ad.AnnData],
         rng: np.random.Generator,
         data: dict,
+        suffix: str = "",
     ) -> None:
         self.available = available
         self.adatas_raw = adatas_raw
         self.rng = rng
+        self.suffix = suffix
         self.ref_n_obs = data["ref_n_obs"]
         self.shared_genes = data["shared_genes"]
         self.var_explained = data["var_explained"]
@@ -366,17 +369,24 @@ def _fig_umap(ctx: Context) -> None:
     for j in range(i + 1, len(axes)):
         axes[j].set_visible(False)
 
+    space_desc = (
+        f"PCA fit on {ctx.ref_n_obs:,} scRNA-seq cells, {len(ctx.shared_genes)} genes, "
+        f"{ctx.var_explained:.0%} variance explained"
+        if ctx.var_explained is not None else
+        f"no PCA — raw shared-transcript space, {ctx.ref_n_obs:,} scRNA-seq cells, "
+        f"{len(ctx.shared_genes)} genes"
+    )
+    umap_space = "PCA/UMAP" if ctx.var_explained is not None else "shared-transcript/UMAP"
     fig.suptitle(
-        "Xenium cells projected into scRNA-seq reference PCA/UMAP space\n"
-        f"(PCA fit on {ctx.ref_n_obs:,} scRNA-seq cells, {len(ctx.shared_genes)} genes, "
-        f"{ctx.var_explained:.0%} variance explained)",
+        f"Xenium cells projected into scRNA-seq reference {umap_space} space\n"
+        f"({space_desc})",
         fontsize=18, fontweight="bold",
     )
     fig.tight_layout()
     _reserve_suptitle_space(fig)
-    fig.savefig(FIGURES / "ref_projection_umap.png", dpi=150, bbox_inches="tight")
+    fig.savefig(FIGURES / f"ref_projection_umap{ctx.suffix}.png", dpi=150, bbox_inches="tight")
     plt.close(fig)
-    print("Saved ref_projection_umap.png")
+    print(f"Saved ref_projection_umap{ctx.suffix}.png")
 
 
 def _fig_density(ctx: Context) -> None:
@@ -425,9 +435,9 @@ def _fig_density(ctx: Context) -> None:
     )
     fig.tight_layout()
     _reserve_suptitle_space(fig)
-    fig.savefig(FIGURES / "ref_projection_density.png", dpi=150, bbox_inches="tight")
+    fig.savefig(FIGURES / f"ref_projection_density{ctx.suffix}.png", dpi=150, bbox_inches="tight")
     plt.close(fig)
-    print("Saved ref_projection_density.png")
+    print(f"Saved ref_projection_density{ctx.suffix}.png")
 
 
 def _fig_ref_clustering(ctx: Context) -> None:
@@ -461,19 +471,19 @@ def _fig_ref_clustering(ctx: Context) -> None:
         axes[j].set_visible(False)
 
     fig.suptitle(
-        f"Leiden clustering in reference PCA space (resolution {LEIDEN_RES})\n"
+        f"Leiden clustering in reference space (resolution {LEIDEN_RES})\n"
         "Each method's cells clustered in the same scRNA-seq-derived coordinate system",
         fontsize=18, fontweight="bold",
     )
     fig.tight_layout()
     _reserve_suptitle_space(fig)
-    fig.savefig(FIGURES / "ref_projection_ref_clustering.png", dpi=150, bbox_inches="tight")
+    fig.savefig(FIGURES / f"ref_projection_ref_clustering{ctx.suffix}.png", dpi=150, bbox_inches="tight")
     plt.close(fig)
-    print("Saved ref_projection_ref_clustering.png")
+    print(f"Saved ref_projection_ref_clustering{ctx.suffix}.png")
 
 
 def _fig_ari(ctx: Context) -> None:
-    print("\nComputing pairwise ARI in reference PCA space...")
+    print("\nComputing pairwise ARI in reference space...")
     from scipy.spatial import cKDTree
 
     plot_methods = ctx.plot_methods
@@ -532,14 +542,14 @@ def _fig_ari(ctx: Context) -> None:
 
     plt.colorbar(im, ax=ax, label="Adjusted Rand Index", shrink=0.8)
     ax.set_title(
-        "Pairwise ARI: Leiden clustering in scRNA-seq reference PCA space\n"
+        "Pairwise ARI: Leiden clustering in scRNA-seq reference space\n"
         "(matched cells by nearest centroid, <15 µm)",
         fontweight="bold",
     )
     fig.tight_layout()
-    fig.savefig(FIGURES / "ref_projection_ari.png", dpi=150, bbox_inches="tight")
+    fig.savefig(FIGURES / f"ref_projection_ari{ctx.suffix}.png", dpi=150, bbox_inches="tight")
     plt.close(fig)
-    print("Saved ref_projection_ari.png")
+    print(f"Saved ref_projection_ari{ctx.suffix}.png")
 
 
 def _fig_spatial(ctx: Context) -> None:
@@ -582,9 +592,9 @@ def _fig_spatial(ctx: Context) -> None:
         fontsize=18, fontweight="bold",
     )
     fig.tight_layout()
-    fig.savefig(FIGURES / "ref_projection_spatial.png", dpi=150, bbox_inches="tight")
+    fig.savefig(FIGURES / f"ref_projection_spatial{ctx.suffix}.png", dpi=150, bbox_inches="tight")
     plt.close(fig)
-    print("Saved ref_projection_spatial.png")
+    print(f"Saved ref_projection_spatial{ctx.suffix}.png")
 
 
 def _fig_displacement(ctx: Context) -> None:
@@ -611,17 +621,18 @@ def _fig_displacement(ctx: Context) -> None:
     ax.set_xticks(range(len(labels_ordered)))
     ax.set_xticklabels(labels_ordered, rotation=45, ha="right")
     ax.set_ylabel("Displacement from 10x native position")
+    dist_desc = "30-PC Euclidean distance" if ctx.var_explained is not None else "raw shared-tx Euclidean distance"
     ax.set_title(
         "How far does the same cell move in reference space depending on segmentation method?\n"
-        "(matched cells by nearest centroid, <15 µm; 30-PC Euclidean distance)",
+        f"(matched cells by nearest centroid, <15 µm; {dist_desc})",
         fontweight="bold",
     )
     fig.tight_layout()
     # pad_inches keeps the long rotated y-axis label from getting clipped by
     # a too-tight bbox crop (matplotlib underestimates its extent otherwise).
-    fig.savefig(FIGURES / "ref_projection_displacement.png", dpi=150, bbox_inches="tight", pad_inches=0.3)
+    fig.savefig(FIGURES / f"ref_projection_displacement{ctx.suffix}.png", dpi=150, bbox_inches="tight", pad_inches=0.3)
     plt.close(fig)
-    print("Saved ref_projection_displacement.png")
+    print(f"Saved ref_projection_displacement{ctx.suffix}.png")
 
     # --- grouped bar: displacement by cell type ---
     n_ct = len(celltypes)
@@ -643,7 +654,7 @@ def _fig_displacement(ctx: Context) -> None:
     ax.set_title(
         "Per-cell-type displacement in scRNA-seq reference space\n"
         "(how far segmentation method choice moves matched cells from their 10x native "
-        "position; 30-PC Euclidean distance)",
+        f"position; {dist_desc})",
         fontweight="bold",
     )
     ax.legend(fontsize=10, loc="upper right", ncol=2)
@@ -651,11 +662,11 @@ def _fig_displacement(ctx: Context) -> None:
     # + long rotated ylabel combination overlaps under tight_layout() here.
     fig.subplots_adjust(top=0.82)
     fig.savefig(
-        FIGURES / "ref_projection_displacement_by_ct.png", dpi=150,
+        FIGURES / f"ref_projection_displacement_by_ct{ctx.suffix}.png", dpi=150,
         bbox_inches="tight", pad_inches=0.3,
     )
     plt.close(fig)
-    print("Saved ref_projection_displacement_by_ct.png")
+    print(f"Saved ref_projection_displacement_by_ct{ctx.suffix}.png")
 
 
 def _write_summary_table(ctx: Context) -> None:
@@ -731,8 +742,9 @@ def _write_summary_table(ctx: Context) -> None:
 
     TABLES_DIR.mkdir(parents=True, exist_ok=True)
     summary_df = pd.DataFrame(summary_rows)
-    summary_df.to_csv(TABLES_DIR / "scrna_ref_projection_summary.csv", index=False)
-    print(f"\nSaved summary to results/tables/scrna_ref_projection_summary.csv")
+    out_name = f"scrna_ref_projection_summary{ctx.suffix}.csv"
+    summary_df.to_csv(TABLES_DIR / out_name, index=False)
+    print(f"\nSaved summary to results/tables/{out_name}")
 
 
 FIGURE_FUNCS = {
@@ -759,7 +771,22 @@ def main() -> None:
              "independent, so e.g. '--figure displacement' only touches "
              "ref_projection_displacement*.png, not the other 5 outputs.",
     )
+    parser.add_argument(
+        "--space", choices=["pca", "tx"], default="pca",
+        help="'pca' (default): fit a 30-PC PCA on the shared-gene reference, "
+             "exactly as before. 'tx': skip PCA entirely and compare methods "
+             "directly in the ~380-dim normalized shared-transcript space -- "
+             "the 'same tx sub-manifold' for both datasets. Writes to "
+             "*_tx-suffixed files and a separate cache, so a tx-mode run can "
+             "never clobber the headline pca-mode outputs cited in "
+             "FULL_PROJECT.md.",
+    )
     args = parser.parse_args()
+    suffix = "_tx" if args.space == "tx" else ""
+    cache_path = (
+        CACHE_PATH if args.space == "pca"
+        else CACHE_PATH.with_name(CACHE_PATH.stem + "_tx" + CACHE_PATH.suffix)
+    )
 
     FIGURES.mkdir(parents=True, exist_ok=True)
     sc.settings.verbosity = 0
@@ -778,18 +805,18 @@ def main() -> None:
         else:
             print(f"  {label}: skipped (not found)")
 
-    if CACHE_PATH.exists() and not args.recompute:
-        print(f"\nLoading cached analysis from {CACHE_PATH} (pass --recompute to redo it)...")
-        with open(CACHE_PATH, "rb") as f:
+    if cache_path.exists() and not args.recompute:
+        print(f"\nLoading cached analysis from {cache_path} (pass --recompute to redo it)...")
+        with open(cache_path, "rb") as f:
             data = pickle.load(f)
     else:
-        data = _run_expensive_analysis(available, adatas_raw, rng)
-        CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
-        with open(CACHE_PATH, "wb") as f:
+        data = _run_expensive_analysis(available, adatas_raw, rng, space=args.space)
+        cache_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(cache_path, "wb") as f:
             pickle.dump(data, f)
-        print(f"\nCached analysis to {CACHE_PATH}")
+        print(f"\nCached analysis to {cache_path}")
 
-    ctx = Context(available, adatas_raw, rng, data)
+    ctx = Context(available, adatas_raw, rng, data, suffix=suffix)
 
     selected = list(FIGURE_FUNCS) if "all" in args.figure else args.figure
     for name in selected:

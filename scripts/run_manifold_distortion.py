@@ -28,16 +28,16 @@ import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
 import numpy as np
 import scanpy as sc
-import scipy.sparse as sp
-from scipy.stats import gaussian_kde
 from sklearn.decomposition import PCA
 import umap as umap_lib
 from segan.style import apply_style
 
 FIGURES = Path("results/figures")
 
+from segan.compare import normalize_log
 from segan.constants import METHOD_COLORS as _MC, METHOD_LABELS, NUCLEAR_ONLY
 from segan.load import load_method, method_exists
+from segan.spatial import density_grid
 
 _ALL_METHODS = [
     "cellpose", "stardist", "mesmer",
@@ -56,25 +56,6 @@ N_PCS     = 30
 N_SAMPLE  = 5_000   # cells per method for UMAP (full set used for density)
 GRID_SIZE = 100     # KDE grid resolution
 RANDOM_STATE = 0
-
-
-def normalize_log(X) -> np.ndarray:
-    """Normalize-total then log1p, returns dense float32 array."""
-    if sp.issparse(X):
-        X = X.toarray()
-    X = X.astype(np.float32)
-    totals = X.sum(axis=1, keepdims=True)
-    totals[totals == 0] = 1
-    X = X / totals * np.median(totals)
-    return np.log1p(X)
-
-
-def density_grid(xy: np.ndarray, grid_x: np.ndarray, grid_y: np.ndarray) -> np.ndarray:
-    """Normalised 2D KDE on a precomputed meshgrid."""
-    kde = gaussian_kde(xy.T, bw_method=0.15)
-    positions = np.vstack([grid_x.ravel(), grid_y.ravel()])
-    z = kde(positions).reshape(grid_x.shape)
-    return z / z.sum()
 
 
 def main() -> None:

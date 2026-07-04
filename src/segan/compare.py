@@ -5,11 +5,14 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 import scanpy as sc
+import scipy.sparse as sp
 from anndata import AnnData
 from numpy.typing import NDArray
 from scipy.optimize import linear_sum_assignment
 from scipy.spatial import cKDTree
 from sklearn.metrics import adjusted_rand_score
+
+from .constants import CANONICAL_MARKERS
 
 
 def subset_to_region(
@@ -114,6 +117,34 @@ def size_summary(adatas: dict[str, AnnData]) -> pd.DataFrame:
 def _dense(adata: AnnData) -> NDArray[np.floating]:
     x = adata.X
     return np.asarray(x.toarray() if hasattr(x, "toarray") else x, dtype=np.float64)
+
+
+def normalize_log(X) -> np.ndarray:
+    """Normalize-total then log1p, returns dense float32 array."""
+    if sp.issparse(X):
+        X = X.toarray()
+    X = X.astype(np.float32)
+    totals = X.sum(axis=1, keepdims=True)
+    totals[totals == 0] = 1
+    X = X / totals * np.median(totals)
+    return np.log1p(X)
+
+
+def score_and_assign(adata_raw: AnnData, gene_universe: set[str]) -> pd.Series:
+    """Score every cell against :data:`segan.constants.CANONICAL_MARKERS` and
+    assign each cell the cell type with the highest ``sc.tl.score_genes`` score.
+    """
+    a = adata_raw.copy()
+    sc.pp.normalize_total(a)
+    sc.pp.log1p(a)
+    scores: dict[str, np.ndarray] = {}
+    for ct, markers in CANONICAL_MARKERS.items():
+        valid = [g for g in markers if g in gene_universe]
+        if len(valid) < 2:
+            continue
+        sc.tl.score_genes(a, valid, score_name=f"score_{ct}")
+        scores[ct] = a.obs[f"score_{ct}"].values
+    return pd.DataFrame(scores, index=a.obs_names).idxmax(axis=1)
 
 
 def expression_correlation(

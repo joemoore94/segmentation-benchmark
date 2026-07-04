@@ -14,6 +14,7 @@ from anndata import AnnData
 from numpy.typing import NDArray
 from scipy.sparse import csr_matrix
 from scipy.spatial import cKDTree
+from scipy.stats import gaussian_kde
 
 
 def _knn_weight_matrix(coords: NDArray[np.floating], k: int = 6) -> csr_matrix:
@@ -78,6 +79,57 @@ def morans_i_permutation_test(
 
     p_value = (np.sum(np.abs(perm_stats) >= abs(observed)) + 1) / (n_perm + 1)
     return observed, float(p_value)
+
+
+def proximity_permutation_test(
+    target_xy: NDArray[np.floating],
+    source_xy: NDArray[np.floating],
+    null_pool_xy: NDArray[np.floating],
+    n_boot: int = 999,
+    seed: int = 0,
+) -> dict[str, object]:
+    """One-sided bootstrap test: are ``target_xy`` points closer to
+    ``source_xy`` than a matched-size random sample from ``null_pool_xy``?
+
+    Null distribution: median nearest-``source_xy`` distance for repeated
+    draws (without replacement, same size as ``target_xy``) from
+    ``null_pool_xy``. One-sided (unlike :func:`morans_i_permutation_test`'s
+    two-sided test) because the hypothesis here is directional -- boundary
+    contamination should pull ``target_xy`` closer to ``source_xy``, not
+    just "different" from the null.
+    """
+    if len(source_xy) == 0 or len(target_xy) == 0:
+        return {
+            "n_target": len(target_xy), "n_source": len(source_xy),
+            "n_null_pool": len(null_pool_xy),
+            "median_dist_observed": float("nan"),
+            "median_dist_null_mean": float("nan"),
+            "median_dist_null_p05": float("nan"),
+            "median_dist_null_p95": float("nan"),
+            "p_value": float("nan"),
+        }
+
+    tree = cKDTree(source_xy)
+    observed = float(np.median(tree.query(target_xy)[0]))
+
+    rng = np.random.default_rng(seed)
+    n = min(len(target_xy), len(null_pool_xy))
+    boot = np.empty(n_boot)
+    for i in range(n_boot):
+        sample = null_pool_xy[rng.choice(len(null_pool_xy), size=n, replace=False)]
+        boot[i] = np.median(tree.query(sample)[0])
+
+    p_value = (np.sum(boot <= observed) + 1) / (n_boot + 1)
+    return {
+        "n_target": int(len(target_xy)),
+        "n_source": int(len(source_xy)),
+        "n_null_pool": int(len(null_pool_xy)),
+        "median_dist_observed": observed,
+        "median_dist_null_mean": float(boot.mean()),
+        "median_dist_null_p05": float(np.percentile(boot, 5)),
+        "median_dist_null_p95": float(np.percentile(boot, 95)),
+        "p_value": float(p_value),
+    }
 
 
 def disagreement_table(
@@ -188,3 +240,13 @@ def disagreement_spatial_structure(
         "n_cells": len(disagreement),
         "disagreement_rate": float(values.mean()),
     }
+
+
+def density_grid(
+    xy: NDArray[np.floating], grid_x: NDArray[np.floating], grid_y: NDArray[np.floating]
+) -> NDArray[np.floating]:
+    """Normalised 2D KDE of points ``xy`` evaluated on a precomputed meshgrid."""
+    kde = gaussian_kde(xy.T, bw_method=0.15)
+    positions = np.vstack([grid_x.ravel(), grid_y.ravel()])
+    z = kde(positions).reshape(grid_x.shape)
+    return z / z.sum()

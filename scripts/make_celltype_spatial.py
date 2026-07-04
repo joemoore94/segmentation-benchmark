@@ -16,28 +16,15 @@ from pathlib import Path
 import anndata as ad
 import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
-import numpy as np
 import pandas as pd
 import scanpy as sc
 
 REPO = Path(__file__).resolve().parents[1]
 FIGURES = REPO / "results" / "figures"
 
+from segan.compare import score_and_assign
 from segan.load import load_method, method_exists
 from segan.style import apply_style
-
-CANONICAL_MARKERS: dict[str, list[str]] = {
-    "Luminal epithelial": ["EPCAM", "KRT7", "KRT8", "GATA3", "ESR1", "PGR", "FOXA1", "MUC1", "ANKRD30A", "TACSTD2", "CCND1"],
-    "Myoepithelial":      ["KRT14", "KRT5", "ACTA2", "MYLK", "DST"],
-    "T cells":            ["CD3E", "CD3G", "TRAC", "TRBC1", "CD96", "IL7R", "CCL5"],
-    "B cells":            ["MS4A1", "CD79A", "CD79B", "BANK1", "CD19"],
-    "Plasma cells":       ["MZB1", "SLAMF7", "TENT5C", "TNFRSF17"],
-    "Macrophages":        ["CD14", "CD68", "CD163", "AIF1", "LYZ", "FCER1G"],
-    "CAFs":               ["LUM", "SFRP4", "FBLN1", "CCDC80", "THBS2", "MMP2", "PDGFRA"],
-    "Smooth muscle":      ["MYH11", "ACTA2", "MYLK", "RGS5", "CAV1"],
-    "Endothelial":        ["PECAM1", "VWF", "AQP1", "CD93", "CLEC14A"],
-    "Adipocytes":         ["ADIPOQ", "PLIN1", "PPARG", "LPL", "G0S2"],
-}
 
 PLOT_METHODS = [
     ("10x_native",     "10x native"),
@@ -47,20 +34,6 @@ PLOT_METHODS = [
 
 LUM_COLOR = "#E377C2"   # luminal epithelial
 OTHER_COLOR = "#DDDDDD"  # all other cell types
-
-
-def score_and_assign(adata_raw: ad.AnnData, gene_universe: set[str]) -> pd.Series:
-    a = adata_raw.copy()
-    sc.pp.normalize_total(a)
-    sc.pp.log1p(a)
-    scores: dict[str, np.ndarray] = {}
-    for ct, markers in CANONICAL_MARKERS.items():
-        valid = [g for g in markers if g in gene_universe]
-        if len(valid) < 2:
-            continue
-        sc.tl.score_genes(a, valid, score_name=f"score_{ct}")
-        scores[ct] = a.obs[f"score_{ct}"].values
-    return pd.DataFrame(scores, index=a.obs_names).idxmax(axis=1)
 
 
 def main() -> None:

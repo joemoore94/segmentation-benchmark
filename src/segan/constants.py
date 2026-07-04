@@ -182,6 +182,26 @@ COMPARISON_ORDER: list[tuple[str, str]] = [
 ]
 
 # ---------------------------------------------------------------------------
+# Canonical marker genes for scRNA-seq-reference cell-type scoring
+# ---------------------------------------------------------------------------
+
+CANONICAL_MARKERS: dict[str, list[str]] = {
+    "Luminal epithelial": [
+        "EPCAM", "KRT7", "KRT8", "GATA3", "ESR1", "PGR", "FOXA1",
+        "MUC1", "ANKRD30A", "TACSTD2", "CCND1",
+    ],
+    "Myoepithelial": ["KRT14", "KRT5", "ACTA2", "MYLK", "DST"],
+    "T cells": ["CD3E", "CD3G", "TRAC", "TRBC1", "CD96", "IL7R", "CCL5"],
+    "B cells": ["MS4A1", "CD79A", "CD79B", "BANK1", "CD19"],
+    "Plasma cells": ["MZB1", "SLAMF7", "TENT5C", "TNFRSF17"],
+    "Macrophages": ["CD14", "CD68", "CD163", "AIF1", "LYZ", "FCER1G"],
+    "CAFs": ["LUM", "SFRP4", "FBLN1", "CCDC80", "THBS2", "MMP2", "PDGFRA"],
+    "Smooth muscle": ["MYH11", "ACTA2", "MYLK", "RGS5", "CAV1"],
+    "Endothelial": ["PECAM1", "VWF", "AQP1", "CD93", "CLEC14A"],
+    "Adipocytes": ["ADIPOQ", "PLIN1", "PPARG", "LPL", "G0S2"],
+}
+
+# ---------------------------------------------------------------------------
 # Negative marker pairs for biology-grounded segmentation quality scoring
 # ---------------------------------------------------------------------------
 
