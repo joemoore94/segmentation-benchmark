@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 from anndata import AnnData
 
-from segan.compare import (
+from segbench.segan.compare import (
     cell_count_summary,
     cell_type_agreement,
     cluster_cell_types,

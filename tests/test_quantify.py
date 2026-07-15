@@ -3,7 +3,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from segcore.quantify import quantify_baysor, quantify_cells
+from segbench.segcore.quantify import quantify_baysor, quantify_cells
 
 
 def test_quantify_cells_counts_and_obs() -> None:

@@ -28,9 +28,9 @@ import numpy as np
 import pandas as pd
 import scanpy as sc
 import seaborn as sns
-from segan.constants import CELLTYPE_COLORS, CLUSTER_ANNOTATIONS
-from segan.style import apply_style
-from segan.load import load_method
+from segbench.segan.constants import CELLTYPE_COLORS, CLUSTER_ANNOTATIONS
+from segbench.segan.style import apply_style
+from segbench.segan.load import load_method
 
 TABLES_DIR = Path("results/tables")
 FIGURES_DIR = Path("results/figures")

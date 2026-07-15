@@ -24,16 +24,16 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import scanpy as sc
 
-from segan.compare import (
+from segbench.segan.compare import (
     cell_type_agreement,
     cluster_cell_types,
     match_cluster_labels,
     match_cluster_labels_argmax,
 )
-from segan.constants import METHOD_COLORS as _MC, METHOD_LABELS, NUCLEAR_ONLY
-from segan.load import load_method, method_exists
-from segan.spatial import disagreement_table, morans_i
-from segan.style import apply_style
+from segbench.segan.constants import METHOD_COLORS as _MC, METHOD_LABELS, NUCLEAR_ONLY
+from segbench.segan.load import load_method, method_exists
+from segbench.segan.spatial import disagreement_table, morans_i
+from segbench.segan.style import apply_style
 
 TABLES    = Path("results/tables")
 FIGURES   = Path("results/figures")

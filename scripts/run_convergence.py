@@ -31,15 +31,15 @@ import scanpy as sc
 import seaborn as sns
 from sklearn.decomposition import PCA
 
-from segan.compare import (
+from segbench.segan.compare import (
     cell_type_agreement,
     cluster_cell_types,
     match_cells_by_centroid,
     normalize_log,
 )
-from segan.constants import MAIN_METHODS, METHOD_FAMILIES, METHOD_LABELS
-from segan.load import load_method, method_exists
-from segan.style import apply_style
+from segbench.segan.constants import MAIN_METHODS, METHOD_FAMILIES, METHOD_LABELS
+from segbench.segan.load import load_method, method_exists
+from segbench.segan.style import apply_style
 
 REF_PATH = Path("reference_data/scrna_3p_filtered_feature_bc_matrix.h5")
 TABLES   = Path("results/tables")

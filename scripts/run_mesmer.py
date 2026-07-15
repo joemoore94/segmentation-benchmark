@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 import tifffile
 
-from segimg.segmentation.mesmer_run import run_mesmer_inprocess
+from segbench.segimg.segmentation.mesmer_run import run_mesmer_inprocess
 
 
 def main() -> None:

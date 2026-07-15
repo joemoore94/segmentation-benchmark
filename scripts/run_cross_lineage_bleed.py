@@ -54,13 +54,13 @@ import scanpy as sc
 import scipy.sparse as sp
 from scipy.spatial import cKDTree
 
-from segan.constants import (
+from segbench.segan.constants import (
     CELLTYPE_COLORS,
     CLUSTER_ANNOTATIONS,
     METHOD_LABELS,
 )
-from segan.load import load_method, method_exists
-from segan.style import apply_style
+from segbench.segan.load import load_method, method_exists
+from segbench.segan.style import apply_style
 FIGURES = Path("results/figures")
 TABLES = Path("results/tables")
 CACHE_PATH = Path("results/cache/cross_lineage_bleed_analysis.pkl")

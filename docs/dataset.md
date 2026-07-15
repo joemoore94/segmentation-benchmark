@@ -46,20 +46,20 @@ These cost real debugging time and matter for any code that touches the OME-TIFF
 2. **`morphology_focus.ome.tif` is JPEG2000-compressed** (TIFF `Compression=34712`,
    tiled 1024x1024). `pyvips`/libvips' libtiff build can't decode this: it silently
    returns an all-zero image (`dapi.avg() == 0`, no error) instead of failing loudly.
-   `tifffile` (via `imagecodecs`) decodes it correctly. [`io.py`](../src/segimg/io.py)
+   `tifffile` (via `imagecodecs`) decodes it correctly. [`io.py`](../src/segbench/segimg/io.py)
    reads it through `tifffile.imread(..., aszarr=True)` + `zarr`, which also allows
    cropping an ROI without decoding the full ~5.2 GB array.
 3. **`he_image.ome.tif` stores its 3 channels (Hematoxylin/Eosin/Residual) as 3
    separate TIFF *pages*, not as 3 bands of one page** (compression=8, deflate, which
    pyvips reads fine). Loading with `pyvips.Image.new_from_file(path, n=3)` produces a
    "toilet roll" image (`width x height*3`, 1 band) rather than an RGB image.
-   [`io.py`](../src/segimg/io.py) loads each page separately
+   [`io.py`](../src/segbench/segimg/io.py) loads each page separately
    (`page=0,1,2`) and `bandjoin`s them into an `(H, W, 3)` array.
 4. **`spatialdata_io.xenium()` doesn't work with this file set**: it requires the
    Xenium Explorer `*.zarr.zip` bundles (`cells.zarr.zip`, `transcripts.zarr.zip`,
    `cell_feature_matrix.zarr.zip`, `analysis.zarr.zip`), which aren't part of the
    per-file download used here (we have the `.parquet`/`.h5`/`.ome.tif` equivalents
-   instead). [`io.py`](../src/segimg/io.py) therefore reads the raw files directly
+   instead). [`io.py`](../src/segbench/segimg/io.py) therefore reads the raw files directly
    rather than going through `spatialdata`/`spatialdata_io`.
 5. **Julia's `Parquet.jl` can't read pandas/pyarrow-written parquet files**: Baysor
    (via `Parquet.jl`) throws inside its Thrift metadata reader on
@@ -101,7 +101,7 @@ constraint above was added specifically to rule out windows like this. The chose
 H&E shows several rounded tumor (DCIS/invasive) nests surrounded by stroma and immune
 infiltrate, good heterogeneity for segmentation comparison.
 
-Extracted via `segimg.io.extract_roi()` into `data/processed/roi/`:
+Extracted via `segbench.segimg.io.extract_roi()` into `data/processed/roi/`:
 `dapi.tif`, `he.tif`, `transcripts.parquet`, `cells.parquet`, `cell_boundaries.parquet`,
 `nucleus_boundaries.parquet`, `cell_feature_matrix.h5ad` (all coordinates shifted so the
 ROI's top-left corner is the origin).
@@ -186,7 +186,7 @@ CellPose and Mesmer segment the DAPI image (`dapi.tif`, 9412x9412px at
   pretrained weights (`MultiplexSegmentation-9.tar.gz`) and bypasses the
   `DEEPCELL_ACCESS_TOKEN` requirement of the pip package (the deepcell.org
   account system was broken end-to-end when this project started).
-  `segimg.segmentation.mesmer_run.run_mesmer` calls `scripts/run_mesmer.sh`
+  `segbench.segimg.segmentation.mesmer_run.run_mesmer` calls `scripts/run_mesmer.sh`
   via `bash`, which runs the Docker container with `--volume`-mounted data dir.
 - Nuclear-only segmentation on `dapi.tif` (no membrane channel; see image-format
   gotcha #1); `--compartment nuclear`.

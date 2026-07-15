@@ -19,7 +19,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC_DIRS = [ROOT / "src" / "segan", ROOT / "src" / "segimg", ROOT / "src" / "segcore"]
+SRC_DIRS = [ROOT / "src" / "segbench"]
 SCRIPTS_DIR = ROOT / "scripts"
 
 ALL_PY = sorted(

@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 import tifffile
 
-from segimg.segmentation.mesmer_run import run_mesmer_inprocess
+from segbench.segimg.segmentation.mesmer_run import run_mesmer_inprocess
 
 DATA_DIR = Path("data/processed/roi")
 IMAGE_MPP = 0.2125

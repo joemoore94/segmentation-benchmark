@@ -30,14 +30,14 @@ import numpy as np
 import scanpy as sc
 from sklearn.decomposition import PCA
 import umap as umap_lib
-from segan.style import apply_style
+from segbench.segan.style import apply_style
 
 FIGURES = Path("results/figures")
 
-from segan.compare import normalize_log
-from segan.constants import METHOD_COLORS as _MC, METHOD_LABELS, NUCLEAR_ONLY
-from segan.load import load_method, method_exists
-from segan.spatial import density_grid
+from segbench.segan.compare import normalize_log
+from segbench.segan.constants import METHOD_COLORS as _MC, METHOD_LABELS, NUCLEAR_ONLY
+from segbench.segan.load import load_method, method_exists
+from segbench.segan.spatial import density_grid
 
 _ALL_METHODS = [
     "cellpose", "stardist", "mesmer",

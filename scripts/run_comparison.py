@@ -32,7 +32,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from segan.compare import (
+from segbench.segan.compare import (
     cell_count_summary,
     cell_type_agreement,
     cluster_cell_types,
@@ -43,9 +43,9 @@ from segan.compare import (
     match_cluster_labels_argmax,
     size_summary,
 )
-from segan.constants import METHOD_LABELS, TOTAL_TRANSCRIPTS_FULL_ROI
-from segan.load import load_method, method_exists
-from segan.spatial import disagreement_spatial_structure, disagreement_table
+from segbench.segan.constants import METHOD_LABELS, TOTAL_TRANSCRIPTS_FULL_ROI
+from segbench.segan.load import load_method, method_exists
+from segbench.segan.spatial import disagreement_spatial_structure, disagreement_table
 
 TABLES_DIR = Path("results/tables")
 MAX_MATCH_DIST = 10.0

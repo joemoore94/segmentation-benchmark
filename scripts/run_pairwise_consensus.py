@@ -29,10 +29,10 @@ import numpy as np
 import pandas as pd
 import seaborn as sns
 
-from segan.compare import cell_type_agreement, cluster_cell_types, match_cells_by_centroid
-from segan.constants import METHOD_FAMILIES, METHOD_LABELS, NUCLEAR_ONLY
-from segan.load import load_method, method_exists
-from segan.style import apply_style
+from segbench.segan.compare import cell_type_agreement, cluster_cell_types, match_cells_by_centroid
+from segbench.segan.constants import METHOD_FAMILIES, METHOD_LABELS, NUCLEAR_ONLY
+from segbench.segan.load import load_method, method_exists
+from segbench.segan.style import apply_style
 TABLES  = Path("results/tables")
 FIGURES = Path("results/figures")
 

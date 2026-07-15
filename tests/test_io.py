@@ -53,7 +53,7 @@ def data_dir(tmp_path: Path) -> Path:
 
 
 def test_load_roi_dapi_crops_in_pixel_space(data_dir: Path) -> None:
-    from segimg import io
+    from segbench.segimg import io
 
     crop = io.load_roi_dapi(data_dir, xmin=0, ymin=0, xmax=10, ymax=10, pixel_size=1.0)
 
@@ -63,7 +63,7 @@ def test_load_roi_dapi_crops_in_pixel_space(data_dir: Path) -> None:
 
 
 def test_load_roi_he_bandjoins_pages(data_dir: Path) -> None:
-    from segimg import io
+    from segbench.segimg import io
 
     crop = io.load_roi_he(data_dir, xmin=0, ymin=0, xmax=10, ymax=10, pixel_size=1.0)
 
@@ -74,7 +74,7 @@ def test_load_roi_he_bandjoins_pages(data_dir: Path) -> None:
 
 
 def test_load_roi_transcripts_crops_and_shifts_origin(data_dir: Path) -> None:
-    from segimg import io
+    from segbench.segimg import io
 
     cropped = io.load_roi_transcripts(data_dir, xmin=0, ymin=0, xmax=10, ymax=10)
 
@@ -84,7 +84,7 @@ def test_load_roi_transcripts_crops_and_shifts_origin(data_dir: Path) -> None:
 
 
 def test_load_roi_cells_crops_and_shifts_origin(data_dir: Path) -> None:
-    from segimg import io
+    from segbench.segimg import io
 
     cropped = io.load_roi_cells(data_dir, xmin=0, ymin=0, xmax=10, ymax=10)
 
@@ -96,7 +96,7 @@ def test_load_roi_cells_crops_and_shifts_origin(data_dir: Path) -> None:
 def test_load_roi_boundaries_filters_by_cell_id_and_shifts_origin(
     data_dir: Path,
 ) -> None:
-    from segimg import io
+    from segbench.segimg import io
 
     cell_ids = pd.Series([b"cell-1"])
     cropped = io.load_roi_boundaries(data_dir, cell_ids, xmin=1.0, ymin=1.0, kind="cell")
@@ -107,7 +107,7 @@ def test_load_roi_boundaries_filters_by_cell_id_and_shifts_origin(
 
 
 def test_extract_roi_writes_expected_files(data_dir: Path, tmp_path: Path) -> None:
-    from segimg import io
+    from segbench.segimg import io
 
     out_dir = tmp_path / "roi"
     captured: dict[str, object] = {}
@@ -121,7 +121,7 @@ def test_extract_roi_writes_expected_files(data_dir: Path, tmp_path: Path) -> No
 
         return FakeAdata()
 
-    import segimg.io as io_module
+    import segbench.segimg.io as io_module
 
     orig = io_module.load_roi_counts
     io_module.load_roi_counts = fake_load_roi_counts

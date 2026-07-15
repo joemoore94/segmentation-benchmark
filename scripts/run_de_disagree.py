@@ -25,8 +25,8 @@ from pathlib import Path
 import anndata as ad
 import pandas as pd
 import scanpy as sc
-from segan.constants import COMPARISON_ORDER, METHOD_LABELS
-from segan.load import load_method
+from segbench.segan.constants import COMPARISON_ORDER, METHOD_LABELS
+from segbench.segan.load import load_method
 
 TABLES_DIR = Path("results/tables")
 

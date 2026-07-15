@@ -27,9 +27,9 @@ import pandas as pd
 import scanpy as sc
 from sklearn.decomposition import PCA
 
-from segan.compare import normalize_log, score_and_assign
-from segan.constants import METHOD_LABELS
-from segan.load import load_method, method_exists
+from segbench.segan.compare import normalize_log, score_and_assign
+from segbench.segan.constants import METHOD_LABELS
+from segbench.segan.load import load_method, method_exists
 
 REPO = Path(__file__).resolve().parents[1]
 REF_PATH = REPO / "reference_data" / "scrna_3p_filtered_feature_bc_matrix.h5"

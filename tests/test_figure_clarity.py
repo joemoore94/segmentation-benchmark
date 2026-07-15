@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from segan.figure_qa import check_saved_figure
+from segbench.segan.figure_qa import check_saved_figure
 
 ROOT = Path(__file__).resolve().parent.parent
 FIGURES_DIR = ROOT / "results" / "figures"

@@ -1039,12 +1039,13 @@ Two things would need resolving before this became a real benchmark entry rather
 
 ## Repo layout
 
-One repo, three pipeline stages, each with its own conda env (`src/segimg`
-raw bundle + H&E in, per-method masks out; `src/segcore` masks + transcripts
-in, one SpatialData `.zarr` per method out; `src/segan` SpatialData in,
-comparison tables + figures out). See [README.md](README.md#pipeline-stages)
-for the full layout and per-stage environment setup, and `docs/dataset.md`
-for the dataset/format details. This was originally three separate repos
+One repo, one Python package (`segbench`), three pipeline stages, each with
+its own conda env (`segbench.segimg` raw bundle + H&E in, per-method masks
+out; `segbench.segcore` masks + transcripts in, one SpatialData `.zarr` per
+method out; `segbench.segan` SpatialData in, comparison tables + figures
+out). See [README.md](README.md#pipeline-stages) for the full layout and
+per-stage environment setup, and `docs/dataset.md` for the dataset/format
+details. This was originally three separate repos
 (`spatial-segmentation-images`, `spatial-segmentation-core`,
 `segmentation-benchmark`); they were recombined back into this one repo once
 the per-repo split stopped paying for itself.
@@ -1052,14 +1053,14 @@ the per-repo split stopped paying for itself.
 ```text
 segmentation-benchmark/
 ├── environment.yml, environment-segimg.yml, environment-segcore.yml, ...
-├── Snakefile, rules/{segimg,segcore,segan}.smk
+├── Snakefile                      # all three stages' rules, one file
 ├── configs/                       # Baysor *.toml configs
 ├── reference_data/                # scRNA-seq companion (B3 anchor), tracked in git
 ├── data -> ../data                # shared workspace data, gitignored
-├── src/{segimg,segcore,segan}/
+├── src/segbench/{segimg,segcore,segan}/
 ├── scripts/                       # CLI entry points
 ├── results/{figures,tables}/
-└── tests/
+└── tests/                         # flat, dependency-aware conftest.py
 ```
 
 ## Environment setup

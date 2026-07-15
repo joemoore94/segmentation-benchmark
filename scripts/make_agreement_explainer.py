@@ -23,9 +23,9 @@ import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
 import pandas as pd
 import scanpy as sc
-from segan.constants import CELLTYPE_COLORS, CLUSTER_ANNOTATIONS, COMPARISON_ORDER
-from segan.style import apply_style
-from segan.load import load_method
+from segbench.segan.constants import CELLTYPE_COLORS, CLUSTER_ANNOTATIONS, COMPARISON_ORDER
+from segbench.segan.style import apply_style
+from segbench.segan.load import load_method
 
 TABLES  = Path("results/tables")
 FIGURES = Path("results/figures")

@@ -36,7 +36,7 @@ import tifffile
 from scipy.ndimage import gaussian_filter
 from skimage.segmentation import watershed
 
-from segimg.io import ROI_DIR
+from segbench.segimg.io import ROI_DIR
 
 SEED_MASK_PATHS = {
     "10x_ranger": ROI_DIR / "masks_10x_ranger.tif",

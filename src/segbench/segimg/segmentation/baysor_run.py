@@ -5,7 +5,7 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 
-_SCRIPT = Path(__file__).resolve().parents[3] / "scripts" / "run_baysor.sh"
+_SCRIPT = Path(__file__).resolve().parents[4] / "scripts" / "run_baysor.sh"
 
 
 def run_baysor(

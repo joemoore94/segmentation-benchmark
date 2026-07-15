@@ -20,8 +20,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from segan.constants import COMPARISON_ORDER, METHOD_LABELS
-from segan.style import apply_style
+from segbench.segan.constants import COMPARISON_ORDER, METHOD_LABELS
+from segbench.segan.style import apply_style
 
 TABLES_DIR = Path("results/tables")
 FIGURES = Path("results/figures")

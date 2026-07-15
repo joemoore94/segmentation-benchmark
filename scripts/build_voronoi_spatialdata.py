@@ -30,7 +30,7 @@ import pandas as pd
 import spatialdata
 from scipy.spatial import cKDTree
 
-from segcore.build import build_spatialdata_object
+from segbench.segcore.build import build_spatialdata_object
 
 ROI_DIR = Path("data/processed/roi")
 SPATIALDATA_DIR = Path("data/spatialdata")

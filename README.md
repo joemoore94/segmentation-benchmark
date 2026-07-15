@@ -101,21 +101,27 @@ The bleed analysis scores T cells by mean expression of CAF marker genes and map
 
 ## Pipeline stages
 
-One repo, three pipeline stages, each with its own conda env so the heavy
-image-processing toolchain never has to install into the lightweight analysis
-env or vice versa (originally three separate repos, recombined here — see
+One repo, one Python package (`segbench`), one `Snakefile`, three pipeline
+stages — each still with its own conda env so the heavy image-processing
+toolchain never has to install into the lightweight analysis env or vice
+versa (originally three separate repos, recombined here — see
 `docs/dataset.md`/`TEST.md` for the history):
 
-- **segimg** (`src/segimg/`, `rules/segimg.smk`, `environment-segimg.yml` +
+- **segimg** (`src/segbench/segimg/`, `environment-segimg.yml` +
   `stardist-environment.yml` + `mesmer-environment.yml`) — raw Xenium bundle +
   H&E in, per-method label masks out. Owns the heavy multi-toolchain
   environment (conda + Docker + a separate TensorFlow env + Julia).
-- **segcore** (`src/segcore/`, `rules/segcore.smk`, `environment-segcore.yml`)
-  — masks + raw transcripts in, one frozen `SpatialData` `.zarr` object per
-  method out. No PyTorch/TensorFlow.
-- **segan** (`src/segan/`, `rules/segan.smk`, `environment.yml`) —
-  `SpatialData` in, comparison tables + figures out. The lightest of the
-  three envs: no image-processing library at all.
+- **segcore** (`src/segbench/segcore/`, `environment-segcore.yml`) — masks +
+  raw transcripts in, one frozen `SpatialData` `.zarr` object per method out.
+  No PyTorch/TensorFlow.
+- **segan** (`src/segbench/segan/`, `environment.yml`) — `SpatialData` in,
+  comparison tables + figures out. The lightest of the three envs: no
+  image-processing library at all.
+
+Nothing in `src/` imports across stages (`segimg`/`segcore`/`segan` never
+import from each other) — the three stages only communicate through files
+under `data/`, which is what makes running them in three different conda
+envs possible at all.
 
 ## Repo Layout
 
@@ -125,16 +131,12 @@ segmentation-benchmark/
 ├── environment-segimg.yml                  # segimg env (PyTorch, Cellpose)
 ├── environment-segcore.yml                 # segcore env (light, no PyTorch/TensorFlow)
 ├── stardist-environment.yml, mesmer-environment.yml
-├── Snakefile                # root orchestrator: include:s all three rules/*.smk
-├── rules/
-│   ├── segimg.smk           # raw bundle + H&E -> masks
-│   ├── segcore.smk          # masks + transcripts -> SpatialData
-│   └── segan.smk            # SpatialData -> tables + figures
+├── Snakefile                # all three stages' rules, in one file (segimg -> segcore -> segan order)
 ├── configs/                 # Baysor *.toml configs
 ├── docs/dataset.md          # dataset description, ROI selection, format gotchas
 ├── reference_data/          # scRNA-seq companion (GSE243275), tracked in git — small and needed for the B3 anchor
 ├── data -> ../data          # shared workspace data (raw bundle, masks, SpatialData .zarr), gitignored
-├── src/
+├── src/segbench/
 │   ├── segimg/               # image -> mask: io.py, segmentation/ (Cellpose/StarDist/Mesmer/Baysor wrappers)
 │   ├── segcore/               # mask -> SpatialData: quantify.py, build.py
 │   └── segan/
@@ -146,9 +148,9 @@ segmentation-benchmark/
 │       └── figure_qa.py     # pixel-heuristic figure QA (see TEST.md)
 ├── scripts/                 # CLI entry points, one per method family/analysis
 ├── results/{figures,tables}/
-└── tests/
-    ├── test_code_hygiene.py # static checks over all three src/ packages
-    ├── segimg/, segcore/, segan/   # behavioral tests, one subfolder per stage/env
+└── tests/                   # flat — conftest.py skips a file if its stage's dep isn't installed
+    ├── conftest.py
+    └── test_code_hygiene.py, test_io.py, test_build.py, test_compare.py, ...
 ```
 
 ## Environment Setup

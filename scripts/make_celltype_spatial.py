@@ -22,9 +22,9 @@ import scanpy as sc
 REPO = Path(__file__).resolve().parents[1]
 FIGURES = REPO / "results" / "figures"
 
-from segan.compare import score_and_assign
-from segan.load import load_method, method_exists
-from segan.style import apply_style
+from segbench.segan.compare import score_and_assign
+from segbench.segan.load import load_method, method_exists
+from segbench.segan.style import apply_style
 
 PLOT_METHODS = [
     ("10x_native",     "10x native"),

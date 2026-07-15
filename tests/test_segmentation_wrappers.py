@@ -11,8 +11,8 @@ import pytest
 def test_run_mesmer_nuclear_only_invokes_script_with_expected_args(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    from segimg.io import PIXEL_SIZE
-    from segimg.segmentation import mesmer_run
+    from segbench.segimg.io import PIXEL_SIZE
+    from segbench.segimg.segmentation import mesmer_run
 
     mock_run = MagicMock()
     monkeypatch.setattr(mesmer_run.subprocess, "run", mock_run)
@@ -29,8 +29,8 @@ def test_run_mesmer_nuclear_only_invokes_script_with_expected_args(
 def test_run_mesmer_membrane_file_accepted_but_ignored(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    from segimg.io import PIXEL_SIZE
-    from segimg.segmentation import mesmer_run
+    from segbench.segimg.io import PIXEL_SIZE
+    from segbench.segimg.segmentation import mesmer_run
 
     mock_run = MagicMock()
     monkeypatch.setattr(mesmer_run.subprocess, "run", mock_run)
@@ -47,7 +47,7 @@ def test_run_mesmer_membrane_file_accepted_but_ignored(
 def test_run_mesmer_inprocess_stacks_channels_and_returns_int32_mask(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from segimg.segmentation import mesmer_run
+    from segbench.segimg.segmentation import mesmer_run
 
     nuclear = np.zeros((4, 4), dtype=np.float32)
     membrane = np.ones((4, 4), dtype=np.float32)
@@ -73,7 +73,7 @@ def test_run_mesmer_inprocess_stacks_channels_and_returns_int32_mask(
 def test_run_stardist_invokes_script_with_expected_args(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    from segimg.segmentation import stardist_run
+    from segbench.segimg.segmentation import stardist_run
 
     mock_run = MagicMock()
     monkeypatch.setattr(stardist_run.subprocess, "run", mock_run)
@@ -91,7 +91,7 @@ def test_run_stardist_invokes_script_with_expected_args(
 def test_run_stardist_with_custom_model_name(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    from segimg.segmentation import stardist_run
+    from segbench.segimg.segmentation import stardist_run
 
     mock_run = MagicMock()
     monkeypatch.setattr(stardist_run.subprocess, "run", mock_run)
@@ -105,7 +105,7 @@ def test_run_stardist_with_custom_model_name(
 def test_run_baysor_with_prior_column(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    from segimg.segmentation import baysor_run
+    from segbench.segimg.segmentation import baysor_run
 
     mock_run = MagicMock()
     monkeypatch.setattr(baysor_run.subprocess, "run", mock_run)
@@ -127,7 +127,7 @@ def test_run_baysor_with_prior_column(
 def test_run_baysor_without_prior_column(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    from segimg.segmentation import baysor_run
+    from segbench.segimg.segmentation import baysor_run
 
     mock_run = MagicMock()
     monkeypatch.setattr(baysor_run.subprocess, "run", mock_run)

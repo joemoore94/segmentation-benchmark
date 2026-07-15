@@ -17,8 +17,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from segan.constants import COMPARISON_ORDER, METHOD_LABELS, NUCLEAR_ONLY
-from segan.spatial import local_morans_i, local_morans_i_cluster
+from segbench.segan.constants import COMPARISON_ORDER, METHOD_LABELS, NUCLEAR_ONLY
+from segbench.segan.spatial import local_morans_i, local_morans_i_cluster
 
 TABLES_DIR = Path("results/tables")
 

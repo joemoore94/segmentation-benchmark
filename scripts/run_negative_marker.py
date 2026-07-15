@@ -33,8 +33,8 @@ import scipy.sparse as sp
 import seaborn as sns
 from adjustText import adjust_text
 
-from segan.compare import score_and_assign
-from segan.constants import (
+from segbench.segan.compare import score_and_assign
+from segbench.segan.constants import (
     CELLTYPE_COLORS,
     METHOD_COLORS,
     METHOD_LABELS,
@@ -42,8 +42,8 @@ from segan.constants import (
     NEGATIVE_PAIRS_TIER2,
     NUCLEAR_ONLY,
 )
-from segan.load import load_method, method_exists
-from segan.style import apply_style
+from segbench.segan.load import load_method, method_exists
+from segbench.segan.style import apply_style
 TABLES = Path("results/tables")
 FIGURES = Path("results/figures")
 

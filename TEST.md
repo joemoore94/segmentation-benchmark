@@ -6,15 +6,22 @@ we've learned about testing this repo, not a static reference.
 
 ## Running the suite
 
-Each pipeline stage needs its own conda env (see README.md#environment-setup),
-so run each stage's tests from that stage's env rather than one bare `pytest`
-across everything:
+`tests/` is flat — no per-stage subfolders — but each pipeline stage still
+needs its own conda env (see README.md#environment-setup), so run each
+stage's tests from that stage's env:
 
 ```bash
-conda run -n segan python -m pytest tests/segan tests/test_code_hygiene.py
-conda run -n segimg python -m pytest tests/segimg
-conda run -n segcore python -m pytest tests/segcore
+conda run -n segan python -m pytest
+conda run -n segimg python -m pytest
+conda run -n segcore python -m pytest
 ```
+
+A bare `pytest` (no file/directory arguments) works from any of the three
+envs: `tests/conftest.py`'s `pytest_ignore_collect` hook skips a test file
+during collection if that file's declared third-party dependency isn't
+importable in the current env (`cellpose` for the segimg tests, `spatialdata`
+for segcore, `scanpy` for segan) — see "Why tests/ can stay flat" below for
+why this is necessary at all, not just a nicety.
 
 Use `python -m pytest`, not the bare `pytest` command — on this machine
 `conda run -n <env> pytest` has intermittently resolved to a system Python
@@ -23,32 +30,13 @@ core dependency (`numpy` for segan, `anndata` for segcore, `numpy` for
 segimg). `python -m pytest` always uses the interpreter you asked for.
 
 `tests/test_code_hygiene.py` is pure static analysis (AST/regex over source
-text, no package imports) and scans all three `src/` packages at once, so it
-runs fine from any one of the three envs — it doesn't need to be re-run
-per-env.
+text, no package imports) and scans all of `src/segbench` at once, so it
+runs fine from any one of the three envs and is never skipped by
+`conftest.py` — it doesn't need to be re-run per-env, just run once from
+whichever env is convenient.
 
-Run a single file or test the same way, e.g. `conda run -n segimg python -m
-pytest tests/segimg/test_io.py -v`.
-
-### Lesson: naming a `tests/` subfolder the same as an installed package shadows it
-
-`tests/segan/`, `tests/segimg/`, `tests/segcore/` each got a `__init__.py`
-(carried over from the pre-merge per-repo `tests/__init__.py` files), but
-`tests/` itself didn't have one right after the merge. pytest's default
-("prepend") import mode walks up from a test file through `__init__.py`
-ancestors to find the first directory *without* one, then inserts that
-directory at `sys.path[0]` and imports everything under it as one package
-rooted there. With no `tests/__init__.py`, that walk stopped at `tests/`
-itself — so `tests/segan/test_compare.py` got imported as `segan.test_compare`,
-which put `sys.modules["segan"]` on the empty test package *before* `from
-segan.compare import ...` ever ran, shadowing the real installed `segan`
-package and failing with `ModuleNotFoundError: No module named
-'segan.compare'` even though `import segan` alone worked fine everywhere
-else. Fix: add `tests/__init__.py` at the repo root, so the walk continues
-past `tests/` and the test modules import as `tests.segan.test_compare`
-instead of colliding with the top-level `segan`/`segimg`/`segcore` package
-names. Anyone adding a fourth stage/subfolder under `tests/` should keep this
-in mind if a subfolder name it picks happens to match a real package name.
+Run a single file the same way, e.g. `conda run -n segimg python -m pytest
+tests/test_io.py -v`.
 
 ### Lesson: an editable install doesn't move with the repo
 
@@ -62,24 +50,47 @@ somewhere stale. Also: `conda run -n <env> pip install ...` can resolve to a
 system `pip` outside the env (same quirk as the bare `pytest` issue above) —
 use `conda run -n <env> python -m pip install --no-deps -e .` to force the
 right interpreter. Re-run this once per env after relocating/renaming a repo
-that other envs have editable-installed.
+that other envs have editable-installed, and again whenever the package tree
+under `src/` changes shape (e.g. the `segimg`/`segcore`/`segan` -> single
+`segbench` package flatten did this too).
 
-## Why tests are split into per-stage subfolders, not one flat tests/
+### Lesson: a `tests/` subfolder named after an installed package shadows it
+
+Earlier in this repo's history, `tests/` was briefly split into
+`tests/segan/`, `tests/segimg/`, `tests/segcore/` subfolders (each with an
+`__init__.py`), before being flattened back to one directory. That subfolder
+naming collided with the installed `segan`/`segimg`/`segcore` package names:
+pytest's default ("prepend") import mode walks up from a test file through
+`__init__.py` ancestors to find the first directory *without* one, then
+inserts that directory at `sys.path[0]` and imports everything under it as
+one package rooted there — so `tests/segan/test_compare.py` got imported as
+`segan.test_compare`, putting `sys.modules["segan"]` on the *empty test
+package* before `from segan.compare import ...` ever ran, shadowing the real
+installed package and failing with `ModuleNotFoundError: No module named
+'segan.compare'` even though `import segan` alone worked fine everywhere
+else. Moot now that `tests/` is flat and the installed package is `segbench`
+(no subfolder shares that name), but worth remembering if per-stage
+subfolders ever come back: don't name one identically to an installed
+package.
+
+## Why tests/ can stay flat
 
 The three envs are genuinely different (`segimg` needs PyTorch/Cellpose;
 `segcore` needs neither; `segan` needs scanpy/squidpy/PIL but not PyTorch).
 Every *behavioral* test file imports its own package and that package's
-dependencies, so a flat `tests/` would make a bare `pytest` invocation in any
-single env crash on missing imports for the other stages' tests. Keeping
-`test_code_hygiene.py` (no imports) at the `tests/` root but splitting
-everything else into `tests/segan/`, `tests/segimg/`, `tests/segcore/`
-preserves the property the original three-repo split protected — each env
-only ever needs to run its own subfolder — without needing three repos to do
-it.
+dependencies at module scope, so without `conftest.py`'s
+`pytest_ignore_collect` hook, a bare `pytest` invocation in any single env
+would crash *during collection* trying to import another stage's test file
+(e.g. `test_cellpose_run.py`'s top-level `import cellpose` fails in the
+`segcore`/`segan` envs). The hook maps each test filename to the one
+third-party import that would fail, and skips collecting that file entirely
+if the import isn't available — preserving the property the original
+three-repo split (and, later, the per-stage `tests/` subfolders) protected,
+without needing either.
 
 ## What each test file covers
 
-### `tests/test_code_hygiene.py` (root — static checks, any env)
+### `tests/test_code_hygiene.py` (any env — never skipped by conftest.py)
 
 AST/regex over source text, no execution, no data needed, no conda env
 needed beyond whichever one happens to have pytest installed: no `sys.path`
@@ -94,44 +105,45 @@ reintroducing e.g. the four old per-variant Baysor scripts (merged into
 `build_baysor_spatialdata.py --variant {plain,prior,conf,nuclear_prior}`)
 instead of adding a new `--variant`.
 
-### `tests/segan/` (segan env)
+### segan tests (segan env)
 
 - **`test_compare.py`, `test_spatial.py`** — ordinary unit tests against
-  `src/segan/*`, most using `tmp_path` fixtures rather than real data.
+  `src/segbench/segan/*`, most using `tmp_path` fixtures rather than real
+  data.
 - **`test_figure_clarity.py`** — parametrized over every PNG committed under
   `results/figures/`, calling `segan.figure_qa.check_saved_figure()` on
   each. See "Plot clarity" below.
 
-### `tests/segimg/` (segimg env)
+### segimg tests (segimg env)
 
-- **`test_io.py`** — ordinary unit tests against `src/segimg/io.py`, using a
-  `tmp_path` fixture that builds a miniature fake Xenium bundle (small
-  DAPI/H&E TIFFs, a handful of transcripts/cells/boundaries as parquet).
-  Covers ROI cropping in pixel space (`load_roi_dapi`), H&E page
+- **`test_io.py`** — ordinary unit tests against `src/segbench/segimg/io.py`,
+  using a `tmp_path` fixture that builds a miniature fake Xenium bundle
+  (small DAPI/H&E TIFFs, a handful of transcripts/cells/boundaries as
+  parquet). Covers ROI cropping in pixel space (`load_roi_dapi`), H&E page
   band-joining (`load_roi_he`), transcript/cell cropping with origin
   shifting, boundary polygon filtering by `cell_id`, and the
   `extract_roi()` orchestration function (with `load_roi_counts` monkeypatched
   out, since it depends on `scanpy.read_10x_h5` and a real
   `cell_feature_matrix.h5`).
 - **`test_cellpose_run.py`** — one test against
-  `segimg.segmentation.cellpose_run.run_cellpose`, monkeypatching
+  `segbench.segimg.segmentation.cellpose_run.run_cellpose`, monkeypatching
   `cellpose.models.CellposeModel` with a fake that records the arguments it
   was called with. Checks the default single-channel/`channels=[0, 0]`
   behavior and that the returned mask is cast to `int32`. Does not run a
   real CellPose model.
 - **`test_segmentation_wrappers.py`** — unit tests against the thin
-  subprocess-shelling wrappers in `src/segimg/segmentation/`: `mesmer_run`
-  (both the Docker-CLI path and the in-process `deepcell.applications.Mesmer`
-  path), `stardist_run`, and `baysor_run`. All of these monkeypatch
-  `subprocess.run` (or, for the in-process Mesmer path, inject a fake
-  `deepcell.applications` module into `sys.modules`) and assert on the
-  captured command-line arguments or call kwargs — none of them actually
-  invoke Docker, Julia, or a separate conda environment.
+  subprocess-shelling wrappers in `src/segbench/segimg/segmentation/`:
+  `mesmer_run` (both the Docker-CLI path and the in-process
+  `deepcell.applications.Mesmer` path), `stardist_run`, and `baysor_run`. All
+  of these monkeypatch `subprocess.run` (or, for the in-process Mesmer path,
+  inject a fake `deepcell.applications` module into `sys.modules`) and assert
+  on the captured command-line arguments or call kwargs — none of them
+  actually invoke Docker, Julia, or a separate conda environment.
 
 #### Known limitation: the Docker-based Mesmer path is untested at the integration level
 
-`run_mesmer()` in `src/segimg/segmentation/mesmer_run.py` shells out to
-`bash scripts/run_mesmer.sh`, which runs `docker run --rm ...
+`run_mesmer()` in `src/segbench/segimg/segmentation/mesmer_run.py` shells out
+to `bash scripts/run_mesmer.sh`, which runs `docker run --rm ...
 vanvalenlab/deepcell-applications:latest mesmer ...` (see
 `scripts/run_mesmer.sh`). `test_run_mesmer_nuclear_only_invokes_script_with_expected_args`
 and `test_run_mesmer_membrane_file_accepted_but_ignored` in
@@ -150,9 +162,9 @@ invocations (`conda run -n stardist ...`, the Julia Baysor binary) are only
 argument-checked against a mocked `subprocess.run`, not actually executed by
 the test suite.
 
-### `tests/segcore/` (segcore env)
+### segcore tests (segcore env)
 
-- **`test_quantify.py`** — unit tests for `segcore.quantify`'s two
+- **`test_quantify.py`** — unit tests for `segbench.segcore.quantify`'s two
   aggregation functions, no real data or fixtures needed. `quantify_cells`
   is checked for correct per-cell/per-gene counts from a synthetic label
   mask + transcript table, centroid conversion to physical units via
@@ -243,7 +255,7 @@ the real script once you've confirmed the fix in isolation.
 
 ## Adding a new figure-producing script
 
-Call `apply_style()` from `segan.style` before plotting — it's the single
+Call `apply_style()` from `segbench.segan.style` before plotting — it's the single
 source of truth for fonts/sizes across every figure in this repo. Keep axis
 labels short (see lessons above). After running the script, `Read` every PNG
 it wrote, even the ones you didn't expect to change.
@@ -312,7 +324,7 @@ output without diffing first.
 
 ### `all_segcore` fails a `snakemake -n` dry run: pre-existing wildcard bug
 
-`rule build_voronoi_spatialdata` in `rules/segcore.smk` declares `output:
+`rule build_voronoi_spatialdata` in the `Snakefile` (segcore section) declares `output:
 f"{SD}/voronoi_{{suffix}}.zarr"` but reads `{detector}` in a `params:`
 lambda with no `wildcard_constraints` tying `detector` to `suffix` — running
 `snakemake -n` (or `-n all_segcore`/plain `snakemake -n`) fails with

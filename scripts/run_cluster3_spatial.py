@@ -43,11 +43,11 @@ import pandas as pd
 import scipy.sparse as sp
 from scipy.spatial import cKDTree
 
-from segan.compare import cluster_cell_types, score_and_assign
-from segan.constants import METHOD_COLORS, METHOD_LABELS
-from segan.load import load_method, method_exists
-from segan.spatial import proximity_permutation_test
-from segan.style import apply_style
+from segbench.segan.compare import cluster_cell_types, score_and_assign
+from segbench.segan.constants import METHOD_COLORS, METHOD_LABELS
+from segbench.segan.load import load_method, method_exists
+from segbench.segan.spatial import proximity_permutation_test
+from segbench.segan.style import apply_style
 
 FIGURES = Path("results/figures")
 TABLES = Path("results/tables")

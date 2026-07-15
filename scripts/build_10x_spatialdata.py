@@ -18,7 +18,7 @@ from pathlib import Path
 import anndata as ad
 import pandas as pd
 
-from segcore.build import build_spatialdata_object
+from segbench.segcore.build import build_spatialdata_object
 
 ROI_DIR = Path("data/processed/roi")
 

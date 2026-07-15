@@ -22,9 +22,9 @@ from pathlib import Path
 import numpy as np
 from numpy.typing import NDArray
 
-from segimg.io import PIXEL_SIZE
+from segbench.segimg.io import PIXEL_SIZE
 
-_SCRIPT = Path(__file__).resolve().parents[3] / "scripts" / "run_mesmer.sh"
+_SCRIPT = Path(__file__).resolve().parents[4] / "scripts" / "run_mesmer.sh"
 
 
 def run_mesmer(

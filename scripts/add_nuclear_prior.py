@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 import tifffile
 
-from segimg.io import PIXEL_SIZE, ROI_DIR
+from segbench.segimg.io import PIXEL_SIZE, ROI_DIR
 
 MASK_PATHS = {
     "cellpose":   ROI_DIR / "masks_cellpose.tif",

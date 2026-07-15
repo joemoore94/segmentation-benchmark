@@ -21,7 +21,7 @@ import seaborn as sns
 from scipy.optimize import linear_sum_assignment
 from scipy.stats import mannwhitneyu
 
-from segan.constants import (
+from segbench.segan.constants import (
     CLUSTER_ANNOTATIONS,
     COMPARISON_ORDER,
     MAIN_METHODS,
@@ -29,8 +29,8 @@ from segan.constants import (
     METHOD_LABELS,
     PIXEL_SIZE,
 )
-from segan.load import load_method, method_exists
-from segan.style import apply_style
+from segbench.segan.load import load_method, method_exists
+from segbench.segan.style import apply_style
 TABLES_DIR = Path("results/tables")
 FIGURES_DIR = Path("results/figures")
 

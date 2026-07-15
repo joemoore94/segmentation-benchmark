@@ -27,11 +27,11 @@ import scipy.sparse as sp
 import seaborn as sns
 import scanpy as sc
 from scipy.stats import pearsonr
-from segan.constants import (
+from segbench.segan.constants import (
     CLUSTER_ANNOTATIONS, METHOD_COLORS, METHOD_LABELS, NUCLEAR_ONLY,
 )
-from segan.style import apply_style
-from segan.load import load_method
+from segbench.segan.style import apply_style
+from segbench.segan.load import load_method
 
 TABLES  = Path("results/tables")
 FIGURES = Path("results/figures")

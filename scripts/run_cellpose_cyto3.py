@@ -24,8 +24,8 @@ from pathlib import Path
 import numpy as np
 import tifffile
 
-from segimg.io import ROI_DIR
-from segimg.segmentation.cellpose_run import run_cellpose
+from segbench.segimg.io import ROI_DIR
+from segbench.segimg.segmentation.cellpose_run import run_cellpose
 
 
 def load_and_normalize(path: Path) -> np.ndarray:

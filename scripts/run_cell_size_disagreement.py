@@ -32,9 +32,9 @@ import numpy as np
 import pandas as pd
 import seaborn as sns
 from scipy.stats import mannwhitneyu
-from segan.constants import METHOD_COLORS, METHOD_FAMILIES, METHOD_LABELS, NUCLEAR_ONLY
-from segan.style import apply_style
-from segan.load import load_method
+from segbench.segan.constants import METHOD_COLORS, METHOD_FAMILIES, METHOD_LABELS, NUCLEAR_ONLY
+from segbench.segan.style import apply_style
+from segbench.segan.load import load_method
 
 TABLES  = Path("results/tables")
 FIGURES = Path("results/figures")

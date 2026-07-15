@@ -22,7 +22,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from segimg.io import PIXEL_SIZE, extract_roi
+from segbench.segimg.io import PIXEL_SIZE, extract_roi
 
 RAW_DIR = Path("data/raw")
 OUT_DIR = Path("data/processed/roi")

@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 from anndata import AnnData
 
-from segan.spatial import (
+from segbench.segan.spatial import (
     disagreement_spatial_structure,
     disagreement_table,
     morans_i,

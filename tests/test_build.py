@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 import spatialdata
 
-from segcore.build import build_spatialdata_object
+from segbench.segcore.build import build_spatialdata_object
 
 
 def test_masked_method_round_trips_through_zarr(tmp_path: Path, monkeypatch) -> None:

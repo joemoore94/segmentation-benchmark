@@ -62,16 +62,16 @@ import scanpy as sc
 from sklearn.decomposition import PCA
 from sklearn.metrics import adjusted_rand_score
 
-from segan.constants import (
+from segbench.segan.constants import (
     CLUSTER_ANNOTATIONS,
     METHOD_COLORS as _MC,
     METHOD_LABELS as _ML,
     NUCLEAR_ONLY,
 )
-from segan.compare import cluster_cell_types, normalize_log
-from segan.load import load_method, method_exists
-from segan.spatial import density_grid
-from segan.style import apply_style
+from segbench.segan.compare import cluster_cell_types, normalize_log
+from segbench.segan.load import load_method, method_exists
+from segbench.segan.spatial import density_grid
+from segbench.segan.style import apply_style
 REF_PATH = Path("reference_data/scrna_3p_filtered_feature_bc_matrix.h5")
 FIGURES = Path("results/figures")
 TABLES_DIR = Path("results/tables")

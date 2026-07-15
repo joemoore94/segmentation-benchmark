@@ -34,7 +34,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from segimg.io import ROI_DIR
+from segbench.segimg.io import ROI_DIR
 
 ROI_EXTENT = (0.0, 2000.0)  # microns, both x and y
 MARGIN = 50.0  # microns of padding on each interior tile edge

@@ -6,7 +6,7 @@ import pytest
 
 def test_run_cellpose_default_channels_and_dtype(monkeypatch: pytest.MonkeyPatch) -> None:
     """run_cellpose should default to single-channel input and return int32 masks."""
-    from segimg.segmentation import cellpose_run
+    from segbench.segimg.segmentation import cellpose_run
 
     image = np.zeros((32, 32), dtype=np.float32)
     fake_masks = np.zeros((32, 32), dtype=np.uint16)

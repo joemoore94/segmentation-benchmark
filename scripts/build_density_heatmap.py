@@ -20,7 +20,7 @@ import pandas as pd
 import tifffile
 from scipy.ndimage import gaussian_filter
 
-from segimg.io import PIXEL_SIZE, ROI_DIR
+from segbench.segimg.io import PIXEL_SIZE, ROI_DIR
 
 SIGMA_PX = 3  # ~0.6 µm, preserves subcellular resolution
 

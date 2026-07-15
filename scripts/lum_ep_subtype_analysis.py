@@ -31,8 +31,8 @@ import numpy as np
 import pandas as pd
 import scanpy as sc
 
-from segan.constants import CLUSTER_ANNOTATIONS
-from segan.load import load_method
+from segbench.segan.constants import CLUSTER_ANNOTATIONS
+from segbench.segan.load import load_method
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--method", default="10x_native",

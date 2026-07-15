@@ -11,8 +11,8 @@ import time
 
 import tifffile
 
-from segimg.io import ROI_DIR
-from segimg.segmentation.stardist_run import run_stardist
+from segbench.segimg.io import ROI_DIR
+from segbench.segimg.segmentation.stardist_run import run_stardist
 
 
 def main() -> None:

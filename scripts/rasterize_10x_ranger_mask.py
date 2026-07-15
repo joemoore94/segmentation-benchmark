@@ -22,7 +22,7 @@ import pandas as pd
 import tifffile
 from skimage.draw import polygon
 
-from segimg.io import PIXEL_SIZE, ROI_DIR
+from segbench.segimg.io import PIXEL_SIZE, ROI_DIR
 
 
 def main() -> None:

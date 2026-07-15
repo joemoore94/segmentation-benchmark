@@ -24,8 +24,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from segcore.build import build_spatialdata_object
-from segcore.quantify import PIXEL_SIZE, load_mask, quantify_cells
+from segbench.segcore.build import build_spatialdata_object
+from segbench.segcore.quantify import PIXEL_SIZE, load_mask, quantify_cells
 
 ROI_DIR = Path("data/processed/roi")
 

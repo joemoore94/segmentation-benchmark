@@ -29,8 +29,8 @@ import numpy as np
 import tifffile
 from skimage.color import rgb2hed
 
-from segimg.io import ROI_DIR
-from segimg.style import apply_style
+from segbench.segimg.io import ROI_DIR
+from segbench.segimg.style import apply_style
 
 FIGURES = Path("results/figures")
 

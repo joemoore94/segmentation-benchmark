@@ -24,9 +24,9 @@ import pandas as pd
 import scanpy as sc
 import seaborn as sns
 
-from segan.constants import CLUSTER_ANNOTATIONS
-from segan.style import apply_style
-from segan.load import load_method
+from segbench.segan.constants import CLUSTER_ANNOTATIONS
+from segbench.segan.style import apply_style
+from segbench.segan.load import load_method
 
 TABLES = Path("results/tables")
 FIGURES = Path("results/figures")

@@ -29,7 +29,7 @@ import numpy as np
 import tifffile
 from skimage.segmentation import expand_labels
 
-from segimg.io import PIXEL_SIZE, ROI_DIR
+from segbench.segimg.io import PIXEL_SIZE, ROI_DIR
 
 SEED_MASK_PATHS = {
     "cellpose": ROI_DIR / "masks_cellpose.tif",
