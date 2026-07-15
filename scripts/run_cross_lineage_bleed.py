@@ -9,14 +9,41 @@ mis-assignment rather than genuine co-expression.
 Reads:  data/processed/roi/adata_*.h5ad
 Writes: results/figures/cross_lineage_bleed.png
         results/figures/cross_lineage_bleed_detail.png
+        results/tables/cross_lineage_bleed_stats.csv
+        results/cache/cross_lineage_bleed_analysis.pkl (see below)
+
+Leiden clustering + cell-type annotation is the slow part of this script and
+doesn't depend on anything plot-specific (bleed markers, thresholds, panel
+layout), so it's cached to results/cache/cross_lineage_bleed_analysis.pkl
+after the first run — see TEST.md's "Expensive analysis scripts" section for
+why. Subsequent runs reuse the cache and only redo the (fast) bleed-score /
+distance / plotting code, so a pure layout fix (e.g. hiding an empty grid
+cell) never re-triggers clustering. Pass --recompute to force a fresh
+analysis.
+
+IMPORTANT: Leiden clustering is not exactly reproducible across environment
+rebuilds (see TEST.md#known-limitations) — a fresh --recompute run can shift
+which cells land in which cell type enough to change the headline numbers
+cited in FULL_PROJECT.md/README.md. Don't --recompute and overwrite the
+committed cache/outputs without diffing the result against those citations
+first.
+
+Each output is also independently regenerable via --figure, so fixing one
+figure doesn't require redrawing the other:
+
+    panel | detail | all
 
 Usage::
 
     conda run -n segan python scripts/run_cross_lineage_bleed.py
+    conda run -n segan python scripts/run_cross_lineage_bleed.py --figure panel
+    conda run -n segan python scripts/run_cross_lineage_bleed.py --recompute
 """
 
 from __future__ import annotations
 
+import argparse
+import pickle
 from pathlib import Path
 
 import anndata as ad
@@ -36,6 +63,7 @@ from segan.load import load_method, method_exists
 from segan.style import apply_style
 FIGURES = Path("results/figures")
 TABLES = Path("results/tables")
+CACHE_PATH = Path("results/cache/cross_lineage_bleed_analysis.pkl")
 
 CAF_MARKERS = ["LUM", "SFRP4", "FBLN1", "CCDC80", "THBS2", "MMP2"]
 T_CELL_MARKERS = ["CD3E", "CD3G", "TRAC", "TRBC1", "CD96", "IL7R", "CCL5"]
@@ -50,6 +78,8 @@ METHODS = [
     ("mesmer_wholecell_density", "adata_mesmer_wholecell_density.h5ad"),
 ]
 
+DETAIL_KEY = "voronoi"  # typically highest bleed
+
 
 def _cluster_and_annotate(adata: ad.AnnData) -> ad.AnnData:
     sc.settings.verbosity = 0
@@ -61,6 +91,37 @@ def _cluster_and_annotate(adata: ad.AnnData) -> ad.AnnData:
     adata.obs["cell_type"] = (
         adata.obs["leiden"].map(CLUSTER_ANNOTATIONS).astype("category")
     )
+    return adata
+
+
+def _run_expensive_analysis(methods: list[tuple[str, str]]) -> dict:
+    """Leiden clustering + cell-type annotation per method (the slow part).
+
+    Returns {method_key: {"cell_type": array, "obs_names": array}} so a
+    figure function can cheaply reload the raw adata and reattach these
+    labels, without redoing PCA/neighbors/Leiden.
+    """
+    result: dict[str, dict] = {}
+    for key, _fname in methods:
+        if not method_exists(key):
+            print(f"  {key}: skipped (not found)")
+            continue
+        label = METHOD_LABELS[key]
+        print(f"Clustering {label}...")
+        adata = load_method(key)
+        adata = _cluster_and_annotate(adata)
+        result[key] = {
+            "cell_type": adata.obs["cell_type"].to_numpy(),
+            "obs_names": adata.obs_names.to_numpy(),
+        }
+    return result
+
+
+def _load_annotated(key: str, cached: dict) -> ad.AnnData:
+    """Cheaply reload a method's adata and reattach its cached cell_type labels."""
+    adata = load_method(key)
+    labels = pd.Series(cached[key]["cell_type"], index=cached[key]["obs_names"])
+    adata.obs["cell_type"] = labels.reindex(adata.obs_names).astype("category")
     return adata
 
 
@@ -255,37 +316,30 @@ def fig_bleed_detail(
     return fig
 
 
-def main() -> None:
-    FIGURES.mkdir(parents=True, exist_ok=True)
-    TABLES.mkdir(parents=True, exist_ok=True)
-
-    # Multi-method comparison panel
+def _fig_panel(cached: dict) -> None:
+    """Multi-method comparison panel + stats table."""
     apply_style(scatter=True)
-    _n = len(METHODS)
+    available = [(key, fname) for key, fname in METHODS if key in cached]
+    _n = len(available)
     _ncols = min(_n, 4)
     _nrows = (_n + _ncols - 1) // _ncols
     fig, axes = plt.subplots(_nrows, _ncols, figsize=(6 * _ncols, 5.5 * _nrows))
     axes = axes.ravel()
 
     stats_rows = []
-
-    for i, (key, _fname) in enumerate(METHODS):
-        if not method_exists(key):
-            print(f"  {key}: skipped (not found)")
-            continue
-
+    for i, (key, _fname) in enumerate(available):
         label = METHOD_LABELS[key]
-        print(f"Processing {label}...")
-        adata = load_method(key)
-        adata = _cluster_and_annotate(adata)
-
+        print(f"Plotting {label}...")
+        adata = _load_annotated(key, cached)
         stats = fig_bleed_spatial(adata, label, axes[i])
         stats_rows.append(stats)
-
         print(f"  {stats['n_target']} T cells, {stats['n_high_bleed']} with high CAF bleed "
               f"({stats['pct_high_bleed']:.1f}%)")
         print(f"  Median dist to CAF: all T cells={stats['median_dist_all_target_to_source']:.1f} μm, "
               f"high-bleed={stats['median_dist_high_bleed_to_source']:.1f} μm")
+
+    for j in range(len(available), _nrows * _ncols):
+        axes[j].axis("off")
 
     fig.suptitle(
         "T cells expressing CAF markers: spatial distribution across methods",
@@ -303,19 +357,67 @@ def main() -> None:
     print("\n=== Summary ===")
     print(stats_df.to_string(index=False))
 
-    # Detailed single-method figure (Voronoi CP — typically highest bleed)
-    detail_key = "voronoi"
-    if method_exists(detail_key):
-        print(f"\nGenerating detail figure for {METHOD_LABELS[detail_key]}...")
-        adata = load_method(detail_key)
-        adata = _cluster_and_annotate(adata)
-        fig_detail = fig_bleed_detail(adata, METHOD_LABELS[detail_key])
-        fig_detail.savefig(
-            FIGURES / "cross_lineage_bleed_detail.png",
-            dpi=200, bbox_inches="tight",
-        )
-        plt.close(fig_detail)
-        print(f"Saved {FIGURES / 'cross_lineage_bleed_detail.png'}")
+
+def _fig_detail(cached: dict) -> None:
+    """Detailed single-method figure (Voronoi CP — typically highest bleed)."""
+    if DETAIL_KEY not in cached:
+        print(f"  {DETAIL_KEY}: skipped (not found)")
+        return
+    apply_style(scatter=True)
+    print(f"\nGenerating detail figure for {METHOD_LABELS[DETAIL_KEY]}...")
+    adata = _load_annotated(DETAIL_KEY, cached)
+    fig_detail = fig_bleed_detail(adata, METHOD_LABELS[DETAIL_KEY])
+    fig_detail.savefig(
+        FIGURES / "cross_lineage_bleed_detail.png",
+        dpi=200, bbox_inches="tight",
+    )
+    plt.close(fig_detail)
+    print(f"Saved {FIGURES / 'cross_lineage_bleed_detail.png'}")
+
+
+FIGURE_FUNCS = {
+    "panel": _fig_panel,
+    "detail": _fig_detail,
+}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--recompute", action="store_true",
+        help="Ignore results/cache/cross_lineage_bleed_analysis.pkl and redo "
+             "Leiden clustering instead of reusing the cache. Leiden is not "
+             "exactly reproducible across environment rebuilds (see "
+             "TEST.md#known-limitations) -- diff the result against "
+             "FULL_PROJECT.md/README.md before committing it.",
+    )
+    parser.add_argument(
+        "--figure", nargs="+", choices=[*FIGURE_FUNCS, "all"], default=["all"],
+        help="Which output(s) to (re)generate. Default: all. 'panel' only "
+             "touches cross_lineage_bleed.png + the stats csv; 'detail' only "
+             "touches cross_lineage_bleed_detail.png.",
+    )
+    args = parser.parse_args()
+
+    FIGURES.mkdir(parents=True, exist_ok=True)
+    TABLES.mkdir(parents=True, exist_ok=True)
+
+    if CACHE_PATH.exists() and not args.recompute:
+        print(f"Loading cached analysis from {CACHE_PATH} (pass --recompute to redo it)...")
+        with open(CACHE_PATH, "rb") as f:
+            cached = pickle.load(f)
+    else:
+        cached = _run_expensive_analysis(METHODS)
+        CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+        with open(CACHE_PATH, "wb") as f:
+            pickle.dump(cached, f)
+        print(f"\nCached analysis to {CACHE_PATH}")
+
+    selected = list(FIGURE_FUNCS) if "all" in args.figure else args.figure
+    for name in selected:
+        FIGURE_FUNCS[name](cached)
+
+    print("\nDone.")
 
 
 if __name__ == "__main__":

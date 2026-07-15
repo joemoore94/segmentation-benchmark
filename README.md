@@ -1,6 +1,6 @@
 # Segmentation Benchmarking on Xenium Spatial Transcriptomics
 
-In oder to better understand and thus evaluate segmentation methods severl methods and their varients have been chosen and compared. On the same 2mm × 2mm Xenium breast tissue, 33 method variants report anywhere from 11% to 36% of cells as luminal epithelial and differ five-fold in how often transcripts from one cell type bleed into neighboring cells. This benchmark tests all 33 methods against three independent reference standards (the platform's own segmentation, H&E tissue morphology, and matched single-cell RNA-seq) and finds that each standard rewards a substantially different set of methods.
+In order to better understand and evaluate segmentation methods, several methods and their variants have been chosen and compared. On the same 2mm × 2mm Xenium breast tissue, 33 method variants report anywhere from 11% to 40% of cells as luminal epithelial and differ five-fold in how often transcripts from one cell type bleed into neighboring cells. This benchmark tests all 33 methods against three independent reference standards (the platform's own segmentation, H&E tissue morphology, and matched single-cell RNA-seq) and finds that each standard rewards a substantially different set of methods.
 
 **Question:** Which segmentation methods best preserve biological signal in spatial transcriptomics data?
 
@@ -61,7 +61,7 @@ Mesmer produces the best nuclear detections regardless of expansion strategy (Vo
 
 ### Platform compatibility and boundary quality are opposed
 
-Voronoi methods reproduce 10x native cell-type composition within 1–3 percentage points and reach ARI 0.58–0.69 against B1. Against the H&E anchor (B2), the ranking reverses: Cellpose cyto3 DAPI+density reaches ARI 0.807 and Mesmer WC density 0.776, while 10x native scores only 0.590, lower than 26 of 31 tested methods. Methods with a positive B2 vs. B1 delta (whole-cell NN, Baysor prior, StarDist-seeded expansion) track morphology; methods with a negative delta (Voronoi CP, Voronoi M, geometric with 10x Ranger) track the platform standard.
+Voronoi methods reproduce 10x native cell-type composition within 1–3 percentage points and reach ARI 0.58–0.69 against B1. Against the H&E anchor (B2), the ranking reverses: Cellpose cyto3 DAPI+density reaches ARI 0.807 and Mesmer WC density 0.776, while 10x native scores only 0.590, lower than 26 of 33 tested methods. Methods with a positive B2 vs. B1 delta (whole-cell NN, Baysor prior, StarDist-seeded expansion) track morphology; methods with a negative delta (Voronoi CP, Voronoi M, geometric with 10x Ranger) track the platform standard.
 
 Spearman rank correlations across 28 non-anchor methods: B1 vs. B3 ρ = 0.832 (p < 0.0001), B1 vs. B2 ρ = 0.139 (p = 0.49), B2 vs. B3 ρ = 0.006 (p = 0.98). B1 and B3 are largely redundant; both reward high transcript capture. B2 is orthogonal to both. In the scRNA-seq reference space, nuclear-seeded expansion methods and 10x native cluster together (centroid distance 3.47–3.58). Whole-cell NN methods form an intermediate tier (3.68–4.30), and Baysor PSC ≥ 0.8 sits at 4.22–4.38 while Baysor PSC ≤ 0.5 lands at 4.61–4.65, a gap that holds regardless of detector.
 
@@ -105,12 +105,12 @@ This project is split across three repos, connected only through a shared, non-g
 
 - [spatial-segmentation-images](../spatial-segmentation-images) — raw Xenium bundle + H&E in, per-method label masks out. Owns the heavy multi-toolchain environment (conda + Docker + a separate TensorFlow env + Julia).
 - [spatial-segmentation-core](../spatial-segmentation-core) — masks + raw transcripts in, one frozen `SpatialData` `.zarr` object per method out. No PyTorch/TensorFlow.
-- **spatial-segmentation-analysis** (this repo) — `SpatialData` in, comparison tables + figures out. The lightest environment of the three: no image-processing library at all.
+- **segmentation-benchmark** (this repo) — `SpatialData` in, comparison tables + figures out. The lightest environment of the three: no image-processing library at all.
 
 ## Repo Layout
 
 ```text
-spatial-segmentation-analysis/
+segmentation-benchmark/
 ├── environment.yml          # conda env (scanpy, squidpy, spatialdata, scikit-learn, ...)
 ├── reference_data/          # scRNA-seq companion (GSE243275), tracked in git — small and needed for the B3 anchor
 ├── data -> ../data          # shared workspace data (SpatialData .zarr stores), gitignored
@@ -122,7 +122,6 @@ spatial-segmentation-analysis/
 │   ├── style.py             # shared matplotlib theme
 │   └── figure_qa.py         # pixel-heuristic figure QA (see TEST.md)
 ├── scripts/                 # CLI entry points
-│   └── dev/                 # one-off scripts with real behavioral divergence from run_comparison.py
 ├── results/{figures,tables}/
 └── tests/
 ```
