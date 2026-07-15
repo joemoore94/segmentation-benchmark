@@ -1,7 +1,9 @@
 """Static code-hygiene checks that catch common maintenance hazards.
 
 These tests scan the source and script files for patterns that have caused
-bugs or dead code in the past:
+bugs or dead code in the past. They're pure AST/regex over source text — no
+imports of segan/segimg/segcore or their dependencies — so they run in any
+one of the repo's conda envs without needing the other two installed:
 
 - Magic numbers that should be shared constants
 - sys.path hacks that bypass the installed package
@@ -17,10 +19,12 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC_DIR = ROOT / "src" / "segan"
+SRC_DIRS = [ROOT / "src" / "segan", ROOT / "src" / "segimg", ROOT / "src" / "segcore"]
 SCRIPTS_DIR = ROOT / "scripts"
 
-ALL_PY = sorted(SRC_DIR.rglob("*.py")) + sorted(SCRIPTS_DIR.rglob("*.py"))
+ALL_PY = sorted(
+    p for src in SRC_DIRS for p in src.rglob("*.py")
+) + sorted(SCRIPTS_DIR.rglob("*.py"))
 
 
 def _read(p: Path) -> str:
@@ -130,13 +134,30 @@ def test_no_unused_imports():
 def test_no_superseded_scripts():
     """Scripts that have been replaced by a more general version should not exist."""
     superseded = {
-        "add_cellpose_prior.py": "add_nuclear_prior.py",
+        # segan
         "run_comparison_he_anchor.py": "run_comparison.py (--anchor he)",
         "run_mesmer_comparison.py": "run_comparison.py (--anchor 10x --methods mesmer)",
         "run_voronoi_mesmer_comparison.py": "run_comparison.py (--anchor 10x --methods voronoi_mesmer)",
         "run_candidate_comparison.py": "run_comparison.py (--anchor 10x)",
         "run_comparison_new_methods.py": "run_comparison.py (--anchor 10x)",
         "run_tangent_deviation.py": "compute_celltype_centroid_distances.py",
+        # segimg
+        "add_cellpose_prior.py": "add_nuclear_prior.py",
+        "tile_baysor_transcripts.py": "tile_transcripts.py (--variant plain)",
+        "tile_baysor_prior_transcripts.py": "tile_transcripts.py (--variant prior)",
+        "tile_nuclear_prior_transcripts.py": "tile_transcripts.py (--variant nuclear_prior)",
+        "build_expanded_adatas.py": "build_expanded_masks.py (mask-only; quantification lives in segcore)",
+        "build_missing_factorial_adatas.py": "build_expanded_masks.py / run_watershed.py (mask-only)",
+        "run_watershed_expansion.py": "run_watershed.py",
+        # segcore
+        "build_baysor_adata.py": "build_baysor_spatialdata.py (--variant plain)",
+        "build_baysor_prior_adata.py": "build_baysor_spatialdata.py (--variant prior)",
+        "build_baysor_conf_adata.py": "build_baysor_spatialdata.py (--variant conf)",
+        "build_baysor_nuclear_prior_adata.py": "build_baysor_spatialdata.py (--variant nuclear_prior)",
+        "build_mesmer_adata.py": "quantify_nuclear_masks.py (duplicated quantify_masks.py's Mesmer case exactly)",
+        "quantify_masks.py": "quantify_nuclear_masks.py (generalized over 4 detectors, incl. 10x Ranger)",
+        "build_expanded_spatialdata.py": "build_expansion_spatialdata.py (--variant expanded)",
+        "build_watershed_spatialdata.py": "build_expansion_spatialdata.py (--variant watershed)",
     }
     for old, replacement in superseded.items():
         matches = list(SCRIPTS_DIR.rglob(old))

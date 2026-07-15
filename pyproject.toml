@@ -1,7 +1,7 @@
 [project]
-name = "segan"
+name = "segmentation-benchmark"
 version = "0.1.0"
-description = "Downstream biology, three-anchor benchmark comparison, and figures for the segmentation benchmark"
+description = "Xenium segmentation benchmark: masks (segimg) -> SpatialData (segcore) -> three-anchor comparison and figures (segan)"
 requires-python = ">=3.11"
 
 [build-system]
@@ -31,5 +31,9 @@ module = [
     "mellon.*",
     "umap.*",
     "adjustText.*",
+    "cellpose.*",
+    "pyvips.*",
+    "deepcell.*",
+    "skimage.*",
 ]
 ignore_missing_imports = true

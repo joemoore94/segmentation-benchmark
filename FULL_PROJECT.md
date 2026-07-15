@@ -1031,7 +1031,7 @@ The detail panel for Voronoi (CP) confirms the proximity dependence: T cells clo
 
 **Status: proposed, not implemented.** Everything above compares 33 ways of turning the same measured Xenium transcripts into cells. A different question, orthogonal to that grid, is how much measuring transcripts at all buys over *predicting* them from tissue morphology alone. [DeepSpot-M](https://github.com/ratschlab/DeepSpotM) (ratschlab) is a candidate for testing that directly: a LoRA-adapted pathology foundation model (Midnight) tokenizes 224×224 H&E tiles into patch embeddings, a cross-attention decoder lets gene queries attend to those patches, and a hypernetwork generates gene-specific output projections from frozen biological embeddings (DNA/RNA/protein/single-cell/text). Because genes are queryable embeddings rather than fixed output heads, one model predicts transcriptome-wide expression (~19,000 genes) including genes never seen in training — no transcript measurement required at inference time.
 
-The natural slot for this isn't another factorial cell — it doesn't segment anything, so nuclear detection and expansion don't apply. Instead it would enter as a separate comparison lane: a spots × genes matrix, the same output *shape* `spatial-segmentation-core` already produces, evaluated against B1 (10x native) and B3 (scRNA-seq reference). B2 (H&E morphology) is close to circular for this method, since it's trained to predict expression from H&E in the first place — a comparison against B2 would mostly measure how well the model learned its own training signal, not new information about tissue biology.
+The natural slot for this isn't another factorial cell — it doesn't segment anything, so nuclear detection and expansion don't apply. Instead it would enter as a separate comparison lane: a spots × genes matrix, the same output *shape* `segcore` already produces, evaluated against B1 (10x native) and B3 (scRNA-seq reference). B2 (H&E morphology) is close to circular for this method, since it's trained to predict expression from H&E in the first place — a comparison against B2 would mostly measure how well the model learned its own training signal, not new information about tissue biology.
 
 Two things would need resolving before this became a real benchmark entry rather than a thought experiment: (1) gene-panel coverage — confirming how many of the 380 Xenium panel genes are actually present in DeepSpot-M's embedding vocabulary, since transcriptome-wide coverage doesn't guarantee every custom add-on panel gene is included; (2) resolution mismatch — DeepSpot-M predicts at Visium-spot scale (~55µm), not single-cell, so a fair comparison would require aggregating this project's per-cell results onto a matched spot grid rather than comparing directly to single-cell segmentation output. DeepSpot-M's code is released under PolyForm Noncommercial 1.0.0 and its weights under CC-BY-NC-SA-4.0 — both fine for this non-commercial portfolio use.
 
@@ -1039,19 +1039,24 @@ Two things would need resolving before this became a real benchmark entry rather
 
 ## Repo layout
 
-This project is now split across three repos, connected only through a shared, non-git `data/` folder in the workspace: [spatial-segmentation-images](../spatial-segmentation-images) (raw bundle + H&E in, per-method masks out — owns the Docker/TensorFlow/Julia toolchains), [spatial-segmentation-core](../spatial-segmentation-core) (masks + transcripts in, one SpatialData `.zarr` per method out), and this repo, **spatial-segmentation-analysis** (SpatialData in, comparison tables + figures out). See each repo's README for details.
+One repo, three pipeline stages, each with its own conda env (`src/segimg`
+raw bundle + H&E in, per-method masks out; `src/segcore` masks + transcripts
+in, one SpatialData `.zarr` per method out; `src/segan` SpatialData in,
+comparison tables + figures out). See [README.md](README.md#pipeline-stages)
+for the full layout and per-stage environment setup, and `docs/dataset.md`
+for the dataset/format details. This was originally three separate repos
+(`spatial-segmentation-images`, `spatial-segmentation-core`,
+`segmentation-benchmark`); they were recombined back into this one repo once
+the per-repo split stopped paying for itself.
 
 ```text
-segmentation-benchmark/            # this repo — analysis-only layer
-├── environment.yml                # conda env (scanpy, squidpy, spatialdata, scikit-learn, ...)
+segmentation-benchmark/
+├── environment.yml, environment-segimg.yml, environment-segcore.yml, ...
+├── Snakefile, rules/{segimg,segcore,segan}.smk
+├── configs/                       # Baysor *.toml configs
 ├── reference_data/                # scRNA-seq companion (B3 anchor), tracked in git
-├── data -> ../data                # shared workspace data (SpatialData .zarr stores), gitignored
-├── src/segan/
-│   ├── constants.py               # method metadata, cell-type annotations, negative marker pairs
-│   ├── load.py                    # load_method()/method_exists() — reads data/spatialdata/<method>.zarr
-│   ├── compare.py                 # cross-method comparison metrics
-│   ├── spatial.py                 # spatial structure of disagreement
-│   └── style.py                   # shared matplotlib theme
+├── data -> ../data                # shared workspace data, gitignored
+├── src/{segimg,segcore,segan}/
 ├── scripts/                       # CLI entry points
 ├── results/{figures,tables}/
 └── tests/
@@ -1060,17 +1065,10 @@ segmentation-benchmark/            # this repo — analysis-only layer
 ## Environment setup
 
 ```bash
-conda env create -f environment.yml
-conda activate segan
+conda env create -f environment.yml && conda activate segan
 ```
 
-No Docker, no separate TensorFlow env, no Julia — those live in spatial-segmentation-images. This repo only reads the `.zarr` stores spatial-segmentation-core already produced.
-
-### 4. Julia + Baysor
-
-```bash
-juliaup add 1.10
-julia +1.10 -e 'using Pkg; Pkg.add(PackageSpec(url="https://github.com/kharchenkolab/Baysor.git", rev="v0.7.1")); Pkg.build("Baysor")'
-```
-
-See [`scripts/run_baysor.sh`](scripts/run_baysor.sh).
+The `segan` env above covers the analysis stage only (no Docker, no separate
+TensorFlow env, no Julia). Setting up the `segimg`/`segcore` stages —
+including Julia + Baysor — is covered in
+[README.md](README.md#environment-setup).

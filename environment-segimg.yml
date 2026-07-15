@@ -1,0 +1,27 @@
+name: segimg
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy
+  - pandas
+  - scipy
+  - scikit-image
+  - matplotlib
+  - seaborn
+  - jupyterlab
+  - ipykernel
+  - pyarrow
+  - tifffile
+  - zarr
+  - pyvips
+  - snakemake
+  - pytest
+  - mypy
+  - pandas-stubs
+  - pytorch
+  - torchvision
+  - pip
+  - pip:
+      - scanpy   # only for sc.read_10x_h5 in segimg.io.load_roi_counts
+      - cellpose

@@ -99,46 +99,89 @@ The bleed analysis scores T cells by mean expression of CAF marker genes and map
 
 ---
 
-## Three repos
+## Pipeline stages
 
-This project is split across three repos, connected only through a shared, non-git `data/` folder in the workspace:
+One repo, three pipeline stages, each with its own conda env so the heavy
+image-processing toolchain never has to install into the lightweight analysis
+env or vice versa (originally three separate repos, recombined here — see
+`docs/dataset.md`/`TEST.md` for the history):
 
-- [spatial-segmentation-images](../spatial-segmentation-images) — raw Xenium bundle + H&E in, per-method label masks out. Owns the heavy multi-toolchain environment (conda + Docker + a separate TensorFlow env + Julia).
-- [spatial-segmentation-core](../spatial-segmentation-core) — masks + raw transcripts in, one frozen `SpatialData` `.zarr` object per method out. No PyTorch/TensorFlow.
-- **segmentation-benchmark** (this repo) — `SpatialData` in, comparison tables + figures out. The lightest environment of the three: no image-processing library at all.
+- **segimg** (`src/segimg/`, `rules/segimg.smk`, `environment-segimg.yml` +
+  `stardist-environment.yml` + `mesmer-environment.yml`) — raw Xenium bundle +
+  H&E in, per-method label masks out. Owns the heavy multi-toolchain
+  environment (conda + Docker + a separate TensorFlow env + Julia).
+- **segcore** (`src/segcore/`, `rules/segcore.smk`, `environment-segcore.yml`)
+  — masks + raw transcripts in, one frozen `SpatialData` `.zarr` object per
+  method out. No PyTorch/TensorFlow.
+- **segan** (`src/segan/`, `rules/segan.smk`, `environment.yml`) —
+  `SpatialData` in, comparison tables + figures out. The lightest of the
+  three envs: no image-processing library at all.
 
 ## Repo Layout
 
 ```text
 segmentation-benchmark/
-├── environment.yml          # conda env (scanpy, squidpy, spatialdata, scikit-learn, ...)
+├── environment.yml, environment.lock.yml   # segan env (scanpy, squidpy, spatialdata, scikit-learn, ...)
+├── environment-segimg.yml                  # segimg env (PyTorch, Cellpose)
+├── environment-segcore.yml                 # segcore env (light, no PyTorch/TensorFlow)
+├── stardist-environment.yml, mesmer-environment.yml
+├── Snakefile                # root orchestrator: include:s all three rules/*.smk
+├── rules/
+│   ├── segimg.smk           # raw bundle + H&E -> masks
+│   ├── segcore.smk          # masks + transcripts -> SpatialData
+│   └── segan.smk            # SpatialData -> tables + figures
+├── configs/                 # Baysor *.toml configs
+├── docs/dataset.md          # dataset description, ROI selection, format gotchas
 ├── reference_data/          # scRNA-seq companion (GSE243275), tracked in git — small and needed for the B3 anchor
-├── data -> ../data          # shared workspace data (SpatialData .zarr stores), gitignored
-├── src/segan/
-│   ├── constants.py         # method metadata, cell-type annotations, negative marker pairs
-│   ├── load.py              # load_method()/method_exists() — reads data/spatialdata/<method>.zarr
-│   ├── compare.py           # cross-method comparison metrics
-│   ├── spatial.py           # spatial structure of disagreement
-│   ├── style.py             # shared matplotlib theme
-│   └── figure_qa.py         # pixel-heuristic figure QA (see TEST.md)
-├── scripts/                 # CLI entry points
+├── data -> ../data          # shared workspace data (raw bundle, masks, SpatialData .zarr), gitignored
+├── src/
+│   ├── segimg/               # image -> mask: io.py, segmentation/ (Cellpose/StarDist/Mesmer/Baysor wrappers)
+│   ├── segcore/               # mask -> SpatialData: quantify.py, build.py
+│   └── segan/
+│       ├── constants.py     # method metadata, cell-type annotations, negative marker pairs
+│       ├── load.py          # load_method()/method_exists() — reads data/spatialdata/<method>.zarr
+│       ├── compare.py       # cross-method comparison metrics
+│       ├── spatial.py       # spatial structure of disagreement
+│       ├── style.py         # shared matplotlib theme
+│       └── figure_qa.py     # pixel-heuristic figure QA (see TEST.md)
+├── scripts/                 # CLI entry points, one per method family/analysis
 ├── results/{figures,tables}/
 └── tests/
+    ├── test_code_hygiene.py # static checks over all three src/ packages
+    ├── segimg/, segcore/, segan/   # behavioral tests, one subfolder per stage/env
 ```
 
 ## Environment Setup
 
 ```bash
+# segan (default/analysis env — comparison tables, figures)
 conda env create -f environment.yml && conda activate segan
-```
 
-No Docker, no separate TensorFlow env, no Julia — those live in spatial-segmentation-images. This repo only reads `.zarr` stores spatial-segmentation-core already produced.
+# segimg (image segmentation — CellPose, geometry, I/O, Baysor tiling)
+conda env create -f environment-segimg.yml
+conda env create -f stardist-environment.yml   # StarDist: separate env, TensorFlow-CPU conflicts with segimg's PyTorch
+conda env create -f mesmer-environment.yml     # Mesmer whole-cell / in-process nuclear
+docker pull vanvalenlab/deepcell-applications:latest   # Mesmer nuclear via Docker
+juliaup add 1.10 && julia +1.10 -e 'using Pkg; Pkg.add(PackageSpec(url="https://github.com/kharchenkolab/Baysor.git", rev="v0.7.1")); Pkg.build("Baysor")'  # Baysor
+
+# segcore (mask + transcript quantification — no PyTorch/TensorFlow)
+conda env create -f environment-segcore.yml
+```
 
 ## Running
 
 ```bash
-snakemake --cores 4          # everything the Snakefile currently covers
-snakemake -n                 # dry run
+snakemake --cores 4              # everything, all three stages end to end
+snakemake --cores 4 all_segimg   # just the segimg stage
+snakemake --cores 4 all_segcore  # just the segcore stage
+snakemake --cores 4 all_segan    # just the segan stage
+snakemake -n                     # dry run
 ```
 
-Two rules, `local_morans` and `de_disagree`, write a dynamic per-method/per-matcher set of files with nothing fixed to declare in `rule all`, so `snakemake --cores 4` won't trigger them automatically — run them by explicit rule name instead: `snakemake local_morans de_disagree`. Every other stage (resolution sensitivity, the rest of spatial disagreement, sensitivity/drivers, pairwise consensus/marker recovery) is already wired into `rule all`.
+Two `segan`-stage rules, `local_morans` and `de_disagree`, write a dynamic
+per-method/per-matcher set of files with nothing fixed to declare in
+`rule all_segan`, so a full `snakemake --cores 4` won't trigger them
+automatically — run them by explicit rule name instead:
+`snakemake local_morans de_disagree`. Every other stage (resolution
+sensitivity, the rest of spatial disagreement, sensitivity/drivers, pairwise
+consensus/marker recovery) is already wired into `rule all`.

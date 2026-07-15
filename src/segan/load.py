@@ -1,4 +1,4 @@
-"""Load a segmentation method's quantified table from spatial-segmentation-core's output.
+"""Load a segmentation method's quantified table from segcore's output.
 
 Replaces every script's previous ``ad.read_h5ad(ROI_DIR / f"adata_{m}.h5ad")``
 call. ``sdata.tables["table"]`` is a plain AnnData, so nothing downstream
