@@ -51,6 +51,8 @@ When the three anchors agree, confidence is high. When they disagree, the disagr
 
 Nuclear-only methods capture 35–52% of transcripts and are excluded from downstream figures past the recovery section.
 
+**In progress:** Proseg (`dcjones/proseg`), a Rust transcript-density segmenter with an explicit leaky-RNA diffusion model, is installed and wired into the method registry but not yet run — not counted in the 33 above, and absent from every results table/figure until its baseline run completes. See [FULL_PROJECT.md](FULL_PROJECT.md#methods) for details.
+
 ---
 
 ## Results
