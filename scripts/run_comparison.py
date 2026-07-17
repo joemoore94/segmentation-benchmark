@@ -66,6 +66,7 @@ OPTIONAL_METHODS_10X = [
     "watershed_10x", "watershed_stardist", "watershed_mesmer",
     "cellpose_cyto3", "cellpose_cyto3_eosin", "cellpose_cyto3_density",
     "mesmer_wholecell_eosin", "mesmer_wholecell_density",
+    "proseg",
 ]
 
 # --anchor he: includes 10x_native as a regular comparison entry (it's not
@@ -80,6 +81,7 @@ METHODS_HE = [
     "watershed_10x", "watershed_stardist", "watershed_mesmer",
     "cellpose_cyto3", "cellpose_cyto3_eosin", "cellpose_cyto3_density",
     "mesmer_wholecell_density",
+    "proseg",
 ]
 
 ANCHOR_KEY = {"10x": "10x_native", "he": "mesmer_wholecell_eosin"}
