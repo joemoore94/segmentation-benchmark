@@ -35,5 +35,8 @@ module = [
     "pyvips.*",
     "deepcell.*",
     "skimage.*",
+    "seaborn.*",
+    "csbdeep.*",
+    "stardist.*",
 ]
 ignore_missing_imports = true

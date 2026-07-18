@@ -18,6 +18,7 @@ Usage::
 from __future__ import annotations
 
 from pathlib import Path
+from typing import cast
 
 import anndata as ad
 import matplotlib.pyplot as plt
@@ -65,7 +66,7 @@ def pseudobulk(adata: ad.AnnData, cell_ids: list[str]) -> np.ndarray:
     X = adata.X[idxs, :]
     raw = (X.toarray() if sp.issparse(X) else np.asarray(X)).sum(axis=0)
     total = raw.sum()
-    return raw / total * 1e6 if total > 0 else raw
+    return cast(np.ndarray, raw / total * 1e6 if total > 0 else raw)
 
 
 def main() -> None:

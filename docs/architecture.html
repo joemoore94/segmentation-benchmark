@@ -537,7 +537,7 @@
           { k: "script", t: "run_cellpose_roi.py", f: "scripts/run_cellpose_roi.py", d: "Runs CellPose on the extracted ROI's DAPI image and saves the label mask.",
             c: [{ k: "func", t: "run_cellpose()", f: "src/segbench/segimg/segmentation/cellpose_run.py", d: "Segments cells in an image with CellPose and returns an integer label mask." }] },
           { k: "script", t: "run_stardist_roi.py", f: "scripts/run_stardist_roi.py", d: "Runs StarDist on the extracted ROI's DAPI image.",
-            c: [{ k: "func", t: "run_stardist()", f: "src/segbench/segimg/segmentation/stardist_run.py", d: "Segments nuclei with StarDist, run via `conda run -n stardist` (isolates TensorFlow from the PyTorch-based segimg stack)." }] },
+            c: [{ k: "func", t: "run_stardist()", f: "src/segbench/segimg/segmentation/stardist_run.py", d: "Segments nuclei with StarDist, run via `conda run -n mesmer` (deepcell's TensorFlow 2.8 pin satisfies StarDist too, verified by diffing output masks — see TEST.md)." }] },
           { k: "script", t: "run_mesmer.sh", f: "scripts/run_mesmer.sh", d: "Runs Mesmer nuclear segmentation via the vanvalenlab/deepcell-applications Docker image.",
             c: [
               { k: "func", t: "run_mesmer()", f: "src/segbench/segimg/segmentation/mesmer_run.py", d: "Segments cells with Mesmer via the deepcell-applications Docker image." },
@@ -572,7 +572,7 @@
     {
       id: "sd", n: "03", color: "--s3",
       t: "Convert to SpatialData",
-      d: "segcore stage — masks + raw transcripts → one SpatialData .zarr per method variant. A light env: reads mask TIFFs the segimg stage already produced, never runs a model.",
+      d: "segcore stage — masks + raw transcripts → one SpatialData .zarr per method variant. Runs in the shared segan env; this stage itself never runs a model, only reads mask TIFFs the segimg stage already produced.",
       c: [
         { k: "file", t: "quantify.py", f: "src/segbench/segcore/quantify.py", c: [
           { k: "func", t: "load_mask()", f: "src/segbench/segcore/quantify.py", d: "Reads a label mask TIFF, squeezing DeepCell/Mesmer's 4D (1,H,W,1) output to 2D." },
@@ -676,9 +676,8 @@
     {
       id: "qa", n: "06", color: "--s6",
       t: "Quality Assurance",
-      d: "9 test files + a stage-gating conftest hook, plus static code-hygiene checks that scan source for maintenance hazards.",
+      d: "9 test files, all collected from the one shared conda env, plus static code-hygiene checks that scan source for maintenance hazards.",
       c: [
-        { k: "test", t: "conftest.py", f: "tests/conftest.py", d: "pytest_ignore_collect hook: skips test files whose stage-specific imports (cellpose, stardist, …) aren't installed in the current conda env." },
         { k: "test", t: "test_code_hygiene.py", f: "tests/test_code_hygiene.py", d: "Static AST/regex checks: magic numbers, sys.path hacks, unused imports, invalid NDArray types, scripts that are strict subsets of others." },
         { k: "test", t: "test_figure_clarity.py", f: "tests/test_figure_clarity.py", d: "Automated clarity checks for every figure committed under results/figures/." },
         { k: "test", t: "test_build.py", f: "tests/test_build.py", d: "Round-trips a masked method's AnnData through a SpatialData .zarr and back." },
@@ -688,13 +687,13 @@
         { k: "test", t: "test_quantify.py", f: "tests/test_quantify.py", d: "Unit tests for quantify_cells() — checks counts and obs columns against a synthetic two-cell mask." },
         { k: "test", t: "test_segmentation_wrappers.py", f: "tests/test_segmentation_wrappers.py", d: "Checks the run_mesmer / run_stardist wrapper scripts invoke their subprocess with the expected arguments." },
         { k: "test", t: "test_spatial.py", f: "tests/test_spatial.py", d: "Unit tests for spatial.py — e.g. Moran's I is high for spatially clustered synthetic values." },
-        { k: "doc", t: "TEST.md", f: "TEST.md", d: "Living document of testing conventions: per-stage env invocation, stage-gating rationale, visual-inspection requirements." },
+        { k: "doc", t: "TEST.md", f: "TEST.md", d: "Living document of testing conventions: single-env invocation, visual-inspection requirements, known limitations." },
       ],
     },
     {
       id: "orch", n: "07", color: "--s7",
       t: "Orchestration & Environment",
-      d: "The Snakefile DAG tying all three stages together, five per-stage conda environments, and top-level project docs.",
+      d: "The Snakefile DAG tying all three stages together, two conda environments (segan, mesmer), and top-level project docs.",
       c: [
         { k: "file", t: "Snakefile", f: "Snakefile", d: "Three-stage DAG (~60 rules); every rule shells out to `conda run -n <env> ...` itself, so Snakemake only supplies dependency tracking and parallelism.", c: [
           { k: "func", t: "rule all_segimg", f: "Snakefile", d: "Every mask variant: 4 detectors, whole-cell NN, geometric/watershed expansion, Baysor tile sweep." },
@@ -702,8 +701,8 @@
           { k: "func", t: "rule all_segan", f: "Snakefile", d: "Every comparison table and figure across Stages 6–16 of the analysis waterfall." },
           { k: "func", t: "rule all", f: "Snakefile", d: "The whole pipeline end to end: all_segimg + all_segcore + all_segan." },
         ] },
-        { k: "config", t: "Conda environments (5)", f: "environment*.yml, *-environment.yml",
-          d: "environment.yml (human-curated top-level segan spec) + environment.lock.yml (segan lock), environment-segimg.yml, environment-segcore.yml, mesmer-environment.yml, stardist-environment.yml — isolating TensorFlow (Mesmer/StarDist) from the PyTorch-based segimg stack." },
+        { k: "config", t: "Conda environments (2)", f: "environment*.yml, mesmer-environment.yml",
+          d: "environment.yml (human-curated top-level segan spec, covers all three pipeline stages) + environment.lock.yml (segan lock); mesmer-environment.yml (Mesmer + StarDist, sharing deepcell's TensorFlow 2.8 pin — verified by diffing StarDist's output mask against its former standalone env, see TEST.md)." },
         { k: "config", t: "pyproject.toml", f: "pyproject.toml", d: "src-layout setuptools package (segbench), pytest testpaths, and strict mypy config." },
         { k: "doc", t: "docs/dataset.md", f: "docs/dataset.md", d: "Dataset provenance: Xenium FFPE Human Breast (Janesick et al. 2023), source URLs, and per-file download notes." },
         { k: "doc", t: "README.md / FULL_PROJECT.md", f: "README.md, FULL_PROJECT.md", d: "README: framework overview + headline findings. FULL_PROJECT.md: complete write-up with extended results tables." },

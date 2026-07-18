@@ -8,6 +8,8 @@ spatially clustered (Moran's I) rather than randomly scattered across the tissue
 
 from __future__ import annotations
 
+from typing import cast
+
 import numpy as np
 import pandas as pd
 from anndata import AnnData
@@ -187,7 +189,7 @@ def local_morans_i(
         return np.zeros(len(values))
     z_std = z / std
     wz = np.asarray(w @ z_std).ravel()
-    return z_std * wz
+    return cast(NDArray[np.floating], z_std * wz)
 
 
 def local_morans_i_cluster(
@@ -249,4 +251,4 @@ def density_grid(
     kde = gaussian_kde(xy.T, bw_method=0.15)
     positions = np.vstack([grid_x.ravel(), grid_y.ravel()])
     z = kde(positions).reshape(grid_x.shape)
-    return z / z.sum()
+    return cast(NDArray[np.floating], z / z.sum())

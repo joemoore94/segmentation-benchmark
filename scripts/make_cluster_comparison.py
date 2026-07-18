@@ -88,15 +88,15 @@ def main() -> None:
     fig, ax = plt.subplots(figsize=(max(20, len(df) * 2), 14))
 
     bars_ari = ax.bar(
-        x - bar_w, df["ari"].values, bar_w,
+        x - bar_w, df["ari"].to_numpy(), bar_w,
         label="ARI (×100)", color="#4C72B0", edgecolor="white", linewidth=0.5,
     )
     bars_h = ax.bar(
-        x, df["hungarian"].values, bar_w,
+        x, df["hungarian"].to_numpy(), bar_w,
         label="Disagree % (Hungarian)", color="#C44E52", edgecolor="white", linewidth=0.5,
     )
     bars_a = ax.bar(
-        x + bar_w, df["argmax"].values, bar_w,
+        x + bar_w, df["argmax"].to_numpy(), bar_w,
         label="Disagree % (Argmax)", color="#DD8452", edgecolor="white", linewidth=0.5,
     )
 

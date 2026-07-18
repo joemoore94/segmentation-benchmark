@@ -28,6 +28,7 @@ Usage::
 from __future__ import annotations
 
 from pathlib import Path
+from typing import cast
 
 import anndata as ad
 import matplotlib.pyplot as plt
@@ -78,7 +79,7 @@ def log_norm(adata: ad.AnnData) -> np.ndarray:
     totals = X.sum(axis=1, keepdims=True)
     totals[totals == 0] = 1
     X = X / totals * 1e4
-    return np.log1p(X)
+    return cast(np.ndarray, np.log1p(X))
 
 
 def mean_marker_expression(

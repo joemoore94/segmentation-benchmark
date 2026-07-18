@@ -82,7 +82,7 @@ def test_run_stardist_invokes_script_with_expected_args(
 
     mock_run.assert_called_once()
     args = mock_run.call_args[0][0]
-    assert args[:5] == ["conda", "run", "-n", "stardist", "python"]
+    assert args[:5] == ["conda", "run", "-n", "mesmer", "python"]
     assert args[5] == str(stardist_run._SCRIPT)
     assert args[6:] == [str(tmp_path), "dapi.tif", "stardist_out", "2D_versatile_fluo"]
     assert out == tmp_path / "stardist_out"

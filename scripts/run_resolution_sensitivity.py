@@ -91,10 +91,10 @@ def main() -> None:
             labels_comp = cluster_cell_types(adatas[method], resolution=res)
             labels_comp.index = labels_comp.index.astype(str)
             n_comp = labels_comp.nunique()
-            m = matches[method].copy()
-            m["id_a"] = m["id_a"].astype(str)
-            m["id_b"] = m["id_b"].astype(str)
-            result = cell_type_agreement(labels_10x, labels_comp, m)
+            match_df = matches[method].copy()
+            match_df["id_a"] = match_df["id_a"].astype(str)
+            match_df["id_b"] = match_df["id_b"].astype(str)
+            result = cell_type_agreement(labels_10x, labels_comp, match_df)
             ari = result["ari"]
 
             row_base = {
@@ -106,8 +106,8 @@ def main() -> None:
             }
 
             for matcher_name, matcher_fn in _MATCHERS.items():
-                labels_aligned = matcher_fn(labels_10x, labels_comp, m)
-                dt = disagreement_table(m, labels_10x, labels_aligned, adata_10x)
+                labels_aligned = matcher_fn(labels_10x, labels_comp, match_df)
+                dt = disagreement_table(match_df, labels_10x, labels_aligned, adata_10x)
                 coords = dt[["centroid_x", "centroid_y"]].to_numpy()
                 mi = morans_i(coords, dt["disagree"].to_numpy(dtype=float))
                 disagree_pct = dt["disagree"].mean() * 100

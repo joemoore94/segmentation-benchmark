@@ -35,6 +35,7 @@ Usage::
 from __future__ import annotations
 
 from pathlib import Path
+from typing import cast
 
 import anndata as ad
 import matplotlib.pyplot as plt
@@ -135,7 +136,7 @@ def match_cells(
     dist, idx = cKDTree(xy_m).query(target_xy)
     idx = idx.copy()
     idx[dist >= max_dist] = -1
-    return idx
+    return cast(np.ndarray, idx)
 
 
 def build_stromal_table(

@@ -1042,20 +1042,21 @@ Two things would need resolving before this became a real benchmark entry rather
 
 ## Repo layout
 
-One repo, one Python package (`segbench`), three pipeline stages, each with
-its own conda env (`segbench.segimg` raw bundle + H&E in, per-method masks
+One repo, one Python package (`segbench`), three pipeline stages sharing one
+conda env (`segan` — `segbench.segimg` raw bundle + H&E in, per-method masks
 out; `segbench.segcore` masks + transcripts in, one SpatialData `.zarr` per
 method out; `segbench.segan` SpatialData in, comparison tables + figures
-out). See [README.md](README.md#pipeline-stages) for the full layout and
-per-stage environment setup, and `docs/dataset.md` for the dataset/format
-details. This was originally three separate repos
-(`spatial-segmentation-images`, `spatial-segmentation-core`,
-`segmentation-benchmark`); they were recombined back into this one repo once
-the per-repo split stopped paying for itself.
+out). StarDist and Mesmer still run in their own envs (pinned to older,
+mutually incompatible TensorFlow versions). See
+[README.md](README.md#pipeline-stages) for the full layout and environment
+setup, and `docs/dataset.md` for the dataset/format details. This was
+originally three separate repos (`spatial-segmentation-images`,
+`spatial-segmentation-core`, `segmentation-benchmark`); they were recombined
+back into this one repo once the per-repo split stopped paying for itself.
 
 ```text
 segmentation-benchmark/
-├── environment.yml, environment-segimg.yml, environment-segcore.yml, ...
+├── environment.yml, mesmer-environment.yml, ...
 ├── Snakefile                      # all three stages' rules, one file
 ├── configs/                       # Baysor *.toml configs
 ├── reference_data/                # scRNA-seq companion (B3 anchor), tracked in git
@@ -1063,7 +1064,7 @@ segmentation-benchmark/
 ├── src/segbench/{segimg,segcore,segan}/
 ├── scripts/                       # CLI entry points
 ├── results/{figures,tables}/
-└── tests/                         # flat, dependency-aware conftest.py
+└── tests/                         # flat, one shared conda env
 ```
 
 ## Environment setup

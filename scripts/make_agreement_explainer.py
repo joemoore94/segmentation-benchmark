@@ -103,7 +103,7 @@ def _build_explainer(obs_full: pd.DataFrame, suffix: str, matcher_name: str) -> 
 
     # ---------------------------------------------------------------- Panel B: average disagree rate
     avg_vals = avg_rate.reindex(ct_sorted).fillna(0) * 100
-    ax_avg.barh(ct_sorted, avg_vals.values, color=bar_colors, edgecolor="white", height=0.7)
+    ax_avg.barh(ct_sorted, avg_vals.to_numpy(), color=bar_colors, edgecolor="white", height=0.7)
     ax_avg.set_xlim(0, 85)
     ax_avg.axvline(50, color="black", linewidth=0.8, linestyle="--", alpha=0.35)
     ax_avg.set_xlabel("Disagree rate (%)")
@@ -150,7 +150,7 @@ def _build_explainer(obs_full: pd.DataFrame, suffix: str, matcher_name: str) -> 
             .set_index("cell_type")["disagree_rate"]
             .reindex(ct_sorted).fillna(0) * 100
         )
-        ax_bar.barh(ct_sorted, rates.values, color=bar_colors, edgecolor="white", height=0.7)
+        ax_bar.barh(ct_sorted, rates.to_numpy(), color=bar_colors, edgecolor="white", height=0.7)
         ax_bar.set_xlim(0, 85)
         ax_bar.axvline(50, color="black", linewidth=0.8, linestyle="--", alpha=0.35)
         ax_bar.set_xlabel("Disagree rate (%)")

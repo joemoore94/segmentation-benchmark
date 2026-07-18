@@ -23,6 +23,7 @@ Usage::
 from __future__ import annotations
 
 from pathlib import Path
+from typing import cast
 
 import anndata as ad
 import matplotlib.pyplot as plt
@@ -157,7 +158,7 @@ def contamination_score(
         ca = _get_counts(adata, gene_a)
         cb = _get_counts(adata, gene_b)
         score += np.minimum(ca, cb)
-    return score / total
+    return cast(np.ndarray, score / total)
 
 
 def _gene_expected_types(pairs: list[tuple[str, str, str, str]]) -> dict[str, str]:

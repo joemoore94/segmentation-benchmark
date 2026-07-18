@@ -31,6 +31,7 @@ import json
 from pathlib import Path
 
 import pandas as pd
+from anndata import AnnData
 
 from segbench.segan.compare import (
     cell_count_summary,
@@ -89,7 +90,13 @@ ANCHOR_EMBEDDING_NAME = {"10x": "10x_native", "he": "he_anchor"}
 FILE_PREFIX = {"10x": "10x_", "he": "he_anchor_"}
 
 
-def _save_disagreement(method_key, matches, labels_anchor, labels_comp, adata_anchor):
+def _save_disagreement(
+    method_key: str,
+    matches: pd.DataFrame,
+    labels_anchor: pd.Series,
+    labels_comp: pd.Series,
+    adata_anchor: AnnData,
+) -> None:
     """Save disagreement tables for both Hungarian and argmax cluster alignment."""
     for suffix, matcher_fn in [("", match_cluster_labels), ("_argmax", match_cluster_labels_argmax)]:
         labels_aligned = matcher_fn(labels_anchor, labels_comp, matches)

@@ -21,6 +21,7 @@ Usage::
 from __future__ import annotations
 
 from pathlib import Path
+from typing import cast
 
 import anndata as ad
 import matplotlib.pyplot as plt
@@ -177,7 +178,7 @@ def fig_celltype_disagreement(df: pd.DataFrame) -> None:
     width = 0.18
     comparison_colors = ["#17BECF", "#9467BD", "#BCBD22", "#DD8452"]
     for i, (comp, color) in enumerate(zip(comparisons, comparison_colors)):
-        vals = [pivot.loc[ct, comp] * 100 if ct in pivot.index else 0 for ct in cell_types]
+        vals = [cast(float, pivot.loc[ct, comp]) * 100 if ct in pivot.index else 0 for ct in cell_types]
         axes[1].bar(x + i * width, vals, width, label=comp, color=color, alpha=0.85)
 
     axes[1].set_xticks(x + width * (len(comparisons) - 1) / 2)

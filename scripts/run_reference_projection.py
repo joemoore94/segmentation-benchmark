@@ -52,11 +52,13 @@ from __future__ import annotations
 import argparse
 import pickle
 from pathlib import Path
+from typing import cast
 
 import anndata as ad
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
 import numpy as np
+from matplotlib.collections import PolyCollection
 import pandas as pd
 import scanpy as sc
 from sklearn.decomposition import PCA
@@ -126,7 +128,7 @@ GRID_SIZE = 100
 RANDOM_STATE = 0
 
 
-def _reserve_suptitle_space(fig, inches: float = 1.3) -> None:
+def _reserve_suptitle_space(fig: plt.Figure, inches: float = 1.3) -> None:
     """Push the top row of subplots down to make room for fig.suptitle().
 
     tight_layout() already reserves just enough room for each panel's own
@@ -614,7 +616,8 @@ def _fig_displacement(ctx: Context) -> None:
     data = [disp_by_method[l] for l in labels_ordered]
     parts = ax.violinplot(data, positions=range(len(labels_ordered)),
                           showmedians=True, showextrema=False)
-    for i, pc in enumerate(parts["bodies"]):
+    bodies = cast(list[PolyCollection], parts["bodies"])
+    for i, pc in enumerate(bodies):
         pc.set_facecolor(METHOD_COLORS.get(labels_ordered[i], "#999999"))
         pc.set_alpha(0.7)
     parts["cmedians"].set_color("black")

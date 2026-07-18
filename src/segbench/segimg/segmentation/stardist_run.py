@@ -1,10 +1,12 @@
-"""StarDist segmentation wrapper, run in a separate conda env.
+"""StarDist segmentation wrapper, run in the ``mesmer`` conda env.
 
 StarDist depends on TensorFlow, which conflicts with the PyTorch-based
-``segimg`` stack, so StarDist runs in its own ``stardist`` conda env
-(``conda create -n stardist python=3.10 && conda run -n stardist pip install
-stardist tensorflow-cpu``), via ``conda run -n stardist python
-scripts/run_stardist.py``.
+``segimg``/``segan`` stack, so StarDist runs in the ``mesmer`` conda env
+(deepcell's ``tensorflow~=2.8.0`` pin turned out to satisfy StarDist too —
+verified by re-running StarDist through it and diffing the resulting mask
+pixel-for-pixel against the one produced under StarDist's former standalone
+env: identical foreground, identical per-cell areas, see TEST.md), via
+``conda run -n mesmer python scripts/run_stardist.py``.
 """
 
 from __future__ import annotations
@@ -13,7 +15,7 @@ import subprocess
 from pathlib import Path
 
 _SCRIPT = Path(__file__).resolve().parents[4] / "scripts" / "run_stardist.py"
-_CONDA_ENV = "stardist"
+_CONDA_ENV = "mesmer"
 
 
 def run_stardist(
@@ -22,7 +24,7 @@ def run_stardist(
     output_dir: str,
     model_name: str = "2D_versatile_fluo",
 ) -> Path:
-    """Segment nuclei with StarDist, run via ``conda run -n stardist``.
+    """Segment nuclei with StarDist, run via ``conda run -n mesmer``.
 
     ``nuclear_file`` and ``output_dir`` are paths relative to ``data_dir``.
     ``model_name`` is a StarDist2D pretrained model name, default
