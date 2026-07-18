@@ -2,6 +2,8 @@
 
 **Question:** Do segmentation methods transfer well to Xenium spatial transcriptomics, does method choice meaningfully change downstream cell-type calls, and can we benchmark segmentation quality without relying on any single reference?
 
+A 2026 community perspective ([Ishaque et al., arXiv:2606.09675](https://arxiv.org/abs/2606.09675)) argues that segmentation should be treated as a central unresolved problem in spatial omics rather than routine preprocessing, citing the field's lack of appropriate metrics and gold-standard benchmarks. This project's three-anchor design and reference-free negative marker analysis are a direct answer to that gap: no single anchor is treated as ground truth, and disagreement between anchors is itself the signal.
+
 ## Evaluation framework
 
 Methods are evaluated along two orthogonal axes: a **factorial design** that decomposes segmentation into nuclear detection × expansion strategy, and a **three-anchor benchmark** that avoids privileging any single reference.
@@ -108,6 +110,7 @@ The Leiden-clustering-dependent numbers below (ARI, disagreement %) are not exac
 | **Baysor (prior 0.2 / 0.5 / 0.8 / 1.0)** | transcripts + nuclear masks | Transcript-density EM with `prior_segmentation_confidence` sweep. Tested with all four nuclear detectors at PSC 1.0. |
 | **Cellpose cyto3** | DAPI / DAPI+eosin / DAPI+density | CellPose whole-cell `cyto3` model with three input variants |
 | **Mesmer WC** | DAPI+eosin / DAPI+density | DeepCell whole-cell application via Docker; eosin channel from registered H&E provides cytoplasm signal |
+| **Proseg** | transcripts + Xenium `cell_id` prior | Rust transcript-density segmenter (`dcjones/proseg`) with an explicit leaky-RNA diffusion model, unlike Baysor's EM. Tool installed and wired into the method registry (`METHOD_COLORS`/`METHOD_LABELS`/`METHOD_FAMILIES`, `run_comparison.py`'s optional-method lists); not yet run — no `proseg.zarr` output exists yet, so it's excluded from every table/figure below until the baseline run completes. |
 
 Nuclear-only methods (CellPose, StarDist, Mesmer, 10x Ranger) capture only 35–52% of transcripts and are included in the recovery section but excluded from downstream figures because their low transcript capture dominates any comparison.
 
@@ -1039,20 +1042,21 @@ Two things would need resolving before this became a real benchmark entry rather
 
 ## Repo layout
 
-One repo, one Python package (`segbench`), three pipeline stages, each with
-its own conda env (`segbench.segimg` raw bundle + H&E in, per-method masks
+One repo, one Python package (`segbench`), three pipeline stages sharing one
+conda env (`segan` — `segbench.segimg` raw bundle + H&E in, per-method masks
 out; `segbench.segcore` masks + transcripts in, one SpatialData `.zarr` per
 method out; `segbench.segan` SpatialData in, comparison tables + figures
-out). See [README.md](README.md#pipeline-stages) for the full layout and
-per-stage environment setup, and `docs/dataset.md` for the dataset/format
-details. This was originally three separate repos
-(`spatial-segmentation-images`, `spatial-segmentation-core`,
-`segmentation-benchmark`); they were recombined back into this one repo once
-the per-repo split stopped paying for itself.
+out). StarDist and Mesmer still run in their own envs (pinned to older,
+mutually incompatible TensorFlow versions). See
+[README.md](README.md#pipeline-stages) for the full layout and environment
+setup, and `docs/dataset.md` for the dataset/format details. This was
+originally three separate repos (`spatial-segmentation-images`,
+`spatial-segmentation-core`, `segmentation-benchmark`); they were recombined
+back into this one repo once the per-repo split stopped paying for itself.
 
 ```text
 segmentation-benchmark/
-├── environment.yml, environment-segimg.yml, environment-segcore.yml, ...
+├── environment.yml, mesmer-environment.yml, ...
 ├── Snakefile                      # all three stages' rules, one file
 ├── configs/                       # Baysor *.toml configs
 ├── reference_data/                # scRNA-seq companion (B3 anchor), tracked in git
@@ -1060,7 +1064,7 @@ segmentation-benchmark/
 ├── src/segbench/{segimg,segcore,segan}/
 ├── scripts/                       # CLI entry points
 ├── results/{figures,tables}/
-└── tests/                         # flat, dependency-aware conftest.py
+└── tests/                         # flat, one shared conda env
 ```
 
 ## Environment setup

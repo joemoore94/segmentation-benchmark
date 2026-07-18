@@ -168,9 +168,10 @@ def fig_marker_detection(adata: ad.AnnData) -> None:
                         fontsize=11, fontweight="bold", rotation=30)
             start = i
             prev_ct = ct
-    mid = (start + len(all_markers)) / 2
-    ax.text(mid, -0.8, prev_ct, ha="center", va="bottom",
-            fontsize=11, fontweight="bold", rotation=30)
+    if prev_ct is not None:
+        mid = (start + len(all_markers)) / 2
+        ax.text(mid, -0.8, prev_ct, ha="center", va="bottom",
+                fontsize=11, fontweight="bold", rotation=30)
 
     plt.xticks(rotation=45, ha="right")
     fig.tight_layout()
@@ -253,7 +254,8 @@ def fig_dotplot_canonical(adata: ad.AnnData) -> None:
                 ct_groups.append((prev, start, i - 1))
             start = i
             prev = ct
-    ct_groups.append((prev, start, len(marker_ct) - 1))
+    if prev is not None:
+        ct_groups.append((prev, start, len(marker_ct) - 1))
 
     for ct_name, idx_start, idx_end in ct_groups:
         y_top = n_markers - 1 - idx_start + 0.35

@@ -1,0 +1,954 @@
+<title>segmentation-benchmark — architecture map</title>
+<style>
+  @font-face {
+    font-family: "sb-serif-fallback";
+    src: local("Iowan Old Style"), local("Palatino Linotype"), local("Book Antiqua");
+  }
+
+  :root {
+    --bg: #f4f6f7;
+    --surface: #ffffff;
+    --surface-2: #eef2f3;
+    --border: #dbe3e7;
+    --ink: #14202b;
+    --ink-muted: #56697a;
+    --ink-faint: #8695a3;
+    --accent: #0e7c86;
+    --accent-ink: #ffffff;
+    --mono-tint: #eef4f4;
+    --shadow: 0 1px 2px rgba(20, 32, 43, 0.06), 0 8px 24px -12px rgba(20, 32, 43, 0.12);
+
+    --s1: #3b5ba5; /* acquisition — DAPI blue */
+    --s2: #b23a56; /* masks — eosin rose */
+    --s3: #a8791c; /* spatialdata — transcript gold */
+    --s4: #1c8577; /* comparison — moran teal */
+    --s5: #6b4a94; /* visualization — violet */
+    --s6: #4c7a3d; /* qa — moss */
+    --s7: #57626d; /* orchestration — graphite */
+
+    --font-display: "sb-serif-fallback", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Helvetica, Arial, sans-serif;
+    --font-mono: "SFMono-Regular", "SF Mono", "Cascadia Code", "Consolas", "Roboto Mono", monospace;
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0b1116;
+    --surface: #121a21;
+    --surface-2: #17212a;
+    --border: #263440;
+    --ink: #e7eef2;
+    --ink-muted: #93a4b0;
+    --ink-faint: #5e6e7a;
+    --accent: #4fd1dc;
+    --accent-ink: #06181b;
+    --mono-tint: #16232780;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 28px -12px rgba(0, 0, 0, 0.55);
+
+    --s1: #85a9ec;
+    --s2: #e88ba0;
+    --s3: #e0b454;
+    --s4: #5fd4c0;
+    --s5: #b79be0;
+    --s6: #92c97e;
+    --s7: #a0acb8;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b1116;
+      --surface: #121a21;
+      --surface-2: #17212a;
+      --border: #263440;
+      --ink: #e7eef2;
+      --ink-muted: #93a4b0;
+      --ink-faint: #5e6e7a;
+      --accent: #4fd1dc;
+      --accent-ink: #06181b;
+      --mono-tint: #16232780;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 28px -12px rgba(0, 0, 0, 0.55);
+
+      --s1: #85a9ec;
+      --s2: #e88ba0;
+      --s3: #e0b454;
+      --s4: #5fd4c0;
+      --s5: #b79be0;
+      --s6: #92c97e;
+      --s7: #a0acb8;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 14.5px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--accent); }
+
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 0 20px 72px;
+  }
+
+  /* ---------- header / toolbar ---------- */
+
+  header.top {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .top-inner {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 18px 20px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 25px;
+    line-height: 1.25;
+    margin: 2px 0 0;
+    text-wrap: balance;
+    color: var(--ink);
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .search-box {
+    position: relative;
+    flex: 1 1 240px;
+    min-width: 180px;
+  }
+
+  .search-box input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 8px 12px 8px 32px;
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+
+  .search-box input:focus {
+    border-color: var(--accent);
+  }
+
+  .search-box svg {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 14px;
+    height: 14px;
+    color: var(--ink-faint);
+    pointer-events: none;
+  }
+
+  .btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--ink-muted);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .btn:hover { border-color: var(--accent); color: var(--ink); }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .match-count {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+    min-width: 64px;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+  }
+
+  .legend button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: none;
+    color: var(--ink-muted);
+    font-family: var(--font-body);
+    font-size: 12px;
+    cursor: pointer;
+    padding: 2px 0;
+  }
+
+  .legend button:hover { color: var(--ink); }
+
+  .swatch {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    flex: none;
+  }
+
+  /* ---------- root thesis band ---------- */
+
+  .root-card {
+    margin: 22px 0 26px;
+    padding: 18px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+  }
+
+  .root-card .eyebrow { margin-bottom: 4px; }
+
+  .root-card p {
+    margin: 8px 0 0;
+    color: var(--ink-muted);
+    font-size: 14px;
+    max-width: 68ch;
+  }
+
+  .stat-row {
+    display: flex;
+    gap: 22px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .stat .n {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .stat .label {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--ink-faint);
+  }
+
+  /* ---------- stage sections ---------- */
+
+  #tree { display: flex; flex-direction: column; gap: 14px; }
+
+  .stage {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--stage-color, var(--accent));
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .stage.is-hidden { display: none; }
+
+  .stage > summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 14px 16px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    justify-content: space-between;
+  }
+
+  .stage > summary::-webkit-details-marker { display: none; }
+
+  .stage-title-group { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+
+  .stage-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--stage-color, var(--accent));
+    flex: none;
+  }
+
+  .stage-title {
+    font-family: var(--font-display);
+    font-size: 16.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .stage-desc {
+    color: var(--ink-muted);
+    font-size: 12.5px;
+    display: block;
+    margin-top: 3px;
+    font-weight: 400;
+    font-family: var(--font-body);
+  }
+
+  .stage-caret {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--ink-faint);
+    transition: transform 0.15s ease;
+  }
+
+  .stage[open] > summary .stage-caret { transform: rotate(90deg); }
+
+  .stage-body {
+    padding: 2px 16px 14px 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ---------- generic node tree below stage level ---------- */
+
+  .node { margin: 3px 0; }
+
+  .group-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-faint);
+    padding: 10px 0 4px 12px;
+  }
+
+  details.node-details { margin-left: 2px; }
+  details.node-details > summary {
+    list-style: none;
+    cursor: pointer;
+  }
+  details.node-details > summary::-webkit-details-marker { display: none; }
+
+  .row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 7px;
+    margin-left: 10px;
+    border-left: 2px solid transparent;
+  }
+
+  .row:hover { background: var(--surface-2); }
+
+  .is-match {
+    background: color-mix(in srgb, var(--accent) 12%, transparent) !important;
+    border-radius: 7px;
+  }
+
+  .row.is-match { border-left-color: var(--accent); }
+
+  .row.is-hidden { display: none; }
+
+  .caret-slot {
+    flex: none;
+    width: 14px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-faint);
+    transition: transform 0.15s ease;
+  }
+
+  details[open] > summary .caret-slot { transform: rotate(90deg); }
+
+  .row-main { min-width: 0; flex: 1; }
+
+  .row-top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+
+  .name {
+    font-family: var(--font-mono);
+    font-size: 12.8px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--mono-tint);
+    padding: 1px 6px;
+    border-radius: 5px;
+  }
+
+  .name.func { font-weight: 500; background: none; padding: 0; color: var(--ink); }
+
+  .kind-tag {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-faint);
+  }
+
+  .desc {
+    color: var(--ink-muted);
+    font-size: 12.8px;
+    margin-top: 2px;
+    max-width: 62ch;
+  }
+
+  .path {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-faint);
+    margin-top: 2px;
+    word-break: break-all;
+  }
+
+  .children-wrap { padding-left: 6px; border-left: 1px solid var(--border); margin-left: 15px; }
+
+  footer {
+    margin-top: 30px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    color: var(--ink-faint);
+    font-size: 11.5px;
+    font-family: var(--font-mono);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+
+  @media (max-width: 560px) {
+    h1 { font-size: 21px; }
+    .stat-row { gap: 14px; }
+  }
+</style>
+
+<header class="top">
+  <div class="top-inner">
+    <div>
+      <div class="eyebrow">segmentation-benchmark · architecture map</div>
+      <h1>Benchmark 33 Xenium segmentation-method variants against three independent anchors</h1>
+    </div>
+    <div class="controls">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="filter" type="text" placeholder="Filter by function, script, or file path…" autocomplete="off" spellcheck="false" />
+      </div>
+      <span class="match-count" id="matchCount"></span>
+      <button class="btn" id="expandAll">Expand all</button>
+      <button class="btn" id="collapseAll">Collapse all</button>
+    </div>
+    <div class="legend" id="legend"></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="root-card">
+    <div class="eyebrow">Level 0 — root objective</div>
+    <p>
+      33 method variants — a nuclear-detector × expansion factorial, whole-cell NN models, and a Baysor
+      transcript-EM sweep — segment the same 2mm × 2mm Xenium breast-tissue ROI, then get scored against
+      three independent anchors (10x native, H&amp;E morphology, matched scRNA-seq) so no single reference
+      is trusted alone. Three pipeline stages, one repo: <strong>segimg</strong> (masks) →
+      <strong>segcore</strong> (SpatialData) → <strong>segan</strong> (comparison + figures).
+    </p>
+    <div class="stat-row" id="statRow"></div>
+  </div>
+
+  <div id="tree"></div>
+
+  <footer>docs/architecture.html — generated navigational map, not build output. Regenerate by hand when the pipeline structure changes.</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------------------------------------------------------------------
+  // Data: Level 1 = pipeline objective (colored). Level 2 = thematic group
+  // or a file/script directly. Level 3+ = functions inside a file, or
+  // files inside a group. kind: file | func | script | config | test | doc
+  // ---------------------------------------------------------------------
+
+  const DATA = [
+    {
+      id: "acq", n: "01", color: "--s1",
+      t: "Data Acquisition & ROI Prep",
+      d: "Raw Xenium bundle + registered H&E → cropped ROI and derived channels every downstream method reads.",
+      c: [
+        { k: "script", t: "download_data.sh", f: "scripts/download_data.sh",
+          d: "Downloads the Xenium FFPE Human Breast (Janesick et al. 2023, IDC With Addon) bundle into data/raw/ — ~8.4 GB." },
+        { k: "script", t: "extract_roi.py", f: "scripts/extract_roi.py",
+          d: "Thin CLI wrapper around segimg.io.extract_roi(); also writes roi_metadata.json so segcore/segan don't hardcode ROI bounds.",
+          c: [
+            { k: "func", t: "load_roi_dapi()", f: "src/segbench/segimg/io.py", d: "Crops the DAPI morphology_focus image to an ROI given in microns." },
+            { k: "func", t: "load_roi_he()", f: "src/segbench/segimg/io.py", d: "Crops the deconvolved H&E image to an ROI given in microns." },
+            { k: "func", t: "load_roi_transcripts()", f: "src/segbench/segimg/io.py", d: "Transcripts within the ROI, coordinates shifted to the ROI origin." },
+            { k: "func", t: "load_roi_cells()", f: "src/segbench/segimg/io.py", d: "10x cell table within the ROI, centroids shifted to the ROI origin." },
+            { k: "func", t: "load_roi_boundaries()", f: "src/segbench/segimg/io.py", d: "Cell or nucleus boundary polygons for given cell_ids, shifted to the ROI origin." },
+            { k: "func", t: "load_roi_counts()", f: "src/segbench/segimg/io.py", d: "10x reference cell x gene counts, subset to cell_ids." },
+            { k: "func", t: "extract_roi()", f: "src/segbench/segimg/io.py", d: "Crops every input the segmentation methods need to an ROI and writes to out_dir." },
+          ] },
+        { k: "script", t: "build_eosin_channel.py", f: "scripts/build_eosin_channel.py",
+          d: "Color-deconvolves the registered H&E image (Ruifrok & Johnston stain vectors, skimage rgb2hed) into standalone eosin / hematoxylin TIFFs." },
+        { k: "script", t: "build_density_heatmap.py", f: "scripts/build_density_heatmap.py",
+          d: "Bins transcripts into a 2D histogram on the DAPI pixel grid (0.2125 µm/px), Gaussian-smoothed into a pseudo-membrane density surface." },
+      ],
+    },
+    {
+      id: "masks", n: "02", color: "--s2",
+      t: "Generate Segmentation Masks",
+      d: "segimg stage — four toolchains producing the 33 method variants' per-method label masks. Snakemake only tracks dependencies here; each rule shells out to a wrapper exactly as it'd be run by hand.",
+      c: [
+        { k: "group", t: "Nuclear detectors (4)", c: [
+          { k: "script", t: "run_cellpose_roi.py", f: "scripts/run_cellpose_roi.py", d: "Runs CellPose on the extracted ROI's DAPI image and saves the label mask.",
+            c: [{ k: "func", t: "run_cellpose()", f: "src/segbench/segimg/segmentation/cellpose_run.py", d: "Segments cells in an image with CellPose and returns an integer label mask." }] },
+          { k: "script", t: "run_stardist_roi.py", f: "scripts/run_stardist_roi.py", d: "Runs StarDist on the extracted ROI's DAPI image.",
+            c: [{ k: "func", t: "run_stardist()", f: "src/segbench/segimg/segmentation/stardist_run.py", d: "Segments nuclei with StarDist, run via `conda run -n mesmer` (deepcell's TensorFlow 2.8 pin satisfies StarDist too, verified by diffing output masks — see TEST.md)." }] },
+          { k: "script", t: "run_mesmer.sh", f: "scripts/run_mesmer.sh", d: "Runs Mesmer nuclear segmentation via the vanvalenlab/deepcell-applications Docker image.",
+            c: [
+              { k: "func", t: "run_mesmer()", f: "src/segbench/segimg/segmentation/mesmer_run.py", d: "Segments cells with Mesmer via the deepcell-applications Docker image." },
+              { k: "func", t: "run_mesmer_inprocess()", f: "src/segbench/segimg/segmentation/mesmer_run.py", d: "Segments cells with Mesmer in-process (mesmer conda env, no Docker)." },
+            ] },
+          { k: "script", t: "rasterize_10x_ranger_mask.py", f: "scripts/rasterize_10x_ranger_mask.py",
+            d: "Rasterizes 10x Ranger's polygon nucleus_boundaries.parquet into a label mask, so 10x Ranger slots into the factorial design like the other three detectors." },
+        ] },
+        { k: "group", t: "Cell-body expansion", c: [
+          { k: "script", t: "build_expanded_masks.py", f: "scripts/build_expanded_masks.py",
+            d: "Geometric expansion of a detector's nuclear mask by a fixed radius (skimage expand_labels); overlapping expansions meet at the midpoint. 10/20µm." },
+          { k: "script", t: "run_watershed.py", f: "scripts/run_watershed.py",
+            d: "Watershed expansion from nuclear seeds on the inverted, smoothed DAPI intensity gradient; basins meet at intensity valleys between cells." },
+        ] },
+        { k: "group", t: "Baysor transcript segmentation (Julia EM)", c: [
+          { k: "func", t: "run_baysor()", f: "src/segbench/segimg/segmentation/baysor_run.py", d: "Segments cells from transcript coordinates with Baysor." },
+          { k: "script", t: "tile_transcripts.py", f: "scripts/tile_transcripts.py",
+            d: "Splits the ROI transcript table into 4 overlapping quadrant tiles — Baysor's EM runtime scales ~N^1.8, so the full 3.4M-transcript ROI runs as 4 tractable jobs." },
+          { k: "script", t: "add_nuclear_prior.py", f: "scripts/add_nuclear_prior.py",
+            d: "Adds a nuclear-mask prior column to the Baysor transcript table; generalized to work with any nuclear label mask." },
+          { k: "config", t: "configs/baysor*.toml (5 files)", f: "configs/",
+            d: "PSC sweep: no-prior baseline plus prior confidence 0.2 / 0.5 / 0.8 / 1.0 configs." },
+        ] },
+        { k: "group", t: "Whole-cell NN (not factorial)", c: [
+          { k: "script", t: "run_cellpose_cyto3.py", f: "scripts/run_cellpose_cyto3.py",
+            d: "Runs CellPose cyto3 whole-cell on DAPI + optional second channel: --dapi-only / --eosin / --density." },
+          { k: "script", t: "run_mesmer_wholecell.py", f: "scripts/run_mesmer_wholecell.py",
+            d: "Runs Mesmer whole-cell with eosin or density as the membrane channel; quantification into a per-cell table happens in segcore, not here." },
+        ] },
+      ],
+    },
+    {
+      id: "sd", n: "03", color: "--s3",
+      t: "Convert to SpatialData",
+      d: "segcore stage — masks + raw transcripts → one SpatialData .zarr per method variant. Runs in the shared segan env; this stage itself never runs a model, only reads mask TIFFs the segimg stage already produced.",
+      c: [
+        { k: "file", t: "quantify.py", f: "src/segbench/segcore/quantify.py", c: [
+          { k: "func", t: "load_mask()", f: "src/segbench/segcore/quantify.py", d: "Reads a label mask TIFF, squeezing DeepCell/Mesmer's 4D (1,H,W,1) output to 2D." },
+          { k: "func", t: "quantify_cells()", f: "src/segbench/segcore/quantify.py", d: "Aggregates transcripts into a cell × gene count matrix using a label mask." },
+          { k: "func", t: "quantify_baysor()", f: "src/segbench/segcore/quantify.py", d: "Aggregates Baysor's per-molecule segmentation output into a cell × gene AnnData." },
+        ] },
+        { k: "file", t: "build.py", f: "src/segbench/segcore/build.py", c: [
+          { k: "func", t: "build_spatialdata_object()", f: "src/segbench/segcore/build.py", d: "Wraps an AnnData (from quantify_cells/quantify_baysor) into a SpatialData object for one method." },
+        ] },
+        { k: "group", t: "Driving scripts", c: [
+          { k: "script", t: "quantify_nuclear_masks.py", f: "scripts/quantify_nuclear_masks.py", d: "Quantifies all four nuclear detectors against the same qv≥20, non-control transcript set — the nuclear-only factorial baseline." },
+          { k: "script", t: "quantify_wholecell_masks.py", f: "scripts/quantify_wholecell_masks.py", d: "Quantifies the whole-cell NN masks (cyto3, Mesmer WC) that segimg already wrote." },
+          { k: "script", t: "build_10x_spatialdata.py", f: "scripts/build_10x_spatialdata.py", d: "Builds the 10x-native anchor's SpatialData object — merges 10x's already-quantified cell × gene matrix with per-cell spatial metadata." },
+          { k: "script", t: "build_baysor_spatialdata.py", f: "scripts/build_baysor_spatialdata.py", d: "Merges tiled Baysor output into a per-cell SpatialData object for any variant (plain / prior / conf sweep / nuclear-prior)." },
+          { k: "script", t: "build_expansion_spatialdata.py", f: "scripts/build_expansion_spatialdata.py", d: "Quantifies a geometrically-expanded or watershed-expanded mask into a SpatialData object." },
+          { k: "script", t: "build_voronoi_spatialdata.py", f: "scripts/build_voronoi_spatialdata.py", d: "Voronoi assignment: every transcript to its nearest nuclear centroid (scipy cKDTree) — no pixel mask involved." },
+        ] },
+      ],
+    },
+    {
+      id: "cmp", n: "04", color: "--s4",
+      t: "Cross-Method Comparison & Statistics",
+      d: "segan stage — the comparison/statistics library plus ~25 analysis scripts driving Stages 6–16 of the waterfall (agreement, spatial disagreement, reference projection, annotation).",
+      c: [
+        { k: "file", t: "load.py", f: "src/segbench/segan/load.py", c: [
+          { k: "func", t: "load_method()", f: "src/segbench/segan/load.py", d: "Returns the per-cell AnnData table for a segmentation method by name." },
+          { k: "func", t: "method_exists()", f: "src/segbench/segan/load.py", d: "Whether data/spatialdata/<name>.zarr exists." },
+        ] },
+        { k: "file", t: "compare.py", f: "src/segbench/segan/compare.py", d: "Matching, clustering, scoring, and agreement — the core cross-method statistics.", c: [
+          { k: "func", t: "subset_to_region()", f: "src/segbench/segan/compare.py", d: "Subsets an AnnData to cells whose centroid falls within a rectangular region." },
+          { k: "func", t: "cell_count_summary()", f: "src/segbench/segan/compare.py", d: "Per-method cell counts and transcripts-per-cell summary statistics." },
+          { k: "func", t: "match_cells_by_centroid()", f: "src/segbench/segan/compare.py", d: "Pairs up cells from two methods by nearest-neighbor centroid distance." },
+          { k: "func", t: "size_summary()", f: "src/segbench/segan/compare.py", d: "Per-method cell \"size\" distribution." },
+          { k: "func", t: "normalize_log()", f: "src/segbench/segan/compare.py", d: "Normalize-total then log1p; returns a dense float32 array." },
+          { k: "func", t: "score_and_assign()", f: "src/segbench/segan/compare.py", d: "Scores every cell against the canonical marker gene sets and assigns a cell type." },
+          { k: "func", t: "expression_correlation()", f: "src/segbench/segan/compare.py", d: "Per-cell-pair Pearson correlation of expression profiles, over shared genes." },
+          { k: "func", t: "cluster_cell_types()", f: "src/segbench/segan/compare.py", d: "Standard normalize → PCA → neighbors → Leiden pipeline." },
+          { k: "func", t: "cluster_embedding()", f: "src/segbench/segan/compare.py", d: "Same pipeline as cluster_cell_types(), plus a 2D UMAP embedding." },
+          { k: "func", t: "cell_type_agreement()", f: "src/segbench/segan/compare.py", d: "Agreement between two methods' cell-type labels, for matched cell pairs." },
+          { k: "func", t: "match_cluster_labels()", f: "src/segbench/segan/compare.py", d: "Relabels one method's clusters onto another's vocabulary, one-to-one (Hungarian)." },
+          { k: "func", t: "match_cluster_labels_argmax()", f: "src/segbench/segan/compare.py", d: "Same relabeling, many-to-one (argmax) — relaxes the 1-to-1 constraint." },
+        ] },
+        { k: "file", t: "spatial.py", f: "src/segbench/segan/spatial.py", d: "Moran's I, LISA, disagreement structure, and density estimation.", c: [
+          { k: "func", t: "morans_i()", f: "src/segbench/segan/spatial.py", d: "Moran's I spatial autocorrelation statistic for values at given coordinates." },
+          { k: "func", t: "morans_i_permutation_test()", f: "src/segbench/segan/spatial.py", d: "Observed Moran's I and a two-sided permutation-test p-value." },
+          { k: "func", t: "proximity_permutation_test()", f: "src/segbench/segan/spatial.py", d: "One-sided bootstrap test: are target points closer to a reference set than chance?" },
+          { k: "func", t: "disagreement_table()", f: "src/segbench/segan/spatial.py", d: "Per-matched-pair cell-type agreement table, with spatial coordinates attached." },
+          { k: "func", t: "local_morans_i()", f: "src/segbench/segan/spatial.py", d: "Per-cell local Moran's I — the Anselin (1995) LISA statistic." },
+          { k: "func", t: "local_morans_i_cluster()", f: "src/segbench/segan/spatial.py", d: "LISA cluster label (HH / LL / HL / LH / NS) per cell." },
+          { k: "func", t: "disagreement_spatial_structure()", f: "src/segbench/segan/spatial.py", d: "Tests whether disagreement between two methods is spatially structured." },
+          { k: "func", t: "density_grid()", f: "src/segbench/segan/spatial.py", d: "Normalised 2D KDE of points, evaluated on a precomputed meshgrid." },
+        ] },
+        { k: "file", t: "constants.py", f: "src/segbench/segan/constants.py", d: "Canonical marker gene sets (CANONICAL_MARKERS) and other shared constants used across annotation and comparison scripts." },
+        { k: "group", t: "Agreement & consensus", c: [
+          { k: "script", t: "run_comparison.py", f: "scripts/run_comparison.py", d: "Cross-method comparison anchored to either 10x native or H&E morphology (B1/B2)." },
+          { k: "script", t: "run_pairwise_consensus.py", f: "scripts/run_pairwise_consensus.py", d: "Pairwise inter-method ARI — do Voronoi variants raise agreement among themselves, not just vs. 10x native?" },
+          { k: "script", t: "compute_many_to_one.py", f: "scripts/compute_many_to_one.py", d: "Many-to-one cluster-matching accuracy — relaxes Hungarian's 1-to-1 constraint when one method over-splits a cell type." },
+          { k: "script", t: "run_convergence.py", f: "scripts/run_convergence.py", d: "Method convergence: pairwise ARI clustered internally (own PCA space) vs. in shared scRNA-seq reference space." },
+          { k: "script", t: "annotate_clusters.py", f: "scripts/annotate_clusters.py", d: "Annotates 10x-native Leiden clusters with cell type labels via Wilcoxon marker genes; writes disagreement tables + UMAP figure." },
+        ] },
+        { k: "group", t: "Spatial disagreement", c: [
+          { k: "script", t: "run_local_morans.py", f: "scripts/run_local_morans.py", d: "Per-cell local Moran's I (LISA) for each pairwise disagreement table — HH/LL/HL/LH quadrant labels." },
+          { k: "script", t: "run_density_disagreement.py", f: "scripts/run_density_disagreement.py", d: "Tests whether cells where two methods' calls disagree sit in lower cell-state-density (Mellon) regions of PCA space." },
+          { k: "script", t: "run_cell_size_disagreement.py", f: "scripts/run_cell_size_disagreement.py", d: "Does nucleus or cell area predict method mismatch, for each matched pair vs. 10x native?" },
+          { k: "script", t: "run_de_disagree.py", f: "scripts/run_de_disagree.py", d: "Wilcoxon DE between cells two methods agree on vs. cells they disagree on, per pairwise comparison." },
+          { k: "script", t: "run_cross_lineage_bleed.py", f: "scripts/run_cross_lineage_bleed.py", d: "Finds cells of one lineage aberrantly expressing another lineage's markers (e.g. T cells scoring high on CAF markers) and maps them spatially." },
+          { k: "script", t: "run_cluster3_spatial.py", f: "scripts/run_cluster3_spatial.py", d: "Cluster 3 (NNMT/LUM/POSTN) validation: stromal-marker contamination test + CAF-proximity test." },
+        ] },
+        { k: "group", t: "Reference & marker analysis", c: [
+          { k: "script", t: "run_reference_projection.py", f: "scripts/run_reference_projection.py", d: "Fits PCA on companion scRNA-seq (GSE243275), projects each method's cells into that shared space, clusters, and compares." },
+          { k: "script", t: "compute_celltype_centroid_distances.py", f: "scripts/compute_celltype_centroid_distances.py", d: "Cell-type centroid distances for all methods vs. the scRNA-seq reference, via sc.tl.score_genes (skips the Leiden sweep)." },
+          { k: "script", t: "run_marker_recovery.py", f: "scripts/run_marker_recovery.py", d: "For matched cells, how much of each cell type's canonical marker signal does each method recover?" },
+          { k: "script", t: "run_pseudobulk_correlation.py", f: "scripts/run_pseudobulk_correlation.py", d: "Sums counts per group, normalises to CPM, and computes Pearson correlation between each method and 10x native." },
+          { k: "script", t: "run_negative_marker.py", f: "scripts/run_negative_marker.py", d: "Reference-free quality metric: rate of biologically impossible marker co-expression (e.g. CD3E + GATA3 in one cell)." },
+          { k: "script", t: "run_manifold_distortion.py", f: "scripts/run_manifold_distortion.py", d: "Fits PCA on the 10x-native reference, projects all methods into it, and compares phenotypic landscape coverage via 2D KDE." },
+          { k: "script", t: "run_resolution_sensitivity.py", f: "scripts/run_resolution_sensitivity.py", d: "Runs the Leiden pipeline at multiple resolutions per method; checks whether the ARI method-ordering is stable." },
+        ] },
+        { k: "group", t: "Cell-type annotation", c: [
+          { k: "script", t: "annotate_cell_types.py", f: "scripts/annotate_cell_types.py", d: "Leiden clustering + Wilcoxon DE on 10x-native cells; assigns labels from canonical breast markers with a supporting evidence table." },
+          { k: "script", t: "lum_ep_subtype_analysis.py", f: "scripts/lum_ep_subtype_analysis.py", d: "Luminal epithelial subtype analysis: which markers differentiate the lum-ep subclusters, per segmentation method." },
+        ] },
+      ],
+    },
+    {
+      id: "viz", n: "05", color: "--s5",
+      t: "Visualization & Reporting",
+      d: "Shared figure style/QA plus the scripts that assemble publication-quality figures from the comparison tables.",
+      c: [
+        { k: "file", t: "figure_qa.py", f: "src/segbench/segan/figure_qa.py", c: [
+          { k: "func", t: "check_saved_figure()", f: "src/segbench/segan/figure_qa.py", d: "Returns human-readable clarity issues found in a saved figure PNG." },
+        ] },
+        { k: "file", t: "style.py", f: "src/segbench/segan/style.py + segimg/style.py", c: [
+          { k: "func", t: "apply_style()", f: "style.py (both stages)", d: "Sets a consistent matplotlib/seaborn style for all figures." },
+        ] },
+        { k: "script", t: "make_figures.py", f: "scripts/make_figures.py", d: "Generates publication-quality figures from the cross-method comparison tables and per-method AnnData." },
+        { k: "script", t: "make_agreement_explainer.py", f: "scripts/make_agreement_explainer.py", d: "Cell type vs. agreement/disagreement, full-ROI spatial comparison — a 7-row × 2-column figure." },
+        { k: "script", t: "make_celltype_spatial.py", f: "scripts/make_celltype_spatial.py", d: "Regenerates celltype_spatial_by_method.png — five representative methods, cells colored by scored cell type." },
+        { k: "script", t: "make_cluster_comparison.py", f: "scripts/make_cluster_comparison.py", d: "Clustering agreement vs. 10x native — grouped bar chart of ARI, Hungarian %, and argmax disagreement %." },
+      ],
+    },
+    {
+      id: "qa", n: "06", color: "--s6",
+      t: "Quality Assurance",
+      d: "9 test files, all collected from the one shared conda env, plus static code-hygiene checks that scan source for maintenance hazards.",
+      c: [
+        { k: "test", t: "test_code_hygiene.py", f: "tests/test_code_hygiene.py", d: "Static AST/regex checks: magic numbers, sys.path hacks, unused imports, invalid NDArray types, scripts that are strict subsets of others." },
+        { k: "test", t: "test_figure_clarity.py", f: "tests/test_figure_clarity.py", d: "Automated clarity checks for every figure committed under results/figures/." },
+        { k: "test", t: "test_build.py", f: "tests/test_build.py", d: "Round-trips a masked method's AnnData through a SpatialData .zarr and back." },
+        { k: "test", t: "test_cellpose_run.py", f: "tests/test_cellpose_run.py", d: "Checks run_cellpose() invokes the model with the expected default channels and mask dtype." },
+        { k: "test", t: "test_compare.py", f: "tests/test_compare.py", d: "Unit tests for compare.py's matching, clustering, scoring, and agreement functions." },
+        { k: "test", t: "test_io.py", f: "tests/test_io.py", d: "Unit tests for segimg/io.py's ROI-cropping functions against small synthetic DAPI/H&E fixtures." },
+        { k: "test", t: "test_quantify.py", f: "tests/test_quantify.py", d: "Unit tests for quantify_cells() — checks counts and obs columns against a synthetic two-cell mask." },
+        { k: "test", t: "test_segmentation_wrappers.py", f: "tests/test_segmentation_wrappers.py", d: "Checks the run_mesmer / run_stardist wrapper scripts invoke their subprocess with the expected arguments." },
+        { k: "test", t: "test_spatial.py", f: "tests/test_spatial.py", d: "Unit tests for spatial.py — e.g. Moran's I is high for spatially clustered synthetic values." },
+        { k: "doc", t: "TEST.md", f: "TEST.md", d: "Living document of testing conventions: single-env invocation, visual-inspection requirements, known limitations." },
+      ],
+    },
+    {
+      id: "orch", n: "07", color: "--s7",
+      t: "Orchestration & Environment",
+      d: "The Snakefile DAG tying all three stages together, two conda environments (segan, mesmer), and top-level project docs.",
+      c: [
+        { k: "file", t: "Snakefile", f: "Snakefile", d: "Three-stage DAG (~60 rules); every rule shells out to `conda run -n <env> ...` itself, so Snakemake only supplies dependency tracking and parallelism.", c: [
+          { k: "func", t: "rule all_segimg", f: "Snakefile", d: "Every mask variant: 4 detectors, whole-cell NN, geometric/watershed expansion, Baysor tile sweep." },
+          { k: "func", t: "rule all_segcore", f: "Snakefile", d: "Every method's SpatialData .zarr: nuclear-only, whole-cell, expanded, watershed, Voronoi, Baysor variants." },
+          { k: "func", t: "rule all_segan", f: "Snakefile", d: "Every comparison table and figure across Stages 6–16 of the analysis waterfall." },
+          { k: "func", t: "rule all", f: "Snakefile", d: "The whole pipeline end to end: all_segimg + all_segcore + all_segan." },
+        ] },
+        { k: "config", t: "Conda environments (2)", f: "environment*.yml, mesmer-environment.yml",
+          d: "environment.yml (human-curated top-level segan spec, covers all three pipeline stages) + environment.lock.yml (segan lock); mesmer-environment.yml (Mesmer + StarDist, sharing deepcell's TensorFlow 2.8 pin — verified by diffing StarDist's output mask against its former standalone env, see TEST.md)." },
+        { k: "config", t: "pyproject.toml", f: "pyproject.toml", d: "src-layout setuptools package (segbench), pytest testpaths, and strict mypy config." },
+        { k: "doc", t: "docs/dataset.md", f: "docs/dataset.md", d: "Dataset provenance: Xenium FFPE Human Breast (Janesick et al. 2023), source URLs, and per-file download notes." },
+        { k: "doc", t: "README.md / FULL_PROJECT.md", f: "README.md, FULL_PROJECT.md", d: "README: framework overview + headline findings. FULL_PROJECT.md: complete write-up with extended results tables." },
+      ],
+    },
+  ];
+
+  // ---------------------------------------------------------------------
+  // Render
+  // ---------------------------------------------------------------------
+
+  const treeEl = document.getElementById("tree");
+  const legendEl = document.getElementById("legend");
+  const statRowEl = document.getElementById("statRow");
+
+  const KIND_LABEL = { file: "module", func: "fn", script: "script", config: "config", test: "test", doc: "doc", group: "" };
+
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  function caretIcon() {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "2.4");
+    svg.setAttribute("width", "13");
+    svg.setAttribute("height", "13");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "M9 6l6 6-6 6");
+    svg.appendChild(path);
+    return svg;
+  }
+
+  // Builds a node subtree. Every entry pushed to `registry` has a uniform
+  // shape: { el, searchText (own+descendants), ownText, rowEl, detailsEl? }
+  function buildNode(node, registry) {
+    const hasChildren = !!(node.c && node.c.length);
+    const ownText = [node.t, node.f || "", node.d || ""].join(" ").toLowerCase();
+
+    if (node.k === "group") {
+      const wrap = el("div", "node group-node");
+      const label = el("div", "group-label", node.t);
+      wrap.appendChild(label);
+      const childWrap = el("div", "children-wrap");
+      let childText = "";
+      for (const child of node.c) {
+        const built = buildNode(child, registry);
+        childWrap.appendChild(built.el);
+        childText += " " + built.searchText;
+      }
+      wrap.appendChild(childWrap);
+      const searchText = ownText + childText;
+      registry.push({ el: wrap, searchText, ownText, rowEl: label });
+      return { el: wrap, searchText };
+    }
+
+    function buildRow(withCaret) {
+      const row = el("div", "row");
+      const caretSlot = el("div", "caret-slot");
+      if (withCaret) caretSlot.appendChild(caretIcon());
+      row.appendChild(caretSlot);
+      const main = el("div", "row-main");
+      const top = el("div", "row-top");
+      const nameCls = node.k === "func" ? "name func" : "name";
+      top.appendChild(el("span", nameCls, node.t));
+      if (KIND_LABEL[node.k]) top.appendChild(el("span", "kind-tag", KIND_LABEL[node.k]));
+      main.appendChild(top);
+      if (node.d) main.appendChild(el("div", "desc", node.d));
+      if (node.f) main.appendChild(el("div", "path", node.f));
+      row.appendChild(main);
+      return row;
+    }
+
+    if (!hasChildren) {
+      const row = buildRow(false);
+      registry.push({ el: row, searchText: ownText, ownText, rowEl: row });
+      return { el: row, searchText: ownText };
+    }
+
+    // file/script/etc with children -> collapsible details
+    const details = document.createElement("details");
+    details.className = "node-details";
+    const summary = document.createElement("summary");
+    const row = buildRow(true);
+    summary.appendChild(row);
+    details.appendChild(summary);
+
+    const childWrap = el("div", "children-wrap");
+    let childText = "";
+    for (const child of node.c) {
+      const built = buildNode(child, registry);
+      childWrap.appendChild(built.el);
+      childText += " " + built.searchText;
+    }
+    details.appendChild(childWrap);
+
+    const searchText = ownText + childText;
+    registry.push({ el: details, searchText, ownText, rowEl: row, detailsEl: details });
+    return { el: details, searchText };
+  }
+
+  const allNodes = []; // flat registry, each: {el, searchText, isContainer, detailsEl?, ownMatch?, ownText?}
+  const stageDetailsEls = [];
+
+  DATA.forEach((stage) => {
+    const details = document.createElement("details");
+    details.className = "stage";
+    details.style.setProperty("--stage-color", `var(${stage.color})`);
+    details.open = true;
+
+    const summary = document.createElement("summary");
+    const titleGroup = el("div", "stage-title-group");
+    const textCol = document.createElement("div");
+    const line = document.createElement("div");
+    line.style.display = "flex";
+    line.style.alignItems = "baseline";
+    line.style.gap = "10px";
+    line.appendChild(el("span", "stage-num", stage.n));
+    line.appendChild(el("span", "stage-title", stage.t));
+    textCol.appendChild(line);
+    textCol.appendChild(el("span", "stage-desc", stage.d));
+    titleGroup.appendChild(textCol);
+    summary.appendChild(titleGroup);
+    summary.appendChild((function () { const c = el("div", "stage-caret"); c.appendChild(caretIcon()); return c; })());
+    details.appendChild(summary);
+
+    const body = el("div", "stage-body");
+    let stageText = (stage.t + " " + stage.d).toLowerCase();
+    for (const child of stage.c) {
+      const built = buildNode(child, allNodes);
+      body.appendChild(built.el);
+      stageText += " " + built.searchText;
+    }
+    details.appendChild(body);
+
+    treeEl.appendChild(details);
+    stageDetailsEls.push(details);
+    allNodes.push({ el: details, searchText: stageText, ownText: (stage.t + " " + stage.d).toLowerCase(), rowEl: summary, detailsEl: details, isStage: true });
+  });
+
+  // Legend
+  DATA.forEach((stage) => {
+    const btn = document.createElement("button");
+    const sw = el("span", "swatch");
+    sw.style.background = `var(${stage.color})`;
+    btn.appendChild(sw);
+    btn.appendChild(document.createTextNode(stage.t));
+    btn.addEventListener("click", () => {
+      const target = stageDetailsEls[DATA.indexOf(stage)];
+      target.open = true;
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    legendEl.appendChild(btn);
+  });
+
+  // Stats
+  function countByKindDeep(nodes, kind) {
+    let n = 0;
+    for (const node of nodes) {
+      if (node.k === kind) n += 1;
+      if (node.c) n += countByKindDeep(node.c, kind);
+    }
+    return n;
+  }
+  const scripts = countByKindDeep(DATA.flatMap((s) => s.c), "script");
+  const funcs = countByKindDeep(DATA.flatMap((s) => s.c), "func");
+  const stats = [
+    { n: "33", label: "method variants" },
+    { n: "3", label: "pipeline stages" },
+    { n: String(scripts), label: "driving scripts mapped" },
+    { n: String(funcs), label: "library functions mapped" },
+    { n: "3", label: "independent anchors" },
+  ];
+  stats.forEach((s) => {
+    const box = el("div", "stat");
+    box.appendChild(el("div", "n", s.n));
+    box.appendChild(el("div", "label", s.label));
+    statRowEl.appendChild(box);
+  });
+
+  // ---------------------------------------------------------------------
+  // Filter
+  // ---------------------------------------------------------------------
+
+  const filterInput = document.getElementById("filter");
+  const matchCountEl = document.getElementById("matchCount");
+
+  function clearMatches() {
+    document.querySelectorAll(".is-match").forEach((r) => r.classList.remove("is-match"));
+  }
+
+  function resetToDefault() {
+    allNodes.forEach((n) => n.el.classList.remove("is-hidden"));
+    document.querySelectorAll("details.node-details").forEach((d) => (d.open = false));
+    stageDetailsEls.forEach((d) => (d.open = true));
+  }
+
+  function applyFilter(query) {
+    clearMatches();
+    if (!query) {
+      resetToDefault();
+      matchCountEl.textContent = "";
+      return;
+    }
+
+    let matchCount = 0;
+    let firstMatchEl = null;
+
+    allNodes.forEach((n) => {
+      const hasDescendantMatch = n.searchText.includes(query);
+      n.el.classList.toggle("is-hidden", !hasDescendantMatch);
+      if (hasDescendantMatch && n.detailsEl) n.detailsEl.open = true;
+
+      if (hasDescendantMatch && n.ownText.includes(query)) {
+        n.rowEl.classList.add("is-match");
+        matchCount += 1;
+        if (!firstMatchEl) firstMatchEl = n.rowEl;
+      }
+    });
+
+    matchCountEl.textContent = matchCount ? `${matchCount} match${matchCount === 1 ? "" : "es"}` : "no matches";
+    if (firstMatchEl) {
+      firstMatchEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  let debounceHandle;
+  filterInput.addEventListener("input", () => {
+    clearTimeout(debounceHandle);
+    const q = filterInput.value.trim().toLowerCase();
+    debounceHandle = setTimeout(() => applyFilter(q), 80);
+  });
+
+  document.getElementById("expandAll").addEventListener("click", () => {
+    document.querySelectorAll("details").forEach((d) => (d.open = true));
+  });
+  document.getElementById("collapseAll").addEventListener("click", () => {
+    document.querySelectorAll("details.node-details").forEach((d) => (d.open = false));
+    stageDetailsEls.forEach((d) => (d.open = false));
+  });
+
+  resetToDefault();
+})();
+</script>

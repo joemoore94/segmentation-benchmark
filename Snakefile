@@ -1,13 +1,17 @@
 """segmentation-benchmark: raw Xenium bundle + H&E -> masks -> SpatialData -> comparison tables + figures.
 
-Three pipeline stages in one Snakefile, each with its own conda env (every
-rule shells out to `conda run -n <env> ...` itself, so it doesn't matter
-which env Snakemake itself runs under):
-  - segimg stage  (segimg env, + stardist/mesmer/Docker/Julia):
+Three pipeline stages in one Snakefile. segimg/segcore/segan share one conda
+env (`segan` -- PyTorch/Cellpose and scanpy/squidpy coexist fine). StarDist
+and Mesmer share a second env (`mesmer` -- deepcell's TensorFlow 2.8 pin
+satisfies StarDist too, verified by diffing StarDist's output mask against
+its former standalone env, see TEST.md); every rule shells out to
+`conda run -n <env> ...` itself, so it doesn't matter which env Snakemake
+itself runs under:
+  - segimg stage  (segan env, + mesmer/Docker/Julia):
     raw Xenium bundle + H&E -> per-method label masks
-  - segcore stage (segcore env, no PyTorch/TensorFlow):
+  - segcore stage (segan env):
     masks + raw transcripts -> one SpatialData .zarr per method
-  - segan stage   (segan env, scanpy/squidpy):
+  - segan stage   (segan env):
     SpatialData -> comparison tables + figures
 
 Run the whole pipeline end to end:  snakemake --cores 4
@@ -25,10 +29,11 @@ Preview the DAG first:               snakemake -n
 # every rule below shells out to an existing wrapper script/binary exactly as
 # it would be run by hand, so Snakemake only supplies dependency tracking and
 # parallelism, not environment provisioning:
-#   - segimg  (conda run -n segimg ...): CellPose, geometry, I/O, most scripts
-#   - stardist (conda run -n stardist ...): StarDist, via stardist_run.py
+#   - segan env (conda run -n segan ...): CellPose, geometry, I/O, most scripts
 #   - Docker (vanvalenlab/deepcell-applications): Mesmer nuclear, via run_mesmer.sh
-#   - mesmer conda env (conda run -n mesmer ...): Mesmer whole-cell / in-process nuclear
+#   - mesmer conda env (conda run -n mesmer ...): Mesmer whole-cell / in-process
+#     nuclear, and StarDist (via stardist_run.py -- deepcell's TensorFlow pin
+#     satisfies StarDist too, see TEST.md)
 #   - Julia/juliaup: Baysor, via run_baysor.sh
 # ══════════════════════════════════════════════════════════════════════════
 
@@ -75,7 +80,7 @@ rule extract_roi:
         f"{ROI}/nucleus_boundaries.parquet", f"{ROI}/cell_feature_matrix.h5ad",
         f"{ROI}/roi_metadata.json",
     shell:
-        "conda run -n segimg python scripts/extract_roi.py"
+        "conda run -n segan python scripts/extract_roi.py"
 
 rule rasterize_10x_ranger_mask:
     input:
@@ -83,7 +88,7 @@ rule rasterize_10x_ranger_mask:
     output:
         f"{ROI}/masks_10x_ranger.tif",
     shell:
-        "conda run -n segimg python scripts/rasterize_10x_ranger_mask.py"
+        "conda run -n segan python scripts/rasterize_10x_ranger_mask.py"
 
 rule build_eosin_channel:
     input:
@@ -91,7 +96,7 @@ rule build_eosin_channel:
     output:
         f"{ROI}/eosin.tif", f"{ROI}/hematoxylin.tif",
     shell:
-        "conda run -n segimg python scripts/build_eosin_channel.py"
+        "conda run -n segan python scripts/build_eosin_channel.py"
 
 rule build_density_heatmap:
     input:
@@ -99,7 +104,7 @@ rule build_density_heatmap:
     output:
         f"{ROI}/density_heatmap.tif",
     shell:
-        "conda run -n segimg python scripts/build_density_heatmap.py"
+        "conda run -n segan python scripts/build_density_heatmap.py"
 
 # ── Nuclear detection (4 detectors) ─────────────────────────────────────
 
@@ -109,7 +114,7 @@ rule run_cellpose:
     output:
         f"{ROI}/masks_cellpose.tif",
     shell:
-        "conda run -n segimg python scripts/run_cellpose_roi.py"
+        "conda run -n segan python scripts/run_cellpose_roi.py"
 
 rule run_stardist:
     input:
@@ -117,8 +122,8 @@ rule run_stardist:
     output:
         f"{ROI}/masks_stardist.tif",
     shell:
-        # stardist_run.run_stardist() internally does `conda run -n stardist ...`
-        "conda run -n segimg python scripts/run_stardist_roi.py"
+        # stardist_run.run_stardist() internally does `conda run -n mesmer ...`
+        "conda run -n segan python scripts/run_stardist_roi.py"
 
 rule run_mesmer_nuclear:
     input:
@@ -143,7 +148,7 @@ rule run_cellpose_cyto3:
         flag=lambda w: {"cyto3": "--dapi-only", "cyto3_eosin": "--eosin",
                          "cyto3_density": "--density"}[w.suffix],
     shell:
-        "conda run -n segimg python scripts/run_cellpose_cyto3.py {params.flag}"
+        "conda run -n segan python scripts/run_cellpose_cyto3.py {params.flag}"
 
 rule run_mesmer_wholecell:
     input:
@@ -163,7 +168,7 @@ rule build_expanded_mask:
     output:
         f"{ROI}/masks_{{detector}}_exp{{dist}}um.tif",
     shell:
-        "conda run -n segimg python scripts/build_expanded_masks.py "
+        "conda run -n segan python scripts/build_expanded_masks.py "
         "--detector {wildcards.detector} --distance-um {wildcards.dist}"
 
 rule run_watershed:
@@ -175,7 +180,7 @@ rule run_watershed:
     wildcard_constraints:
         detector="10x_ranger|stardist|mesmer",
     shell:
-        "conda run -n segimg python scripts/run_watershed.py --detector {wildcards.detector}"
+        "conda run -n segan python scripts/run_watershed.py --detector {wildcards.detector}"
 
 # ── Baysor (Julia, transcript-level, no pixel mask) ─────────────────────
 
@@ -187,7 +192,7 @@ rule tile_transcripts_plain:
                tile=["x0_y0", "x1_y0", "x0_y1", "x1_y1"]),
         f"{ROI}/baysor_tiles/manifest.json",
     shell:
-        "conda run -n segimg python scripts/tile_transcripts.py --variant plain"
+        "conda run -n segan python scripts/tile_transcripts.py --variant plain"
 
 rule run_baysor_tile:
     input:
@@ -214,7 +219,7 @@ rule tile_transcripts_prior:
                tile=["x0_y0", "x1_y0", "x0_y1", "x1_y1"]),
         f"{ROI}/baysor_prior_tiles/manifest.json",
     shell:
-        "conda run -n segimg python scripts/tile_transcripts.py --variant prior"
+        "conda run -n segan python scripts/tile_transcripts.py --variant prior"
 
 rule run_baysor_prior_tile:
     input:
@@ -253,9 +258,9 @@ rule run_baysor_nuclear_priors:
 # ══════════════════════════════════════════════════════════════════════════
 # segcore stage: masks + raw transcripts -> one SpatialData.zarr per method
 #
-# Everything here runs in a single light env (no PyTorch/TensorFlow — this
-# stage never runs a model, it only reads mask TIFFs the segimg stage already
-# produced and raw parquet tables).
+# Everything here runs in the shared segan env, but this stage itself never
+# runs a model — it only reads mask TIFFs the segimg stage already produced
+# and raw parquet tables.
 # ══════════════════════════════════════════════════════════════════════════
 
 SD = "data/spatialdata"
@@ -293,7 +298,7 @@ rule quantify_nuclear_masks:
     output:
         expand(f"{SD}/{{d}}.zarr", d=DETECTORS),
     shell:
-        "conda run -n segcore python scripts/quantify_nuclear_masks.py"
+        "conda run -n segan python scripts/quantify_nuclear_masks.py"
 
 rule build_10x_native:
     input:
@@ -301,7 +306,7 @@ rule build_10x_native:
     output:
         f"{SD}/10x_native.zarr",
     shell:
-        "conda run -n segcore python scripts/build_10x_spatialdata.py"
+        "conda run -n segan python scripts/build_10x_spatialdata.py"
 
 # ── Whole-cell NN ────────────────────────────────────────────────────────
 
@@ -316,7 +321,7 @@ rule quantify_wholecell_masks:
     output:
         expand(f"{SD}/{{m}}.zarr", m=WHOLECELL_METHODS),
     shell:
-        "conda run -n segcore python scripts/quantify_wholecell_masks.py"
+        "conda run -n segan python scripts/quantify_wholecell_masks.py"
 
 # ── Geometric expansion + watershed ──────────────────────────────────────
 
@@ -327,7 +332,7 @@ rule build_expanded_spatialdata:
     output:
         f"{SD}/{{detector}}_exp{{dist}}um.zarr",
     shell:
-        "conda run -n segcore python scripts/build_expansion_spatialdata.py "
+        "conda run -n segan python scripts/build_expansion_spatialdata.py "
         "--variant expanded --detector {wildcards.detector} --distance-um {wildcards.dist}"
 
 rule build_watershed_spatialdata:
@@ -339,23 +344,21 @@ rule build_watershed_spatialdata:
     wildcard_constraints:
         detector="10x_ranger|stardist|mesmer",
     shell:
-        "conda run -n segcore python scripts/build_expansion_spatialdata.py "
+        "conda run -n segan python scripts/build_expansion_spatialdata.py "
         "--variant watershed --detector {wildcards.detector}"
 
 # ── Voronoi (pure point assignment, no mask) ─────────────────────────────
 
 rule build_voronoi_spatialdata:
     input:
-        f"{SD}/{{detector}}.zarr",
+        f"{SD}/{{suffix}}.zarr",
         f"{ROI}/transcripts_baysor.parquet",
     output:
         f"{SD}/voronoi_{{suffix}}.zarr",
     wildcard_constraints:
         suffix="mesmer|stardist|10x_ranger",
-    params:
-        detector=lambda w: w.suffix,
     shell:
-        "conda run -n segcore python scripts/build_voronoi_spatialdata.py --detector {params.detector}"
+        "conda run -n segan python scripts/build_voronoi_spatialdata.py --detector {wildcards.suffix}"
 
 rule build_voronoi_cellpose:
     input:
@@ -364,7 +367,7 @@ rule build_voronoi_cellpose:
     output:
         f"{SD}/voronoi.zarr",
     shell:
-        "conda run -n segcore python scripts/build_voronoi_spatialdata.py --detector cellpose"
+        "conda run -n segan python scripts/build_voronoi_spatialdata.py --detector cellpose"
 
 # ── Baysor (transcript-level, no pixel mask) ─────────────────────────────
 
@@ -375,7 +378,7 @@ rule build_baysor_plain:
     output:
         f"{SD}/baysor.zarr",
     shell:
-        "conda run -n segcore python scripts/build_baysor_spatialdata.py --variant plain"
+        "conda run -n segan python scripts/build_baysor_spatialdata.py --variant plain"
 
 rule build_baysor_prior:
     input:
@@ -384,7 +387,7 @@ rule build_baysor_prior:
     output:
         f"{SD}/baysor_prior.zarr",
     shell:
-        "conda run -n segcore python scripts/build_baysor_spatialdata.py --variant prior"
+        "conda run -n segan python scripts/build_baysor_spatialdata.py --variant prior"
 
 # ── Baysor confidence-sweep + nuclear-prior variants ──────────────────────
 
@@ -399,7 +402,7 @@ rule build_baysor_conf:
     params:
         confidence=lambda w: {"c05": "0.5", "c08": "0.8", "c10": "1.0"}[w.conf],
     shell:
-        "conda run -n segcore python scripts/build_baysor_spatialdata.py "
+        "conda run -n segan python scripts/build_baysor_spatialdata.py "
         "--variant conf --confidence {params.confidence}"
 
 rule build_baysor_nuclear_prior:
@@ -411,14 +414,14 @@ rule build_baysor_nuclear_prior:
     wildcard_constraints:
         detector="stardist|mesmer",
     shell:
-        "conda run -n segcore python scripts/build_baysor_spatialdata.py "
+        "conda run -n segan python scripts/build_baysor_spatialdata.py "
         "--variant nuclear_prior --nuclear-prior-detector {wildcards.detector}"
 
 # ══════════════════════════════════════════════════════════════════════════
 # segan stage: SpatialData in -> comparison tables + figures out
 #
-# Everything here runs in one lightweight scanpy/squidpy env (no image
-# processing, no PyTorch/TensorFlow — this stage never opens a TIFF).
+# Everything here runs in the shared segan env, but this stage itself does
+# no image processing — it never opens a TIFF, only SpatialData/scanpy.
 # ══════════════════════════════════════════════════════════════════════════
 
 TABLES = "results/tables"

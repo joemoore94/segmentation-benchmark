@@ -3,26 +3,46 @@
 # fixed random_state (see TEST.md#known-limitations). For a full transitive
 # snapshot of the exact env these results were verified against, see
 # environment.lock.yml (conda env export).
+#
+# pandas is pinned <3: pandas 3.0's new default nullable string dtype for
+# the obs index breaks anndata's zarr write path (RuntimeError from
+# anndata.settings.allow_write_nullable_strings, see TEST.md). Caught when
+# merging the segimg/segcore envs into this one pulled in pandas 3.0.3 via
+# an unrelated dependency re-resolution; segimg/segcore both ran pandas
+# 2.3.3.
+#
+# Covers all three pipeline stages (segimg/segcore/segan) -- merged from the
+# formerly-separate environment-segimg.yml/environment-segcore.yml, which no
+# longer exist. PyTorch/Cellpose (segimg) and scanpy/squidpy/scikit-learn
+# (segan) coexist fine in one env; only StarDist and Mesmer need their own
+# envs (stardist/mesmer), pinned to older, mutually incompatible TensorFlow
+# versions.
 name: segan
 channels:
   - conda-forge
 dependencies:
   - python=3.11
   - numpy
-  - pandas
+  - pandas<3
   - scipy
+  - scikit-image
   - matplotlib
   - seaborn
   - jupyterlab
   - ipykernel
   - pyarrow
+  - tifffile
+  - zarr
+  - pyvips
   - scikit-learn==1.9.0
-  - snakemake
   - pytest
   - mypy
   - pandas-stubs
+  - pytorch
+  - torchvision
   - pip
   - pip:
+      - snakemake
       - scanpy==1.11.5
       - squidpy
       - anndata
@@ -33,3 +53,4 @@ dependencies:
       - pillow
       - python-igraph==1.0.0
       - leidenalg==0.12.0
+      - cellpose

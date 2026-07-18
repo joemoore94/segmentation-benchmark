@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any, TypedDict, cast
+
 import numpy as np
 import pandas as pd
 import scanpy as sc
@@ -119,15 +121,15 @@ def _dense(adata: AnnData) -> NDArray[np.floating]:
     return np.asarray(x.toarray() if hasattr(x, "toarray") else x, dtype=np.float64)
 
 
-def normalize_log(X) -> np.ndarray:
+def normalize_log(X: np.ndarray | sp.spmatrix) -> NDArray[np.floating]:
     """Normalize-total then log1p, returns dense float32 array."""
     if sp.issparse(X):
-        X = X.toarray()
+        X = cast(Any, X).toarray()
     X = X.astype(np.float32)
     totals = X.sum(axis=1, keepdims=True)
     totals[totals == 0] = 1
     X = X / totals * np.median(totals)
-    return np.log1p(X)
+    return cast(NDArray[np.floating], np.log1p(X))
 
 
 def score_and_assign(adata_raw: AnnData, gene_universe: set[str]) -> pd.Series:
@@ -212,7 +214,7 @@ def cluster_cell_types(
     ``adata.obs_names``. Operates on a copy; ``adata`` itself is unmodified.
     """
     a = _cluster_pipeline(adata, n_pcs, n_neighbors, resolution, seed, compute_umap=False)
-    return a.obs["leiden"].copy()
+    return cast(pd.Series, a.obs["leiden"].copy())
 
 
 def cluster_embedding(
@@ -243,9 +245,15 @@ def cluster_embedding(
     )
 
 
+class CellTypeAgreement(TypedDict):
+    ari: float
+    confusion: pd.DataFrame
+    n_matched: int
+
+
 def cell_type_agreement(
     labels_a: pd.Series, labels_b: pd.Series, matches: pd.DataFrame
-) -> dict[str, object]:
+) -> CellTypeAgreement:
     """Agreement between two methods' cell-type labels, for matched cell pairs.
 
     Returns a dict with ``"ari"`` (adjusted Rand index over matched pairs

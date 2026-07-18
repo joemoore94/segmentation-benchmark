@@ -33,8 +33,8 @@ def main() -> None:
     tx = pd.read_parquet(ROI_DIR / "transcripts_baysor.parquet")
     print(f"Transcripts: {len(tx)}")
 
-    col = (tx["x_location"].values / PIXEL_SIZE).astype(np.int32)
-    row = (tx["y_location"].values / PIXEL_SIZE).astype(np.int32)
+    col = (tx["x_location"].to_numpy() / PIXEL_SIZE).astype(np.int32)
+    row = (tx["y_location"].to_numpy() / PIXEL_SIZE).astype(np.int32)
 
     valid = (row >= 0) & (row < h) & (col >= 0) & (col < w)
     row, col = row[valid], col[valid]

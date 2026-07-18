@@ -1,9 +1,10 @@
 """Run StarDist segmentation on a nuclear (DAPI) image.
 
 StarDist depends on TensorFlow, which conflicts with the PyTorch-based
-``segimg`` stack, so this script runs in its own ``stardist`` conda env::
+``segimg``/``segan`` stack, so this script runs in the ``mesmer`` conda env
+(deepcell's TensorFlow pin satisfies StarDist too — see TEST.md)::
 
-    conda run -n stardist python scripts/run_stardist.py \\
+    conda run -n mesmer python scripts/run_stardist.py \\
         <data_dir> <nuclear_file> <output_dir> [model_name]
 
 ``nuclear_file`` and ``output_dir`` are paths relative to ``data_dir``.

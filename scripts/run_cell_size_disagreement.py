@@ -107,7 +107,9 @@ def main() -> None:
                 continue
             df = all_dfs[label]
             df = df.dropna(subset=[area_col])
-            df["area_bin"] = pd.cut(df[area_col], bins=bin_edges, labels=bin_mids, include_lowest=True)
+            df["area_bin"] = pd.cut(
+                df[area_col], bins=bin_edges.tolist(), labels=bin_mids.tolist(), include_lowest=True
+            )
             binned = df.groupby("area_bin", observed=True)["disagree"].mean()
             ls = "--" if family == "Voronoi" else ("-." if family == "Transcript-density" else "-")
             ax_left.plot(binned.index.astype(float), binned.values,

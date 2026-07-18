@@ -67,7 +67,7 @@ def run_de(adata_full: ad.AnnData, disagreement: pd.DataFrame, label: str) -> pd
         pts=True,
     )
 
-    result = sc.get.rank_genes_groups_df(adata, group="disagree", key="de")
+    result: pd.DataFrame = sc.get.rank_genes_groups_df(adata, group="disagree", key="de")
     result.insert(0, "comparison", label)
     return result
 

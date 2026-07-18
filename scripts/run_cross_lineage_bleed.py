@@ -44,6 +44,7 @@ from __future__ import annotations
 
 import argparse
 import pickle
+from typing import cast
 from pathlib import Path
 
 import anndata as ad
@@ -133,7 +134,7 @@ def _bleed_score(adata: ad.AnnData, markers: list[str]) -> np.ndarray:
     X = adata[:, available].X
     if sp.issparse(X):
         X = X.toarray()
-    return np.mean(X, axis=1)
+    return cast(np.ndarray, np.mean(X, axis=1))
 
 
 def _nearest_source_dist(
@@ -145,7 +146,7 @@ def _nearest_source_dist(
         return np.full(len(target_coords), np.inf)
     tree = cKDTree(source_coords)
     dists, _ = tree.query(target_coords, k=1)
-    return dists
+    return cast(np.ndarray, dists)
 
 
 def fig_bleed_spatial(

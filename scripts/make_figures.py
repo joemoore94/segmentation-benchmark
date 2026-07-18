@@ -12,12 +12,14 @@ from __future__ import annotations
 
 import math
 from pathlib import Path
+from typing import cast
 
 import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
+from matplotlib.typing import ColorType
 from scipy.optimize import linear_sum_assignment
 from scipy.stats import mannwhitneyu
 
@@ -52,7 +54,9 @@ def _available_comparisons() -> list[tuple[str, str]]:
     ]
 
 
-def _make_grid(n: int, sharex: bool = False, sharey: bool = False):
+def _make_grid(
+    n: int, sharex: bool = False, sharey: bool = False
+) -> tuple[plt.Figure, np.ndarray, int, int]:
     nrows, ncols = _grid_dims(n)
     fig, axes = plt.subplots(
         nrows, ncols,
@@ -216,7 +220,7 @@ def fig_disagreement_spatial_map() -> None:
             mpatches.Patch(color="#4C72B0", label="Agree"),
             mpatches.Patch(color="#C44E52", label="Disagree"),
         ], loc="lower center", ncols=2, framealpha=0.9)
-        fig.tight_layout(rect=[0, 0.04, 1, 0.95])
+        fig.tight_layout(rect=(0, 0.04, 1, 0.95))
         out_name = "disagreement_spatial_map.png" if not suffix else f"disagreement_spatial_map{suffix}.png"
         fig.savefig(FIGURES_DIR / out_name, dpi=DPI)
         plt.close(fig)
@@ -269,7 +273,7 @@ def fig_density_vs_disagreement() -> None:
             mpatches.Patch(color="#4C72B0", alpha=0.5, label="Agree"),
             mpatches.Patch(color="#C44E52", alpha=0.5, label="Disagree"),
         ], loc="lower center", ncols=2, framealpha=0.9)
-        fig.tight_layout(rect=[0, 0.04, 1, 0.95])
+        fig.tight_layout(rect=(0, 0.04, 1, 0.95))
         out_name = "density_vs_disagreement.png" if not suffix else f"density_vs_disagreement{suffix}.png"
         fig.savefig(FIGURES_DIR / out_name, dpi=DPI)
         plt.close(fig)
@@ -297,7 +301,7 @@ def _draw_umap_panel(
         s = 6 if label_val == "unmatched" else 12
         ax.scatter(
             emb.loc[mask, "UMAP1"], emb.loc[mask, "UMAP2"],
-            c=[pal[label_val]], s=s, alpha=alpha, label=label_val, rasterized=True,
+            c=[cast(ColorType, pal[label_val])], s=s, alpha=alpha, label=label_val, rasterized=True,
         )
     ax.set_title(title, fontweight="bold")
     ax.set_xlabel("UMAP1")
@@ -339,7 +343,7 @@ def _save_umap_grid(
     )
     if "unmatched" in palette:
         legend_keys.append("unmatched")
-    legend_handles = [mpatches.Patch(color=palette[k], label=k) for k in legend_keys]
+    legend_handles = [mpatches.Patch(color=cast(ColorType, palette[k]), label=k) for k in legend_keys]
     fig.legend(handles=legend_handles, loc="lower center",
                ncol=min(len(legend_keys), 8), title="10x native cluster",
                frameon=True, fontsize=14, framealpha=0.9)
@@ -352,7 +356,7 @@ def _save_umap_grid(
     top = min(0.95, 1 - 0.8 / total_h)
 
     fig.suptitle(suptitle, fontweight="bold")
-    fig.tight_layout(rect=[0, bottom, 1, top])
+    fig.tight_layout(rect=(0, bottom, 1, top))
     fig.savefig(out_path, dpi=DPI)
     plt.close(fig)
 
@@ -393,7 +397,9 @@ def fig_pca_umap() -> None:
                 continue
             dt = pd.read_csv(dt_path)
             id_to_label = dict(zip(dt["id_b"].astype(str), dt["label_b"].astype(str)))
-            color_col = emb.index.astype(str).map(id_to_label).fillna("unmatched")
+            color_col = pd.Series(
+                emb.index.astype(str).map(id_to_label), index=emb.index
+            ).fillna("unmatched")
             out = umap_dir / f"umap_{method}_{alg}.png"
             _save_single_umap(emb, color_col, palette,
                               f"{label} ({alg}, {n_clusters_method} clusters)", out)
@@ -454,7 +460,7 @@ def fig_local_morans_map() -> None:
         fig.legend(handles=[mpatches.Patch(color=color, label=cluster)
                             for cluster, color in LISA_COLORS.items()],
                    title="LISA cluster", loc="lower center", ncols=4, framealpha=0.9)
-        fig.tight_layout(rect=[0, 0.04, 1, 0.95])
+        fig.tight_layout(rect=(0, 0.04, 1, 0.95))
         out_name = "local_morans_map.png" if not suffix else f"local_morans_map{suffix}.png"
         fig.savefig(FIGURES_DIR / out_name, dpi=DPI)
         plt.close(fig)
@@ -500,7 +506,7 @@ def fig_de_volcano() -> None:
             mpatches.Patch(color="#AAAAAA", label="n.s."),
             mpatches.Patch(color="#C44E52", label="adj. p < 0.05"),
         ], loc="lower center", ncols=2, framealpha=0.9)
-        fig.tight_layout(rect=[0, 0.04, 1, 0.95])
+        fig.tight_layout(rect=(0, 0.04, 1, 0.95))
         out_name = "de_volcano.png" if not suffix else f"de_volcano{suffix}.png"
         fig.savefig(FIGURES_DIR / out_name, dpi=DPI)
         plt.close(fig)

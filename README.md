@@ -51,6 +51,8 @@ When the three anchors agree, confidence is high. When they disagree, the disagr
 
 Nuclear-only methods capture 35–52% of transcripts and are excluded from downstream figures past the recovery section.
 
+**In progress:** Proseg (`dcjones/proseg`), a Rust transcript-density segmenter with an explicit leaky-RNA diffusion model, is installed and wired into the method registry but not yet run — not counted in the 33 above, and absent from every results table/figure until its baseline run completes. See [FULL_PROJECT.md](FULL_PROJECT.md#methods) for details.
+
 ---
 
 ## Results
@@ -102,35 +104,37 @@ The bleed analysis scores T cells by mean expression of CAF marker genes and map
 ## Pipeline stages
 
 One repo, one Python package (`segbench`), one `Snakefile`, three pipeline
-stages — each still with its own conda env so the heavy image-processing
-toolchain never has to install into the lightweight analysis env or vice
-versa (originally three separate repos, recombined here — see
-`docs/dataset.md`/`TEST.md` for the history):
+stages sharing one conda env (`segan` — originally three separate repos,
+each with its own env, recombined here — see `docs/dataset.md`/`TEST.md` for
+the history). PyTorch/Cellpose (segimg) and scanpy/squidpy/scikit-learn
+(segan) install fine into one env. StarDist and Mesmer share a second env
+(`mesmer`): Mesmer's `deepcell` hard-requires `tensorflow~=2.8.0`, and it
+turns out that same TensorFlow satisfies StarDist too (StarDist doesn't pin
+a TensorFlow version at all) — verified by re-running StarDist through the
+merged env and diffing the output mask pixel-for-pixel against the one from
+StarDist's former standalone env: identical foreground, identical per-cell
+areas (see TEST.md):
 
-- **segimg** (`src/segbench/segimg/`, `environment-segimg.yml` +
-  `stardist-environment.yml` + `mesmer-environment.yml`) — raw Xenium bundle +
-  H&E in, per-method label masks out. Owns the heavy multi-toolchain
-  environment (conda + Docker + a separate TensorFlow env + Julia).
-- **segcore** (`src/segbench/segcore/`, `environment-segcore.yml`) — masks +
-  raw transcripts in, one frozen `SpatialData` `.zarr` object per method out.
-  No PyTorch/TensorFlow.
-- **segan** (`src/segbench/segan/`, `environment.yml`) — `SpatialData` in,
-  comparison tables + figures out. The lightest of the three envs: no
-  image-processing library at all.
+- **segimg** (`src/segbench/segimg/`) — raw Xenium bundle + H&E in,
+  per-method label masks out. Also reaches into Docker (Mesmer nuclear) and
+  Julia (Baysor), neither of which is a conda env at all.
+- **segcore** (`src/segbench/segcore/`) — masks + raw transcripts in, one
+  frozen `SpatialData` `.zarr` object per method out.
+- **segan** (`src/segbench/segan/`) — `SpatialData` in, comparison tables +
+  figures out.
 
 Nothing in `src/` imports across stages (`segimg`/`segcore`/`segan` never
 import from each other) — the three stages only communicate through files
-under `data/`, which is what makes running them in three different conda
-envs possible at all.
+under `data/`. That property is what originally made running them in three
+separate conda envs possible, and it's also why merging those three envs
+into one was safe: no cross-stage import surface to break.
 
 ## Repo Layout
 
 ```text
 segmentation-benchmark/
-├── environment.yml, environment.lock.yml   # segan env (scanpy, squidpy, spatialdata, scikit-learn, ...)
-├── environment-segimg.yml                  # segimg env (PyTorch, Cellpose)
-├── environment-segcore.yml                 # segcore env (light, no PyTorch/TensorFlow)
-├── stardist-environment.yml, mesmer-environment.yml
+├── environment.yml, environment.lock.yml   # segan env (all three stages: PyTorch/Cellpose, scanpy/squidpy/spatialdata, scikit-learn, ...)
+├── mesmer-environment.yml                  # mesmer env: Mesmer (deepcell) + StarDist, sharing deepcell's TensorFlow 2.8 pin
 ├── Snakefile                # all three stages' rules, in one file (segimg -> segcore -> segan order)
 ├── configs/                 # Baysor *.toml configs
 ├── docs/dataset.md          # dataset description, ROI selection, format gotchas
@@ -148,26 +152,20 @@ segmentation-benchmark/
 │       └── figure_qa.py     # pixel-heuristic figure QA (see TEST.md)
 ├── scripts/                 # CLI entry points, one per method family/analysis
 ├── results/{figures,tables}/
-└── tests/                   # flat — conftest.py skips a file if its stage's dep isn't installed
-    ├── conftest.py
-    └── test_code_hygiene.py, test_io.py, test_build.py, test_compare.py, ...
+└── tests/                   # flat, one shared conda env — test_code_hygiene.py, test_io.py, test_build.py, test_compare.py, ...
 ```
 
 ## Environment Setup
 
 ```bash
-# segan (default/analysis env — comparison tables, figures)
+# segan (shared env — all three stages: CellPose/geometry/I/O, mask+transcript
+# quantification, comparison tables/figures)
 conda env create -f environment.yml && conda activate segan
 
-# segimg (image segmentation — CellPose, geometry, I/O, Baysor tiling)
-conda env create -f environment-segimg.yml
-conda env create -f stardist-environment.yml   # StarDist: separate env, TensorFlow-CPU conflicts with segimg's PyTorch
-conda env create -f mesmer-environment.yml     # Mesmer whole-cell / in-process nuclear
+# mesmer (shared env — Mesmer whole-cell/in-process nuclear, and StarDist)
+conda env create -f mesmer-environment.yml
 docker pull vanvalenlab/deepcell-applications:latest   # Mesmer nuclear via Docker
 juliaup add 1.10 && julia +1.10 -e 'using Pkg; Pkg.add(PackageSpec(url="https://github.com/kharchenkolab/Baysor.git", rev="v0.7.1")); Pkg.build("Baysor")'  # Baysor
-
-# segcore (mask + transcript quantification — no PyTorch/TensorFlow)
-conda env create -f environment-segcore.yml
 ```
 
 ## Running

@@ -8,16 +8,20 @@ Requires Docker and the current user in the ``docker`` group
 membrane image, so this path is nuclear-only regardless of ``membrane_file``.
 
 ``run_mesmer_inprocess()`` calls ``deepcell.applications.Mesmer`` directly in
-the ``mesmer`` conda env (DeepCell pins TensorFlow 2.8, which conflicts with
-this repo's PyTorch-based main env). This is the path used whenever a real
-membrane channel is needed (whole-cell eosin/density), since the Docker CLI
-wrapper above has no way to pass one through.
+the ``mesmer`` conda env (DeepCell pins TensorFlow 2.8, which is assumed --
+not verified -- to conflict with the PyTorch-based ``segan`` env; StarDist
+was folded into ``mesmer`` alongside Mesmer after verifying that specific
+pairing works, see TEST.md, but PyTorch+TensorFlow-2.8 coexistence was never
+tested). This is the path used whenever a real membrane channel is needed
+(whole-cell eosin/density), since the Docker CLI wrapper above has no way to
+pass one through.
 """
 
 from __future__ import annotations
 
 import subprocess
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 from numpy.typing import NDArray
@@ -71,4 +75,4 @@ def run_mesmer_inprocess(
     image = np.stack([nuclear, membrane], axis=-1)[np.newaxis, ...]  # (1, H, W, 2)
     app = Mesmer()
     labels = app.predict(image, image_mpp=image_mpp, compartment=compartment)
-    return labels[0, ..., 0].astype(np.int32)
+    return cast(NDArray[np.int32], labels[0, ..., 0].astype(np.int32))

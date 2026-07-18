@@ -6,53 +6,50 @@ we've learned about testing this repo, not a static reference.
 
 ## Running the suite
 
-`tests/` is flat — no per-stage subfolders — but each pipeline stage still
-needs its own conda env (see README.md#environment-setup), so run each
-stage's tests from that stage's env:
+`tests/` is flat — no per-stage subfolders — and, since the `segimg`/
+`segcore`/`segan` conda envs were merged into one (`segan`, see
+README.md#environment-setup), there's now exactly one env to run the whole
+suite from:
 
 ```bash
 conda run -n segan python -m pytest
-conda run -n segimg python -m pytest
-conda run -n segcore python -m pytest
 ```
-
-A bare `pytest` (no file/directory arguments) works from any of the three
-envs: `tests/conftest.py`'s `pytest_ignore_collect` hook skips a test file
-during collection if that file's declared third-party dependency isn't
-importable in the current env (`cellpose` for the segimg tests, `spatialdata`
-for segcore, `scanpy` for segan) — see "Why tests/ can stay flat" below for
-why this is necessary at all, not just a nicety.
 
 Use `python -m pytest`, not the bare `pytest` command — on this machine
 `conda run -n <env> pytest` has intermittently resolved to a system Python
 outside the target env and failed with `ModuleNotFoundError` for that env's
-core dependency (`numpy` for segan, `anndata` for segcore, `numpy` for
-segimg). `python -m pytest` always uses the interpreter you asked for.
+core dependency (`numpy`). `python -m pytest` always uses the interpreter
+you asked for.
 
-`tests/test_code_hygiene.py` is pure static analysis (AST/regex over source
-text, no package imports) and scans all of `src/segbench` at once, so it
-runs fine from any one of the three envs and is never skipped by
-`conftest.py` — it doesn't need to be re-run per-env, just run once from
-whichever env is convenient.
-
-Run a single file the same way, e.g. `conda run -n segimg python -m pytest
+Run a single file the same way, e.g. `conda run -n segan python -m pytest
 tests/test_io.py -v`.
+
+StarDist and Mesmer still run in their own envs (`stardist`/`mesmer` — see
+"Known limitation" notes further down for why), but neither has its own
+*test* file that needs a separate env to collect: `test_segmentation_wrappers.py`
+covers the `stardist_run`/`mesmer_run`/`baysor_run` wrappers by monkeypatching
+`subprocess.run` (or, for Mesmer's in-process path, injecting a fake
+`deepcell.applications` module), so it never actually imports `stardist` or
+`deepcell` and runs fine from `segan`.
 
 ### Lesson: an editable install doesn't move with the repo
 
-After the repo recombination, `segimg`'s and `segcore`'s conda envs still had
-editable installs (`pip install -e .`) pointing at each package's *previous*
-repo location on disk (a path that predated even the three-repo split moving
-into `Transcriptomics-Benchmarking/`, and no longer existed at all). `import
-segimg`/`import segcore` failed with a plain `ModuleNotFoundError` — nothing
-about the new repo layout was wrong, the installed `.pth` file just pointed
-somewhere stale. Also: `conda run -n <env> pip install ...` can resolve to a
-system `pip` outside the env (same quirk as the bare `pytest` issue above) —
-use `conda run -n <env> python -m pip install --no-deps -e .` to force the
-right interpreter. Re-run this once per env after relocating/renaming a repo
-that other envs have editable-installed, and again whenever the package tree
-under `src/` changes shape (e.g. the `segimg`/`segcore`/`segan` -> single
-`segbench` package flatten did this too).
+Before the `segimg`/`segcore`/`segan` env merge, the `segimg`/`segcore` conda
+envs still had editable installs (`pip install -e .`) pointing at each
+package's *previous* repo location on disk (a path that predated even the
+three-repo split moving into `Transcriptomics-Benchmarking/`, and no longer
+existed at all) after the repo recombination. `import segimg`/`import
+segcore` failed with a plain `ModuleNotFoundError` — nothing about the new
+repo layout was wrong, the installed `.pth` file just pointed somewhere
+stale. Also: `conda run -n <env> pip install ...` can resolve to a system
+`pip` outside the env (same quirk as the bare `pytest` issue above) — use
+`conda run -n <env> python -m pip install --no-deps -e .` to force the right
+interpreter. Historical now that there's one env instead of three, but worth
+remembering if this repo (or another with a similar multi-env split) ever
+relocates again: re-run the editable install once per env after
+relocating/renaming a repo other envs have editable-installed, and again
+whenever the package tree under `src/` changes shape (e.g. the `segimg`/
+`segcore`/`segan` -> single `segbench` package flatten did this too).
 
 ### Lesson: a `tests/` subfolder named after an installed package shadows it
 
@@ -73,20 +70,22 @@ else. Moot now that `tests/` is flat and the installed package is `segbench`
 subfolders ever come back: don't name one identically to an installed
 package.
 
-## Why tests/ can stay flat
+## History: why tests/ used to need a per-env skip hook
 
-The three envs are genuinely different (`segimg` needs PyTorch/Cellpose;
-`segcore` needs neither; `segan` needs scanpy/squidpy/PIL but not PyTorch).
-Every *behavioral* test file imports its own package and that package's
-dependencies at module scope, so without `conftest.py`'s
-`pytest_ignore_collect` hook, a bare `pytest` invocation in any single env
-would crash *during collection* trying to import another stage's test file
-(e.g. `test_cellpose_run.py`'s top-level `import cellpose` fails in the
-`segcore`/`segan` envs). The hook maps each test filename to the one
-third-party import that would fail, and skips collecting that file entirely
-if the import isn't available — preserving the property the original
-three-repo split (and, later, the per-stage `tests/` subfolders) protected,
-without needing either.
+Until the `segimg`/`segcore`/`segan` conda envs were merged into one, the
+three envs were genuinely different (`segimg` needed PyTorch/Cellpose;
+`segcore` needed neither; `segan` needed scanpy/squidpy/PIL but not
+PyTorch). Every *behavioral* test file imports its own package and that
+package's dependencies at module scope, so a bare `pytest` invocation in any
+single env would have crashed *during collection* trying to import another
+stage's test file (e.g. `test_cellpose_run.py`'s top-level `import cellpose`
+failing in the `segcore`/`segan` envs). `tests/conftest.py` used to carry a
+`pytest_ignore_collect` hook that mapped each test filename to the one
+third-party import that would fail, and skipped collecting that file
+entirely if the import wasn't available. Now that all three stages'
+dependencies are importable from the one shared env, nothing is ever
+skipped — `conftest.py` had nothing left to do and was deleted, and a bare
+`pytest` collects and runs every file in `tests/` in one invocation.
 
 ## What each test file covers
 
@@ -105,7 +104,7 @@ reintroducing e.g. the four old per-variant Baysor scripts (merged into
 `build_baysor_spatialdata.py --variant {plain,prior,conf,nuclear_prior}`)
 instead of adding a new `--variant`.
 
-### segan tests (segan env)
+### segan tests (`src/segbench/segan/*`)
 
 - **`test_compare.py`, `test_spatial.py`** — ordinary unit tests against
   `src/segbench/segan/*`, most using `tmp_path` fixtures rather than real
@@ -114,7 +113,7 @@ instead of adding a new `--variant`.
   `results/figures/`, calling `segan.figure_qa.check_saved_figure()` on
   each. See "Plot clarity" below.
 
-### segimg tests (segimg env)
+### segimg tests (`src/segbench/segimg/*`)
 
 - **`test_io.py`** — ordinary unit tests against `src/segbench/segimg/io.py`,
   using a `tmp_path` fixture that builds a miniature fake Xenium bundle
@@ -158,11 +157,12 @@ directly) with Docker installed and the image pulled, and visually
 inspecting the resulting mask.
 
 Similarly, `run_stardist()` and `run_baysor()`'s real conda-env/Julia
-invocations (`conda run -n stardist ...`, the Julia Baysor binary) are only
+invocations (`conda run -n mesmer ...`, the Julia Baysor binary) are only
 argument-checked against a mocked `subprocess.run`, not actually executed by
-the test suite.
+the test suite — except for the one-off manual verification described in
+"StarDist and Mesmer now share one env" below.
 
-### segcore tests (segcore env)
+### segcore tests (`src/segbench/segcore/*`)
 
 - **`test_quantify.py`** — unit tests for `segbench.segcore.quantify`'s two
   aggregation functions, no real data or fixtures needed. `quantify_cells`
@@ -192,7 +192,7 @@ tests plus static source checks — none of it exercises the scripts under
 `scripts/` against real Xenium data (masks, `transcripts_baysor.parquet`,
 etc.). Verifying an actual `scripts/*.py` run end-to-end (correct cell
 counts, sane capture-rate percentages, a `.zarr` that opens and matches
-expectations) currently means running it manually via `conda run -n segcore
+expectations) currently means running it manually via `conda run -n segan
 python scripts/<script>.py ...` against `data/processed/roi/` and eyeballing
 the printed summary line against the equivalent run before any change —
 there's no automated regression check tying script output to expected
@@ -322,17 +322,98 @@ Don't expect a fresh Leiden-dependent rerun (`run_comparison.py`,
 numbers exactly, and don't overwrite the committed tables with a fresh run's
 output without diffing first.
 
-### `all_segcore` fails a `snakemake -n` dry run: pre-existing wildcard bug
+### Fixed: `all_segcore` used to fail a `snakemake -n` dry run
 
-`rule build_voronoi_spatialdata` in the `Snakefile` (segcore section) declares `output:
-f"{SD}/voronoi_{{suffix}}.zarr"` but reads `{detector}` in a `params:`
-lambda with no `wildcard_constraints` tying `detector` to `suffix` — running
-`snakemake -n` (or `-n all_segcore`/plain `snakemake -n`) fails with
-`WildcardError: ... 'detector'` before even reaching `build_voronoi_cellpose`.
-This predates the repo recombination (confirmed against the original
-`spatial-segmentation-core` repo's `Snakefile`, same error) — it isn't
-something the merge introduced, and it isn't fixed here since fixing rule
-logic wasn't in scope for the recombination itself. `all_segimg` and
-`all_segan` both pass a dry run cleanly. Whoever picks up `segcore` work
-next should either merge `detector`/`suffix` into one wildcard or add
-`wildcard_constraints`.
+`rule build_voronoi_spatialdata` in the `Snakefile` (segcore section) used to
+declare `output: f"{SD}/voronoi_{{suffix}}.zarr"` but read `{detector}` in
+`input:`/a `params:` lambda with no `wildcard_constraints` tying `detector`
+to `suffix` — running `snakemake -n` (or `-n all_segcore`/plain `snakemake
+-n`) failed with `WildcardError: ... 'detector'` before even reaching
+`build_voronoi_cellpose`. This predated the repo recombination (confirmed
+against the original `spatial-segmentation-core` repo's `Snakefile`, same
+error). Fixed by referencing `{{suffix}}` directly in `input:` and using
+`{wildcards.suffix}` in `shell:` (dropping the now-redundant `params:`
+block), matching the style already used elsewhere in the file (e.g. the
+`run_watershed` rule). `detector` and `suffix` were always the same value for
+this rule; there was never a real second wildcard. `snakemake -n` and
+`snakemake -n all_segcore` both pass a full dry run cleanly now.
+
+### Env consolidation: 5 conda envs down to 2 (`segan`, `mesmer`)
+
+Originally `segimg`, `segcore`, `segan`, `stardist`, and `mesmer` were five
+separate conda envs. Checked each merge candidate against real package
+metadata rather than assuming:
+
+**`segimg` + `segcore` + `segan` → `segan`.** All three were Python 3.11
+with no conflicting pins (`environment-segimg.yml`/`environment-segcore.yml`
+folded into `environment.yml`, then deleted). Clean merge — no version
+conflicts — except for one regression caught during verification: `conda env
+update -n segan -f environment.yml` silently pulled in **pandas 3.0.3**
+(neither old `environment.yml` nor `environment-segimg.yml`/
+`environment-segcore.yml` pinned pandas), where the untouched `segimg`/
+`segcore` envs were both on 2.3.3. Pandas 3.0's new default nullable-string
+dtype for the `obs` index broke `test_build.py`'s zarr round-trip tests with
+`RuntimeError: anndata.settings.allow_write_nullable_strings is False,
+because writing of pd.arrays.{StringArray,ArrowStringArray} is new and not
+supported in anndata < 0.11` — a real behavior change from an unrelated
+dependency re-resolution, not something obviously connected to adding
+PyTorch/Cellpose/scikit-image. Fixed by pinning `pandas<3` in
+`environment.yml`. This is exactly the class of silent-drift risk the Leiden
+non-determinism note above warns about — re-verify the full test suite after
+any env merge or update, don't just check that the packages you meant to add
+installed.
+
+Once merged, `tests/conftest.py`'s `pytest_ignore_collect` hook (see git
+history) had nothing left to gate — every stage's dependencies are
+importable from the one env — so it was deleted rather than kept as dead
+code. A bare `pytest` from `segan` now collects and passes all tests in one
+invocation with zero skips.
+
+**`stardist` + `mesmer` → `mesmer`.** `deepcell==0.12.10` declares
+`Requires-Dist: tensorflow~=2.8.0` (`pip show`'s `Requires:` field doesn't
+show version specifiers — check the `.dist-info/METADATA` file's
+`Requires-Dist` lines directly). `stardist==0.9.2`/`csbdeep==0.8.2` declare
+**no** TensorFlow requirement in their base install at all (only via an
+unused `tf1` extra) — the `tensorflow-cpu==2.21.0` in the old standalone
+`stardist` env was just whatever was latest when that env was built, not
+something StarDist itself demanded. Both envs already independently used
+Python 3.10.20.
+
+Validated before adopting, not just assumed: cloned `mesmer` to a throwaway
+env (`conda create -n <tmp> --clone mesmer`), `pip install stardist==0.9.2
+csbdeep==0.8.2` into the clone — installed cleanly, zero conflicts, every
+dependency `stardist`/`csbdeep` needed was already satisfied by `mesmer`'s
+exact existing pins (numpy, scipy, matplotlib, scikit-image, tifffile,
+imageio all matched exactly; only `numba`/`llvmlite`/`csbdeep`/`stardist`
+themselves were new). Then ran the real `scripts/run_stardist.py` against
+the actual ROI DAPI image through the clone and diffed the output mask
+against the committed `data/processed/roi/masks_stardist.tif`:
+
+```text
+n_labels: 24745 vs 24745 (exact match, also matches results/tables/cell_counts.csv)
+foreground/background pixel agreement: 1.0
+foreground IoU: 1.0
+per-cell areas, sorted: identical arrays
+```
+
+Not literally bit-identical only because StarDist assigns label ID numbers
+in whatever order its internal processing produces them, which can differ
+run-to-run even with identical results — label IDs are arbitrary, not
+meaningful, so this doesn't count against the match. TensorFlow 2.8.4
+(Mesmer's pin) vs. 2.21.0 (StarDist's old env) produced functionally
+identical segmentation output; StarDist's forward-pass-only inference on a
+frozen pretrained model apparently isn't sensitive to the numerical
+differences between those two versions, at least not on CPU. Given that
+result, installed `stardist`/`csbdeep` into the real `mesmer` env (not just
+the clone), confirmed `deepcell` still imports and `tensorflow.__version__`
+is still `2.8.4` (untouched), and re-pointed `stardist_run.py`'s
+`_CONDA_ENV` at `"mesmer"`. The old standalone `stardist` conda env is no
+longer referenced anywhere in this repo but wasn't deleted from disk as
+part of this change — remove it manually if you want the disk space back.
+
+Folding the `segan` env (PyTorch, Python 3.11) into this same Python
+3.10/TensorFlow 2.8.4 env was not attempted — `segimg`/`segcore`/`segan`
+were already merged and fully verified on Python 3.11 by this point, and
+redoing that merge on Python 3.10 to chase a single env would have meant
+re-verifying all of it again for uncertain benefit. Two envs instead of one
+is still a real reduction from the original five, not a shortfall.
