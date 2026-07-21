@@ -25,8 +25,7 @@ Preview the DAG first:               snakemake -n
 # ══════════════════════════════════════════════════════════════════════════
 # segimg stage: raw Xenium bundle + H&E -> per-method label masks
 #
-# Four toolchains, none of which Snakemake manages directly (see README) —
-# every rule below shells out to an existing wrapper script/binary exactly as
+# Four toolchains, none of which Snakemake manages directly (see README) -# every rule below shells out to an existing wrapper script/binary exactly as
 # it would be run by hand, so Snakemake only supplies dependency tracking and
 # parallelism, not environment provisioning:
 #   - segan env (conda run -n segan ...): CellPose, geometry, I/O, most scripts
@@ -259,7 +258,7 @@ rule run_baysor_nuclear_priors:
 # segcore stage: masks + raw transcripts -> one SpatialData.zarr per method
 #
 # Everything here runs in the shared segan env, but this stage itself never
-# runs a model — it only reads mask TIFFs the segimg stage already produced
+# runs a model - it only reads mask TIFFs the segimg stage already produced
 # and raw parquet tables.
 # ══════════════════════════════════════════════════════════════════════════
 
@@ -421,7 +420,7 @@ rule build_baysor_nuclear_prior:
 # segan stage: SpatialData in -> comparison tables + figures out
 #
 # Everything here runs in the shared segan env, but this stage itself does
-# no image processing — it never opens a TIFF, only SpatialData/scanpy.
+# no image processing - it never opens a TIFF, only SpatialData/scanpy.
 # ══════════════════════════════════════════════════════════════════════════
 
 TABLES = "results/tables"
@@ -434,6 +433,7 @@ rule all_segan:
         f"{TABLES}/celltype_centroid_distance.csv",
         f"{FIGURES}/celltype_spatial_by_method.png",
         f"{FIGURES}/negative_marker.png",
+        f"{FIGURES}/negative_marker_pairs.png",
         f"{FIGURES}/negative_marker_calibrated.png",
         f"{FIGURES}/cross_lineage_bleed.png",
         f"{TABLES}/cluster3_stromal_test.csv",
@@ -452,8 +452,12 @@ rule all_segan:
         f"{FIGURES}/clustering_agreement.png",
         f"{FIGURES}/lum_ep_subtypes/lum_ep_resolution_sweep.png",
         f"{FIGURES}/lum_ep_subtypes/lum_ep_resolution_sweep_baysor.png",
+        f"{FIGURES}/synthesis_rank_bump.png",
+        f"{FIGURES}/synthesis_b2_b3_scatter.png",
+        f"{FIGURES}/synthesis_factorial_heatmap.png",
+        f"{FIGURES}/synthesis_cross_benchmark_heatmap.png",
         # local_morans and de_disagree write a dynamic per-method/per-matcher
-        # file set with no fixed name to declare here — run them by rule name
+        # file set with no fixed name to declare here - run them by rule name
         # directly: `snakemake local_morans de_disagree`.
 
 # ── Stage 6: cross-method comparison (B1/B2 anchors) ─────────────────────
@@ -472,7 +476,7 @@ rule compare_he_anchor:
     shell:
         "conda run -n segan python scripts/run_comparison.py --anchor he"
 
-# ── Stage 13: B3 (scRNA-seq) anchor — different shape, not folded into --anchor ──
+# ── Stage 13: B3 (scRNA-seq) anchor - different shape, not folded into --anchor ──
 
 rule reference_projection:
     input:
@@ -525,6 +529,7 @@ rule negative_marker:
         f"{TABLES}/cell_counts.csv",
     output:
         f"{FIGURES}/negative_marker.png",
+        f"{FIGURES}/negative_marker_pairs.png",
         f"{FIGURES}/negative_marker_calibrated.png",
         f"{TABLES}/negative_marker_calibrated_thresholds.csv",
     shell:
@@ -552,6 +557,27 @@ rule make_figures:
         f"{TABLES}/cell_counts.csv",
     shell:
         "conda run -n segan python scripts/make_figures.py"
+
+rule make_synthesis_data:
+    input:
+        f"{TABLES}/comparison_he_anchor_summary.csv",
+        f"{TABLES}/celltype_centroid_distance_summary.csv",
+        f"{TABLES}/negative_marker_summary.csv",
+    output:
+        f"{TABLES}/cross_benchmark_synthesis.csv",
+    shell:
+        "conda run -n segan python scripts/make_synthesis_data.py"
+
+rule make_synthesis_figures:
+    input:
+        f"{TABLES}/cross_benchmark_synthesis.csv",
+    output:
+        f"{FIGURES}/synthesis_rank_bump.png",
+        f"{FIGURES}/synthesis_b2_b3_scatter.png",
+        f"{FIGURES}/synthesis_factorial_heatmap.png",
+        f"{FIGURES}/synthesis_cross_benchmark_heatmap.png",
+    shell:
+        "conda run -n segan python scripts/make_synthesis_figures.py"
 
 # ── Stage 7: resolution sensitivity ───────────────────────────────────────
 

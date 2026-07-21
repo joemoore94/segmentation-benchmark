@@ -30,7 +30,7 @@ from segbench.segan.load import load_method
 
 TABLES_DIR = Path("results/tables")
 
-# Nuclear detectors (CellPose/StarDist/Mesmer only — no 10x Ranger), the
+# Nuclear detectors (CellPose/StarDist/Mesmer only - no 10x Ranger), the
 # Voronoi/Baysor comparisons excluding the 10x-Ranger-seeded variants, and
 # the three methods promoted after triage (see FULL_PROJECT.md "Promoted
 # methods").

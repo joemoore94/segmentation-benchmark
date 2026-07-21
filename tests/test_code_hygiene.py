@@ -1,8 +1,8 @@
 """Static code-hygiene checks that catch common maintenance hazards.
 
 These tests scan the source and script files for patterns that have caused
-bugs or dead code in the past. They're pure AST/regex over source text — no
-imports of segan/segimg/segcore or their dependencies — so they run in any
+bugs or dead code in the past. They're pure AST/regex over source text - no
+imports of segan/segimg/segcore or their dependencies - so they run in any
 one of the repo's conda envs without needing the other two installed:
 
 - Magic numbers that should be shared constants
@@ -68,7 +68,7 @@ def test_no_sys_path_insert():
 # ── Invalid NDArray type parameters ──────────────────────────────────────
 
 def test_no_ndarray_np_number():
-    """NDArray[np.number] is invalid — use np.floating, np.integer, etc."""
+    """NDArray[np.number] is invalid - use np.floating, np.integer, etc."""
     pattern = re.compile(r"NDArray\[np\.number\]")
     violations = []
     for p in ALL_PY:
@@ -162,5 +162,5 @@ def test_no_superseded_scripts():
     for old, replacement in superseded.items():
         matches = list(SCRIPTS_DIR.rglob(old))
         assert not matches, (
-            f"scripts/{old} is superseded by {replacement} — delete it"
+            f"scripts/{old} is superseded by {replacement} - delete it"
         )

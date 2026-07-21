@@ -66,7 +66,7 @@ def main(detector: str) -> None:
     t0 = time.time()
     ws_mask = watershed(landscape, markers=seeds, compactness=0.01).astype(np.int32)
     elapsed = time.time() - t0
-    print(f"  Done in {elapsed:.1f}s — {ws_mask.max()} cells")
+    print(f"  Done in {elapsed:.1f}s - {ws_mask.max()} cells")
 
     out_path = ROI_DIR / f"masks_watershed_{MASK_SUFFIX[detector]}.tif"
     tifffile.imwrite(out_path, ws_mask)

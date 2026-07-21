@@ -313,7 +313,7 @@ class Context:
 
         Cheap (KDTree query + Euclidean distance), so every caller just
         recomputes it from the cached projections rather than passing it
-        around — keeps each figure/table function independently callable.
+        around - keeps each figure/table function independently callable.
         """
         from scipy.spatial import cKDTree
 
@@ -375,7 +375,7 @@ def _fig_umap(ctx: Context) -> None:
         f"PCA fit on {ctx.ref_n_obs:,} scRNA-seq cells, {len(ctx.shared_genes)} genes, "
         f"{ctx.var_explained:.0%} variance explained"
         if ctx.var_explained is not None else
-        f"no PCA — raw shared-transcript space, {ctx.ref_n_obs:,} scRNA-seq cells, "
+        f"no PCA - raw shared-transcript space, {ctx.ref_n_obs:,} scRNA-seq cells, "
         f"{len(ctx.shared_genes)} genes"
     )
     umap_space = "PCA/UMAP" if ctx.var_explained is not None else "shared-transcript/UMAP"
@@ -719,7 +719,7 @@ def _write_summary_table(ctx: Context) -> None:
         )
 
     print("\n" + "=" * 95)
-    print("SUMMARY: ARI vs 10x native (own-PCA clustering) — before and after projection")
+    print("SUMMARY: ARI vs 10x native (own-PCA clustering) - before and after projection")
     print("=" * 95)
     print(f"{'Method':<30} {'Ref clusters':>12}  {'ARI (before)':>12}  {'ARI (after)':>12}  {'ΔARI':>7}  {'Med. disp.':>11}")
     print("-" * 90)
@@ -728,7 +728,7 @@ def _write_summary_table(ctx: Context) -> None:
         n_cl = len(set(ref_leiden[label]))
         med_disp = (float(np.median(disp_by_method[label]))
                     if label in disp_by_method else None)
-        med_d_str = f"{med_disp:.2f}" if med_disp is not None else "—"
+        med_d_str = f"{med_disp:.2f}" if med_disp is not None else "-"
         ab = ari_before[label]
         aa = ari_after[label]
         d_ari = aa - ab

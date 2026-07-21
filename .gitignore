@@ -27,6 +27,7 @@ results/cache/*
 !results/tables/b1_new_methods_summary.csv
 !results/tables/cluster3_stromal_test.csv
 !results/tables/cluster3_caf_proximity.csv
+!results/tables/cross_benchmark_synthesis.csv
 
 # Python
 __pycache__/
@@ -46,3 +47,5 @@ Manifest.toml
 # OS
 .DS_Store
 .snakemake/
+
+CLAUDE.md

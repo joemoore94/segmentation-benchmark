@@ -38,8 +38,7 @@ TABLES = REPO / "results" / "tables"
 N_PCS = 30
 RANDOM_STATE = 0
 
-# Every implemented method (nuclear-only, expansion, whole-cell, Baysor sweep) —
-# this script covers the full roster, not just MAIN_METHODS, since it also
+# Every implemented method (nuclear-only, expansion, whole-cell, Baysor sweep) -# this script covers the full roster, not just MAIN_METHODS, since it also
 # feeds the recovery-section comparisons.
 METHODS = list(METHOD_LABELS.keys())
 

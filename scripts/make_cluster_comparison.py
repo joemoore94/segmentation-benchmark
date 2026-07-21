@@ -1,4 +1,4 @@
-"""Clustering agreement vs 10x native — grouped vertical bar chart.
+"""Clustering agreement vs 10x native - grouped vertical bar chart.
 
 Shows ARI (×100), Hungarian disagreement %, and argmax disagreement % for
 every method compared to 10x native.
@@ -26,8 +26,7 @@ from segbench.segan.style import apply_style
 TABLES_DIR = Path("results/tables")
 FIGURES = Path("results/figures")
 
-# Nuclear-only detectors (cellpose/stardist/mesmer/10x_ranger) are excluded —
-# they belong only in the recovery section, not this downstream comparison
+# Nuclear-only detectors (cellpose/stardist/mesmer/10x_ranger) are excluded -# they belong only in the recovery section, not this downstream comparison
 # figure (see make_figures.py's fig_spatial_morans_dotplot for the same rule).
 ALL_METHODS = [k for k, _ in COMPARISON_ORDER]
 

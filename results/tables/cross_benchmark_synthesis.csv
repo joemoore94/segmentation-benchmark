@@ -1,0 +1,30 @@
+method_key,label,family,coarse_group,b1_ari,b2_ari,b3_dist,neg_rate_pct
+cellpose_cyto3_density,Cellpose cyto3 (DAPI+density),Whole-cell NN,Whole-cell NN,0.569,0.8067355543033664,3.8654,1.83812915022615
+mesmer_wholecell_density,Mesmer WC (DAPI+density),Whole-cell NN,Whole-cell NN,0.617,0.7761067536828082,3.7172,2.17280044665705
+cellpose_cyto3_eosin,Cellpose cyto3 (DAPI+eosin),Whole-cell NN,Whole-cell NN,0.598,0.7093124645676406,3.8358,1.6446991404011397
+cellpose_cyto3,Cellpose cyto3 (DAPI),Whole-cell NN,Whole-cell NN,0.54,0.6753034987720149,4.304,0.7716833787717701
+mesmer_wholecell_eosin,Mesmer WC (DAPI+eosin),Whole-cell NN,Whole-cell NN,0.59,,3.6787,2.52735680600705
+stardist_exp10um,Expansion 10µm (SD),Geometric 10um,Nuclear-seeded expansion,0.631,0.7283969345395246,3.5622,3.9523135987068
+mesmer_exp10um,Expansion 10µm (M),Geometric 10um,Nuclear-seeded expansion,0.67,0.6158576213863931,3.472,5.074434253583441
+10x_ranger_exp10um,Expansion 10µm (10x),Geometric 10um,Nuclear-seeded expansion,0.691,0.6213353142214094,3.5016,4.26684727395868
+cellpose_exp10um,Expansion 10µm (CP),Geometric 10um,Nuclear-seeded expansion,0.604,0.5524978839880054,3.4681,5.68779133194485
+stardist_exp20um,Expansion 20µm (SD),Geometric 20um,Nuclear-seeded expansion,0.644,0.7143417319566057,3.5531,4.25136391190139
+mesmer_exp20um,Expansion 20µm (M),Geometric 20um,Nuclear-seeded expansion,0.68,0.6363746625269562,3.4746,5.3140987233258
+10x_ranger_exp20um,Expansion 20µm (10x),Geometric 20um,Nuclear-seeded expansion,0.71,0.5898845352844424,3.4971,4.52505926176769
+cellpose_exp20um,Expansion 20µm (CP),Geometric 20um,Nuclear-seeded expansion,0.603,0.6256905048637764,3.4873,6.19359317663393
+watershed_10x,Watershed (10x),Watershed,Nuclear-seeded expansion,0.664,0.7107774463779976,3.5138,4.88486285133762
+watershed_mesmer,Watershed (M),Watershed,Nuclear-seeded expansion,0.674,0.6578586027407444,3.4694,5.56298105728902
+watershed_stardist,Watershed (SD),Watershed,Nuclear-seeded expansion,0.656,0.5975512628768707,3.579,4.55041422509597
+voronoi_mesmer,Voronoi (M),Voronoi,Nuclear-seeded expansion,0.686,0.604830950584221,3.4787,5.48002027930128
+voronoi_10x_ranger,Voronoi (10x),Voronoi,Nuclear-seeded expansion,0.592,0.6317578694553485,3.5004,4.881043095419519
+voronoi_stardist,Voronoi (SD),Voronoi,Nuclear-seeded expansion,0.584,0.6640601936045515,3.5375,4.49015883280119
+voronoi,Voronoi (CP),Voronoi,Nuclear-seeded expansion,0.63,0.5416260867796641,3.5337,6.446494098978469
+10x_native,10x native,Reference,10x native (reference),1.0,0.5897118646625964,3.4953,4.50294130094375
+baysor_prior_c10,Baysor (CP prior 1.0),Transcript-density,Baysor PSC sweep,0.501,0.6538859391976972,4.2758,2.1691333311456
+baysor_prior_c08,Baysor (CP prior 0.8),Transcript-density,Baysor PSC sweep,0.488,0.5896541852846968,4.2894,2.2303584024722
+baysor_mesmer_prior_c10,Baysor (M prior 1.0),Transcript-density,Baysor PSC sweep,0.518,0.6975365594500599,4.2207,2.33597783654451
+baysor_stardist_prior_c10,Baysor (SD prior 1.0),Transcript-density,Baysor PSC sweep,0.498,0.6455578578936414,4.3791,1.7908267601519101
+baysor_10x_ranger_prior_c10,Baysor (10x prior 1.0),Transcript-density,Baysor PSC sweep,0.53,0.6813299156782995,4.3347,1.9055959894905299
+baysor_prior_c05,Baysor (CP prior 0.5),Transcript-density,Baysor PSC sweep,0.349,0.473409673086147,4.6413,3.2799105478941404
+baysor_prior,Baysor (CP prior 0.2),Transcript-density,Baysor PSC sweep,0.318,0.414978517516031,4.6088,4.7111903887519
+baysor,Baysor,Transcript-density,Baysor PSC sweep,0.305,0.4710822456769222,4.6475,5.0106435238251095

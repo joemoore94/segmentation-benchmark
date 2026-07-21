@@ -50,7 +50,7 @@ LEIDEN_RES = 1.0
 N_PCS = 30
 RANDOM_STATE = 0
 
-# MAIN_METHODS minus the lower-confidence Baysor PSC steps (0.2, 0.8) — this
+# MAIN_METHODS minus the lower-confidence Baysor PSC steps (0.2, 0.8) - this
 # analysis only needs the PSC=1.0 endpoint alongside the no-prior baseline.
 METHODS = [m for m in MAIN_METHODS if m not in ("baysor_prior", "baysor_prior_c08")]
 
@@ -164,7 +164,7 @@ def main() -> None:
     mean_int = np.nanmean(ari_internal[mask])
     mean_ref = np.nanmean(ari_ref[mask])
     mean_delta = np.nanmean(delta[mask])
-    print(f"\nMean off-diagonal ARI — internal: {mean_int:.3f}, "
+    print(f"\nMean off-diagonal ARI - internal: {mean_int:.3f}, "
           f"reference: {mean_ref:.3f}, Δ: {mean_delta:+.3f}")
 
     # Per-family breakdown

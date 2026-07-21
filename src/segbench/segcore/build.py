@@ -2,7 +2,7 @@
 
 Schema: ``.tables["table"]`` always; ``.labels[...]`` only for mask-based
 methods (Baysor/Voronoi/10x-native have no pixel mask). No
-``.images``/``.points``/``.shapes`` per method — DAPI, H&E, and transcripts
+``.images``/``.points``/``.shapes`` per method - DAPI, H&E, and transcripts
 stay once as plain files in the shared data/processed/roi/, not duplicated
 into 33 zarr stores. Every function in segan's
 compare.py/spatial.py consumes only adata.X/.obs/.var_names, so

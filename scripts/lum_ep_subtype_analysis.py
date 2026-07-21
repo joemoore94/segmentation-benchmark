@@ -55,8 +55,7 @@ METHOD_TAG = args.method
 # The default method (10x_native) writes plain, unsuffixed figure names to
 # match what's already tracked under results/figures/lum_ep_subtypes/; every
 # other method gets a "_{METHOD_TAG}" suffix. Tables always carry a suffix,
-# but the default method uses the short alias "_10x" (not "_10x_native") —
-# matching the tracked results/tables/lum_ep_*_10x.csv files.
+# but the default method uses the short alias "_10x" (not "_10x_native") -# matching the tracked results/tables/lum_ep_*_10x.csv files.
 FIG_SUFFIX = "" if METHOD_TAG == "10x_native" else f"_{METHOD_TAG}"
 TABLE_SUFFIX = "_10x" if METHOD_TAG == "10x_native" else f"_{METHOD_TAG}"
 
@@ -198,7 +197,7 @@ ax2.set_ylabel("Luminal epithelial subclusters", color="orchid")
 ax2.tick_params(axis="y", labelcolor="orchid")
 
 ax1.axvline(1.0, color="grey", ls="--", alpha=0.5, label="res=1.0 (default)")
-ax1.set_title(f"Leiden resolution sweep — luminal epithelial splitting ({METHOD_TAG})")
+ax1.set_title(f"Leiden resolution sweep - luminal epithelial splitting ({METHOD_TAG})")
 fig.legend(loc="upper left", bbox_to_anchor=(0.12, 0.88))
 plt.tight_layout()
 plt.savefig(FIG_DIR / f"lum_ep_resolution_sweep{FIG_SUFFIX}.png", dpi=200, bbox_inches="tight")

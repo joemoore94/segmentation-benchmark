@@ -1,4 +1,4 @@
-<title>segmentation-benchmark — architecture map</title>
+<title>segmentation-benchmark - architecture map</title>
 <style>
   @font-face {
     font-family: "sb-serif-fallback";
@@ -18,13 +18,13 @@
     --mono-tint: #eef4f4;
     --shadow: 0 1px 2px rgba(20, 32, 43, 0.06), 0 8px 24px -12px rgba(20, 32, 43, 0.12);
 
-    --s1: #3b5ba5; /* acquisition — DAPI blue */
-    --s2: #b23a56; /* masks — eosin rose */
-    --s3: #a8791c; /* spatialdata — transcript gold */
-    --s4: #1c8577; /* comparison — moran teal */
-    --s5: #6b4a94; /* visualization — violet */
-    --s6: #4c7a3d; /* qa — moss */
-    --s7: #57626d; /* orchestration — graphite */
+    --s1: #3b5ba5; /* acquisition - DAPI blue */
+    --s2: #b23a56; /* masks - eosin rose */
+    --s3: #a8791c; /* spatialdata - transcript gold */
+    --s4: #1c8577; /* comparison - moran teal */
+    --s5: #6b4a94; /* visualization - violet */
+    --s6: #4c7a3d; /* qa - moss */
+    --s7: #57626d; /* orchestration - graphite */
 
     --font-display: "sb-serif-fallback", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
     --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Helvetica, Arial, sans-serif;
@@ -477,10 +477,10 @@
 
 <div class="wrap">
   <div class="root-card">
-    <div class="eyebrow">Level 0 — root objective</div>
+    <div class="eyebrow">Level 0 - root objective</div>
     <p>
-      33 method variants — a nuclear-detector × expansion factorial, whole-cell NN models, and a Baysor
-      transcript-EM sweep — segment the same 2mm × 2mm Xenium breast-tissue ROI, then get scored against
+      33 method variants - a nuclear-detector × expansion factorial, whole-cell NN models, and a Baysor
+      transcript-EM sweep - segment the same 2mm × 2mm Xenium breast-tissue ROI, then get scored against
       three independent anchors (10x native, H&amp;E morphology, matched scRNA-seq) so no single reference
       is trusted alone. Three pipeline stages, one repo: <strong>segimg</strong> (masks) →
       <strong>segcore</strong> (SpatialData) → <strong>segan</strong> (comparison + figures).
@@ -490,7 +490,7 @@
 
   <div id="tree"></div>
 
-  <footer>docs/architecture.html — generated navigational map, not build output. Regenerate by hand when the pipeline structure changes.</footer>
+  <footer>docs/architecture.html - generated navigational map, not build output. Regenerate by hand when the pipeline structure changes.</footer>
 </div>
 
 <script>
@@ -510,7 +510,7 @@
       d: "Raw Xenium bundle + registered H&E → cropped ROI and derived channels every downstream method reads.",
       c: [
         { k: "script", t: "download_data.sh", f: "scripts/download_data.sh",
-          d: "Downloads the Xenium FFPE Human Breast (Janesick et al. 2023, IDC With Addon) bundle into data/raw/ — ~8.4 GB." },
+          d: "Downloads the Xenium FFPE Human Breast (Janesick et al. 2023, IDC With Addon) bundle into data/raw/ - ~8.4 GB." },
         { k: "script", t: "extract_roi.py", f: "scripts/extract_roi.py",
           d: "Thin CLI wrapper around segimg.io.extract_roi(); also writes roi_metadata.json so segcore/segan don't hardcode ROI bounds.",
           c: [
@@ -531,13 +531,13 @@
     {
       id: "masks", n: "02", color: "--s2",
       t: "Generate Segmentation Masks",
-      d: "segimg stage — four toolchains producing the 33 method variants' per-method label masks. Snakemake only tracks dependencies here; each rule shells out to a wrapper exactly as it'd be run by hand.",
+      d: "segimg stage - four toolchains producing the 33 method variants' per-method label masks. Snakemake only tracks dependencies here; each rule shells out to a wrapper exactly as it'd be run by hand.",
       c: [
         { k: "group", t: "Nuclear detectors (4)", c: [
           { k: "script", t: "run_cellpose_roi.py", f: "scripts/run_cellpose_roi.py", d: "Runs CellPose on the extracted ROI's DAPI image and saves the label mask.",
             c: [{ k: "func", t: "run_cellpose()", f: "src/segbench/segimg/segmentation/cellpose_run.py", d: "Segments cells in an image with CellPose and returns an integer label mask." }] },
           { k: "script", t: "run_stardist_roi.py", f: "scripts/run_stardist_roi.py", d: "Runs StarDist on the extracted ROI's DAPI image.",
-            c: [{ k: "func", t: "run_stardist()", f: "src/segbench/segimg/segmentation/stardist_run.py", d: "Segments nuclei with StarDist, run via `conda run -n mesmer` (deepcell's TensorFlow 2.8 pin satisfies StarDist too, verified by diffing output masks — see TEST.md)." }] },
+            c: [{ k: "func", t: "run_stardist()", f: "src/segbench/segimg/segmentation/stardist_run.py", d: "Segments nuclei with StarDist, run via `conda run -n mesmer` (deepcell's TensorFlow 2.8 pin satisfies StarDist too, verified by diffing output masks - see TEST.md)." }] },
           { k: "script", t: "run_mesmer.sh", f: "scripts/run_mesmer.sh", d: "Runs Mesmer nuclear segmentation via the vanvalenlab/deepcell-applications Docker image.",
             c: [
               { k: "func", t: "run_mesmer()", f: "src/segbench/segimg/segmentation/mesmer_run.py", d: "Segments cells with Mesmer via the deepcell-applications Docker image." },
@@ -555,7 +555,7 @@
         { k: "group", t: "Baysor transcript segmentation (Julia EM)", c: [
           { k: "func", t: "run_baysor()", f: "src/segbench/segimg/segmentation/baysor_run.py", d: "Segments cells from transcript coordinates with Baysor." },
           { k: "script", t: "tile_transcripts.py", f: "scripts/tile_transcripts.py",
-            d: "Splits the ROI transcript table into 4 overlapping quadrant tiles — Baysor's EM runtime scales ~N^1.8, so the full 3.4M-transcript ROI runs as 4 tractable jobs." },
+            d: "Splits the ROI transcript table into 4 overlapping quadrant tiles - Baysor's EM runtime scales ~N^1.8, so the full 3.4M-transcript ROI runs as 4 tractable jobs." },
           { k: "script", t: "add_nuclear_prior.py", f: "scripts/add_nuclear_prior.py",
             d: "Adds a nuclear-mask prior column to the Baysor transcript table; generalized to work with any nuclear label mask." },
           { k: "config", t: "configs/baysor*.toml (5 files)", f: "configs/",
@@ -572,7 +572,7 @@
     {
       id: "sd", n: "03", color: "--s3",
       t: "Convert to SpatialData",
-      d: "segcore stage — masks + raw transcripts → one SpatialData .zarr per method variant. Runs in the shared segan env; this stage itself never runs a model, only reads mask TIFFs the segimg stage already produced.",
+      d: "segcore stage - masks + raw transcripts → one SpatialData .zarr per method variant. Runs in the shared segan env; this stage itself never runs a model, only reads mask TIFFs the segimg stage already produced.",
       c: [
         { k: "file", t: "quantify.py", f: "src/segbench/segcore/quantify.py", c: [
           { k: "func", t: "load_mask()", f: "src/segbench/segcore/quantify.py", d: "Reads a label mask TIFF, squeezing DeepCell/Mesmer's 4D (1,H,W,1) output to 2D." },
@@ -583,25 +583,25 @@
           { k: "func", t: "build_spatialdata_object()", f: "src/segbench/segcore/build.py", d: "Wraps an AnnData (from quantify_cells/quantify_baysor) into a SpatialData object for one method." },
         ] },
         { k: "group", t: "Driving scripts", c: [
-          { k: "script", t: "quantify_nuclear_masks.py", f: "scripts/quantify_nuclear_masks.py", d: "Quantifies all four nuclear detectors against the same qv≥20, non-control transcript set — the nuclear-only factorial baseline." },
+          { k: "script", t: "quantify_nuclear_masks.py", f: "scripts/quantify_nuclear_masks.py", d: "Quantifies all four nuclear detectors against the same qv≥20, non-control transcript set - the nuclear-only factorial baseline." },
           { k: "script", t: "quantify_wholecell_masks.py", f: "scripts/quantify_wholecell_masks.py", d: "Quantifies the whole-cell NN masks (cyto3, Mesmer WC) that segimg already wrote." },
-          { k: "script", t: "build_10x_spatialdata.py", f: "scripts/build_10x_spatialdata.py", d: "Builds the 10x-native anchor's SpatialData object — merges 10x's already-quantified cell × gene matrix with per-cell spatial metadata." },
+          { k: "script", t: "build_10x_spatialdata.py", f: "scripts/build_10x_spatialdata.py", d: "Builds the 10x-native anchor's SpatialData object - merges 10x's already-quantified cell × gene matrix with per-cell spatial metadata." },
           { k: "script", t: "build_baysor_spatialdata.py", f: "scripts/build_baysor_spatialdata.py", d: "Merges tiled Baysor output into a per-cell SpatialData object for any variant (plain / prior / conf sweep / nuclear-prior)." },
           { k: "script", t: "build_expansion_spatialdata.py", f: "scripts/build_expansion_spatialdata.py", d: "Quantifies a geometrically-expanded or watershed-expanded mask into a SpatialData object." },
-          { k: "script", t: "build_voronoi_spatialdata.py", f: "scripts/build_voronoi_spatialdata.py", d: "Voronoi assignment: every transcript to its nearest nuclear centroid (scipy cKDTree) — no pixel mask involved." },
+          { k: "script", t: "build_voronoi_spatialdata.py", f: "scripts/build_voronoi_spatialdata.py", d: "Voronoi assignment: every transcript to its nearest nuclear centroid (scipy cKDTree) - no pixel mask involved." },
         ] },
       ],
     },
     {
       id: "cmp", n: "04", color: "--s4",
       t: "Cross-Method Comparison & Statistics",
-      d: "segan stage — the comparison/statistics library plus ~25 analysis scripts driving Stages 6–16 of the waterfall (agreement, spatial disagreement, reference projection, annotation).",
+      d: "segan stage - the comparison/statistics library plus ~25 analysis scripts driving Stages 6–16 of the waterfall (agreement, spatial disagreement, reference projection, annotation).",
       c: [
         { k: "file", t: "load.py", f: "src/segbench/segan/load.py", c: [
           { k: "func", t: "load_method()", f: "src/segbench/segan/load.py", d: "Returns the per-cell AnnData table for a segmentation method by name." },
           { k: "func", t: "method_exists()", f: "src/segbench/segan/load.py", d: "Whether data/spatialdata/<name>.zarr exists." },
         ] },
-        { k: "file", t: "compare.py", f: "src/segbench/segan/compare.py", d: "Matching, clustering, scoring, and agreement — the core cross-method statistics.", c: [
+        { k: "file", t: "compare.py", f: "src/segbench/segan/compare.py", d: "Matching, clustering, scoring, and agreement - the core cross-method statistics.", c: [
           { k: "func", t: "subset_to_region()", f: "src/segbench/segan/compare.py", d: "Subsets an AnnData to cells whose centroid falls within a rectangular region." },
           { k: "func", t: "cell_count_summary()", f: "src/segbench/segan/compare.py", d: "Per-method cell counts and transcripts-per-cell summary statistics." },
           { k: "func", t: "match_cells_by_centroid()", f: "src/segbench/segan/compare.py", d: "Pairs up cells from two methods by nearest-neighbor centroid distance." },
@@ -613,14 +613,14 @@
           { k: "func", t: "cluster_embedding()", f: "src/segbench/segan/compare.py", d: "Same pipeline as cluster_cell_types(), plus a 2D UMAP embedding." },
           { k: "func", t: "cell_type_agreement()", f: "src/segbench/segan/compare.py", d: "Agreement between two methods' cell-type labels, for matched cell pairs." },
           { k: "func", t: "match_cluster_labels()", f: "src/segbench/segan/compare.py", d: "Relabels one method's clusters onto another's vocabulary, one-to-one (Hungarian)." },
-          { k: "func", t: "match_cluster_labels_argmax()", f: "src/segbench/segan/compare.py", d: "Same relabeling, many-to-one (argmax) — relaxes the 1-to-1 constraint." },
+          { k: "func", t: "match_cluster_labels_argmax()", f: "src/segbench/segan/compare.py", d: "Same relabeling, many-to-one (argmax) - relaxes the 1-to-1 constraint." },
         ] },
         { k: "file", t: "spatial.py", f: "src/segbench/segan/spatial.py", d: "Moran's I, LISA, disagreement structure, and density estimation.", c: [
           { k: "func", t: "morans_i()", f: "src/segbench/segan/spatial.py", d: "Moran's I spatial autocorrelation statistic for values at given coordinates." },
           { k: "func", t: "morans_i_permutation_test()", f: "src/segbench/segan/spatial.py", d: "Observed Moran's I and a two-sided permutation-test p-value." },
           { k: "func", t: "proximity_permutation_test()", f: "src/segbench/segan/spatial.py", d: "One-sided bootstrap test: are target points closer to a reference set than chance?" },
           { k: "func", t: "disagreement_table()", f: "src/segbench/segan/spatial.py", d: "Per-matched-pair cell-type agreement table, with spatial coordinates attached." },
-          { k: "func", t: "local_morans_i()", f: "src/segbench/segan/spatial.py", d: "Per-cell local Moran's I — the Anselin (1995) LISA statistic." },
+          { k: "func", t: "local_morans_i()", f: "src/segbench/segan/spatial.py", d: "Per-cell local Moran's I - the Anselin (1995) LISA statistic." },
           { k: "func", t: "local_morans_i_cluster()", f: "src/segbench/segan/spatial.py", d: "LISA cluster label (HH / LL / HL / LH / NS) per cell." },
           { k: "func", t: "disagreement_spatial_structure()", f: "src/segbench/segan/spatial.py", d: "Tests whether disagreement between two methods is spatially structured." },
           { k: "func", t: "density_grid()", f: "src/segbench/segan/spatial.py", d: "Normalised 2D KDE of points, evaluated on a precomputed meshgrid." },
@@ -628,13 +628,13 @@
         { k: "file", t: "constants.py", f: "src/segbench/segan/constants.py", d: "Canonical marker gene sets (CANONICAL_MARKERS) and other shared constants used across annotation and comparison scripts." },
         { k: "group", t: "Agreement & consensus", c: [
           { k: "script", t: "run_comparison.py", f: "scripts/run_comparison.py", d: "Cross-method comparison anchored to either 10x native or H&E morphology (B1/B2)." },
-          { k: "script", t: "run_pairwise_consensus.py", f: "scripts/run_pairwise_consensus.py", d: "Pairwise inter-method ARI — do Voronoi variants raise agreement among themselves, not just vs. 10x native?" },
-          { k: "script", t: "compute_many_to_one.py", f: "scripts/compute_many_to_one.py", d: "Many-to-one cluster-matching accuracy — relaxes Hungarian's 1-to-1 constraint when one method over-splits a cell type." },
+          { k: "script", t: "run_pairwise_consensus.py", f: "scripts/run_pairwise_consensus.py", d: "Pairwise inter-method ARI - do Voronoi variants raise agreement among themselves, not just vs. 10x native?" },
+          { k: "script", t: "compute_many_to_one.py", f: "scripts/compute_many_to_one.py", d: "Many-to-one cluster-matching accuracy - relaxes Hungarian's 1-to-1 constraint when one method over-splits a cell type." },
           { k: "script", t: "run_convergence.py", f: "scripts/run_convergence.py", d: "Method convergence: pairwise ARI clustered internally (own PCA space) vs. in shared scRNA-seq reference space." },
           { k: "script", t: "annotate_clusters.py", f: "scripts/annotate_clusters.py", d: "Annotates 10x-native Leiden clusters with cell type labels via Wilcoxon marker genes; writes disagreement tables + UMAP figure." },
         ] },
         { k: "group", t: "Spatial disagreement", c: [
-          { k: "script", t: "run_local_morans.py", f: "scripts/run_local_morans.py", d: "Per-cell local Moran's I (LISA) for each pairwise disagreement table — HH/LL/HL/LH quadrant labels." },
+          { k: "script", t: "run_local_morans.py", f: "scripts/run_local_morans.py", d: "Per-cell local Moran's I (LISA) for each pairwise disagreement table - HH/LL/HL/LH quadrant labels." },
           { k: "script", t: "run_density_disagreement.py", f: "scripts/run_density_disagreement.py", d: "Tests whether cells where two methods' calls disagree sit in lower cell-state-density (Mellon) regions of PCA space." },
           { k: "script", t: "run_cell_size_disagreement.py", f: "scripts/run_cell_size_disagreement.py", d: "Does nucleus or cell area predict method mismatch, for each matched pair vs. 10x native?" },
           { k: "script", t: "run_de_disagree.py", f: "scripts/run_de_disagree.py", d: "Wilcoxon DE between cells two methods agree on vs. cells they disagree on, per pairwise comparison." },
@@ -668,9 +668,9 @@
           { k: "func", t: "apply_style()", f: "style.py (both stages)", d: "Sets a consistent matplotlib/seaborn style for all figures." },
         ] },
         { k: "script", t: "make_figures.py", f: "scripts/make_figures.py", d: "Generates publication-quality figures from the cross-method comparison tables and per-method AnnData." },
-        { k: "script", t: "make_agreement_explainer.py", f: "scripts/make_agreement_explainer.py", d: "Cell type vs. agreement/disagreement, full-ROI spatial comparison — a 7-row × 2-column figure." },
-        { k: "script", t: "make_celltype_spatial.py", f: "scripts/make_celltype_spatial.py", d: "Regenerates celltype_spatial_by_method.png — five representative methods, cells colored by scored cell type." },
-        { k: "script", t: "make_cluster_comparison.py", f: "scripts/make_cluster_comparison.py", d: "Clustering agreement vs. 10x native — grouped bar chart of ARI, Hungarian %, and argmax disagreement %." },
+        { k: "script", t: "make_agreement_explainer.py", f: "scripts/make_agreement_explainer.py", d: "Cell type vs. agreement/disagreement, full-ROI spatial comparison - a 7-row × 2-column figure." },
+        { k: "script", t: "make_celltype_spatial.py", f: "scripts/make_celltype_spatial.py", d: "Regenerates celltype_spatial_by_method.png - five representative methods, cells colored by scored cell type." },
+        { k: "script", t: "make_cluster_comparison.py", f: "scripts/make_cluster_comparison.py", d: "Clustering agreement vs. 10x native - grouped bar chart of ARI, Hungarian %, and argmax disagreement %." },
       ],
     },
     {
@@ -684,9 +684,9 @@
         { k: "test", t: "test_cellpose_run.py", f: "tests/test_cellpose_run.py", d: "Checks run_cellpose() invokes the model with the expected default channels and mask dtype." },
         { k: "test", t: "test_compare.py", f: "tests/test_compare.py", d: "Unit tests for compare.py's matching, clustering, scoring, and agreement functions." },
         { k: "test", t: "test_io.py", f: "tests/test_io.py", d: "Unit tests for segimg/io.py's ROI-cropping functions against small synthetic DAPI/H&E fixtures." },
-        { k: "test", t: "test_quantify.py", f: "tests/test_quantify.py", d: "Unit tests for quantify_cells() — checks counts and obs columns against a synthetic two-cell mask." },
+        { k: "test", t: "test_quantify.py", f: "tests/test_quantify.py", d: "Unit tests for quantify_cells() - checks counts and obs columns against a synthetic two-cell mask." },
         { k: "test", t: "test_segmentation_wrappers.py", f: "tests/test_segmentation_wrappers.py", d: "Checks the run_mesmer / run_stardist wrapper scripts invoke their subprocess with the expected arguments." },
-        { k: "test", t: "test_spatial.py", f: "tests/test_spatial.py", d: "Unit tests for spatial.py — e.g. Moran's I is high for spatially clustered synthetic values." },
+        { k: "test", t: "test_spatial.py", f: "tests/test_spatial.py", d: "Unit tests for spatial.py - e.g. Moran's I is high for spatially clustered synthetic values." },
         { k: "doc", t: "TEST.md", f: "TEST.md", d: "Living document of testing conventions: single-env invocation, visual-inspection requirements, known limitations." },
       ],
     },
@@ -702,7 +702,7 @@
           { k: "func", t: "rule all", f: "Snakefile", d: "The whole pipeline end to end: all_segimg + all_segcore + all_segan." },
         ] },
         { k: "config", t: "Conda environments (2)", f: "environment*.yml, mesmer-environment.yml",
-          d: "environment.yml (human-curated top-level segan spec, covers all three pipeline stages) + environment.lock.yml (segan lock); mesmer-environment.yml (Mesmer + StarDist, sharing deepcell's TensorFlow 2.8 pin — verified by diffing StarDist's output mask against its former standalone env, see TEST.md)." },
+          d: "environment.yml (human-curated top-level segan spec, covers all three pipeline stages) + environment.lock.yml (segan lock); mesmer-environment.yml (Mesmer + StarDist, sharing deepcell's TensorFlow 2.8 pin - verified by diffing StarDist's output mask against its former standalone env, see TEST.md)." },
         { k: "config", t: "pyproject.toml", f: "pyproject.toml", d: "src-layout setuptools package (segbench), pytest testpaths, and strict mypy config." },
         { k: "doc", t: "docs/dataset.md", f: "docs/dataset.md", d: "Dataset provenance: Xenium FFPE Human Breast (Janesick et al. 2023), source URLs, and per-file download notes." },
         { k: "doc", t: "README.md / FULL_PROJECT.md", f: "README.md, FULL_PROJECT.md", d: "README: framework overview + headline findings. FULL_PROJECT.md: complete write-up with extended results tables." },

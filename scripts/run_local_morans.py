@@ -24,7 +24,7 @@ TABLES_DIR = Path("results/tables")
 
 # Nuclear-only detectors, the Voronoi/Baysor comparison set, and the three
 # methods promoted after triage (Watershed 10x, Cellpose cyto3 density,
-# Mesmer WC density — see FULL_PROJECT.md "Promoted methods").
+# Mesmer WC density - see FULL_PROJECT.md "Promoted methods").
 _METHODS = (
     [m for m in ("cellpose", "stardist", "mesmer", "10x_ranger") if m in NUCLEAR_ONLY]
     + [k for k, _ in COMPARISON_ORDER]

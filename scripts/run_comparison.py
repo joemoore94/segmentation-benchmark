@@ -2,7 +2,7 @@
 
 Consolidates what were two scripts (run_comparison.py, hand-unrolled per
 method; run_comparison_he_anchor.py, already loop-based) into one, adopting
-the loop-based shape for both anchors — same output files/metrics, simpler
+the loop-based shape for both anchors - same output files/metrics, simpler
 control flow. Two behaviors stay anchor-specific, exactly as before:
 
 - Only --anchor 10x writes disagreement_table_10x_*/disagreement_spatial_10x_*
@@ -129,7 +129,7 @@ def main(anchor: str, methods_filter: list[str] | None) -> None:
     )
 
     if anchor == "10x":
-        # QC summary over every loaded adata — 10x-anchor-specific, unchanged.
+        # QC summary over every loaded adata - 10x-anchor-specific, unchanged.
         adatas = {anchor_key: adata_anchor}
         for m in method_list:
             if method_exists(m):

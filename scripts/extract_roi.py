@@ -29,7 +29,7 @@ OUT_DIR = Path("data/processed/roi")
 
 # 2mm x 2mm ROI in the Xenium "global" coordinate system (microns). Chosen by
 # a tissue-coverage-balanced grid search over marker density (see
-# docs/dataset.md "ROI selection" for the full method) — not (0,0)-origin,
+# docs/dataset.md "ROI selection" for the full method) - not (0,0)-origin,
 # the raw slide spans roughly x=[3, 10291], y=[6, 11432] um.
 XMIN, YMIN, XMAX, YMAX = 5600.0, 8000.0, 7600.0, 10000.0
 

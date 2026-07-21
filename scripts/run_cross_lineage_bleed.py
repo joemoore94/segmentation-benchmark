@@ -3,7 +3,7 @@
 For each segmentation method, identifies cells of one lineage (e.g. T cells)
 that aberrantly express markers of a different lineage (e.g. CAF markers),
 then maps those cells spatially alongside the "source" cell type to show that
-high-bleed cells cluster at lineage boundaries — a signature of segmentation
+high-bleed cells cluster at lineage boundaries - a signature of segmentation
 mis-assignment rather than genuine co-expression.
 
 Reads:  data/processed/roi/adata_*.h5ad
@@ -15,14 +15,14 @@ Writes: results/figures/cross_lineage_bleed.png
 Leiden clustering + cell-type annotation is the slow part of this script and
 doesn't depend on anything plot-specific (bleed markers, thresholds, panel
 layout), so it's cached to results/cache/cross_lineage_bleed_analysis.pkl
-after the first run — see TEST.md's "Expensive analysis scripts" section for
+after the first run - see TEST.md's "Expensive analysis scripts" section for
 why. Subsequent runs reuse the cache and only redo the (fast) bleed-score /
 distance / plotting code, so a pure layout fix (e.g. hiding an empty grid
 cell) never re-triggers clustering. Pass --recompute to force a fresh
 analysis.
 
 IMPORTANT: Leiden clustering is not exactly reproducible across environment
-rebuilds (see TEST.md#known-limitations) — a fresh --recompute run can shift
+rebuilds (see TEST.md#known-limitations) - a fresh --recompute run can shift
 which cells land in which cell type enough to change the headline numbers
 cited in FULL_PROJECT.md/README.md. Don't --recompute and overwrite the
 committed cache/outputs without diffing the result against those citations
@@ -194,14 +194,15 @@ def fig_bleed_spatial(
             rasterized=True,
         )
         cbar = plt.colorbar(sc, ax=ax, shrink=0.6, pad=0.02)
-        cbar.set_label(f"Mean {source_type} marker expr", fontsize=12)
+        cbar.set_label(f"Mean {source_type} marker expr", fontsize=15)
+        cbar.ax.tick_params(labelsize=13)
 
     ax.set_aspect("equal")
     ax.invert_yaxis()
     ax.set_xlabel("x (μm)")
     ax.set_ylabel("y (μm)")
     ax.set_title(method_label, fontweight="bold")
-    ax.legend(loc="upper right", fontsize=9, markerscale=2)
+    ax.legend(loc="upper right", fontsize=12, markerscale=2)
 
     # Compute stats
     target_coords = np.column_stack([cx[target_mask], cy[target_mask]])
@@ -251,7 +252,7 @@ def fig_bleed_detail(
     apply_style(scatter=True)
     fig, axes = plt.subplots(1, 3, figsize=(30, 9))
 
-    # Left: spatial map — above-median T cells + CAFs
+    # Left: spatial map - above-median T cells + CAFs
     other_mask = ~target_mask & ~source_mask
     axes[0].scatter(cx[other_mask], cy[other_mask], c="#E8E8E8", s=1, alpha=0.1, rasterized=True)
     axes[0].scatter(
@@ -310,7 +311,7 @@ def fig_bleed_detail(
     axes[2].legend(fontsize=11)
 
     fig.suptitle(
-        f"Cross-lineage bleed: {target_type} × {source_type} markers — {method_label}",
+        f"Cross-lineage bleed: {target_type} × {source_type} markers - {method_label}",
         fontweight="bold",
     )
     fig.tight_layout(rect=(0, 0, 1, 0.94))
@@ -322,9 +323,12 @@ def _fig_panel(cached: dict) -> None:
     apply_style(scatter=True)
     available = [(key, fname) for key, fname in METHODS if key in cached]
     _n = len(available)
-    _ncols = min(_n, 4)
+    # 3 columns rather than 4 -- fewer, wider panels read better at the fixed
+    # display width a README renders this at, since each panel then claims a
+    # bigger share of that width instead of a quarter of it.
+    _ncols = min(_n, 3)
     _nrows = (_n + _ncols - 1) // _ncols
-    fig, axes = plt.subplots(_nrows, _ncols, figsize=(6 * _ncols, 5.5 * _nrows))
+    fig, axes = plt.subplots(_nrows, _ncols, figsize=(8.5 * _ncols, 7.5 * _nrows))
     axes = axes.ravel()
 
     stats_rows = []
@@ -344,7 +348,7 @@ def _fig_panel(cached: dict) -> None:
 
     fig.suptitle(
         "T cells expressing CAF markers: spatial distribution across methods",
-        fontweight="bold", fontsize=22,
+        fontweight="bold", fontsize=26,
     )
     fig.tight_layout(rect=(0, 0, 1, 0.95))
     fig.savefig(FIGURES / "cross_lineage_bleed.png", dpi=200, bbox_inches="tight")
@@ -360,7 +364,7 @@ def _fig_panel(cached: dict) -> None:
 
 
 def _fig_detail(cached: dict) -> None:
-    """Detailed single-method figure (Voronoi CP — typically highest bleed)."""
+    """Detailed single-method figure (Voronoi CP - typically highest bleed)."""
     if DETAIL_KEY not in cached:
         print(f"  {DETAIL_KEY}: skipped (not found)")
         return

@@ -1,7 +1,7 @@
 """Run Mesmer whole-cell segmentation with eosin or density as membrane channel.
 
 Quantifying the resulting mask into a per-cell table is
-segcore's job, not this repo's — this script only writes
+segcore's job, not this repo's - this script only writes
 ``mask.tif``.
 
 Usage::
@@ -43,7 +43,7 @@ def main() -> None:
     print(f"Nuclear: {nuclear.shape}, Membrane ({membrane_file}): {membrane.shape}")
 
     mask = run_mesmer_inprocess(nuclear, membrane, "whole-cell", IMAGE_MPP)
-    print(f"Mesmer whole-cell done — {mask.max()} cells detected")
+    print(f"Mesmer whole-cell done - {mask.max()} cells detected")
 
     out_path = DATA_DIR / out_dir
     out_path.mkdir(parents=True, exist_ok=True)

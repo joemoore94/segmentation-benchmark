@@ -1,7 +1,7 @@
 """Coarse automated clarity checks for saved figure PNGs.
 
-Catches gross rendering failures — a label clipped off the canvas edge, a
-blank render, an undersized export — that visual inspection would catch by
+Catches gross rendering failures - a label clipped off the canvas edge, a
+blank render, an undersized export - that visual inspection would catch by
 eye but are easy to miss across dozens of figures in a pipeline run. This is
 a safety net, not a substitute for actually looking at the figure: it cannot
 detect things like overlapping legend entries in the middle of a panel or
@@ -54,7 +54,7 @@ def check_saved_figure(path: Path) -> list[str]:
     if frac_nonwhite > BORDER_NONWHITE_FRACTION_THRESHOLD:
         issues.append(
             f"content touches the figure edge ({frac_nonwhite:.2%} of border "
-            "pixels non-background) — likely a clipped label or title"
+            "pixels non-background) - likely a clipped label or title"
         )
 
     return issues

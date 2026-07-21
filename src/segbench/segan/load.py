@@ -26,7 +26,7 @@ def method_exists(name: str) -> bool:
     """Whether ``data/spatialdata/<name>.zarr`` exists.
 
     Replaces every script's previous ``(ROI_DIR / f"adata_{m}.h5ad").exists()``
-    check — some methods (late additions, one-off candidates) are optional
+    check - some methods (late additions, one-off candidates) are optional
     and scripts skip them when not present.
     """
     return (SPATIALDATA_DIR / f"{name}.zarr").exists()

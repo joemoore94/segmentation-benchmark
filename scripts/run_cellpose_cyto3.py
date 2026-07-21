@@ -68,7 +68,7 @@ def main() -> None:
     t0 = time.time()
     masks = run_cellpose(image, model_type="cyto3", channels=channels, gpu=False)
     elapsed = time.time() - t0
-    print(f"  Done in {elapsed:.1f}s — {masks.max()} cells detected")
+    print(f"  Done in {elapsed:.1f}s - {masks.max()} cells detected")
 
     mask_path = ROI_DIR / f"masks_cellpose_{suffix}.tif"
     tifffile.imwrite(mask_path, masks)

@@ -13,6 +13,7 @@ Writes: results/tables/negative_marker_violations.csv
         results/tables/negative_marker_summary.csv
         results/tables/negative_marker_calibrated_thresholds.csv
         results/figures/negative_marker.png
+        results/figures/negative_marker_pairs.png
         results/figures/negative_marker_calibrated.png
 
 Usage::
@@ -27,12 +28,10 @@ from typing import cast
 
 import anndata as ad
 import matplotlib.pyplot as plt
-import matplotlib.gridspec as gridspec
 import numpy as np
 import pandas as pd
 import scipy.sparse as sp
 import seaborn as sns
-from adjustText import adjust_text
 
 from segbench.segan.compare import score_and_assign
 from segbench.segan.constants import (
@@ -44,7 +43,7 @@ from segbench.segan.constants import (
     NUCLEAR_ONLY,
 )
 from segbench.segan.load import load_method, method_exists
-from segbench.segan.style import apply_style
+from segbench.segan.style import apply_style, spread_labels
 TABLES = Path("results/tables")
 FIGURES = Path("results/figures")
 
@@ -243,6 +242,163 @@ def score_method_calibrated(
     return pd.DataFrame(rows)
 
 
+def filter_nuclear_only(
+    summary_df: pd.DataFrame, detail_df: pd.DataFrame
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Drop nuclear-only methods, excluded from this analysis throughout."""
+    plot_summary = summary_df[~summary_df["method_key"].isin(NUCLEAR_ONLY)].copy()
+    nuclear_labels = {METHOD_LABELS[k] for k in NUCLEAR_ONLY}
+    plot_detail = detail_df[~detail_df["method"].isin(nuclear_labels)].copy()
+    return plot_summary, plot_detail
+
+
+def make_figure(plot_summary: pd.DataFrame, plot_detail: pd.DataFrame) -> None:
+    """Build both negative-marker figures from the (already
+    nuclear-only-filtered) summary/detail tables -- see filter_nuclear_only().
+
+    Separated from main() so the figures can be rebuilt from the
+    already-saved CSVs (results/tables/negative_marker_{summary,violations}.csv)
+    without re-running the full 29-method scoring pass -- see TEST.md's
+    "expensive analysis scripts" pattern and "use a fast isolated repro"
+    lesson.
+    """
+    _fig_rate_and_scatter(plot_summary)
+    _fig_per_pair(plot_summary, plot_detail)
+
+
+def _fig_rate_and_scatter(plot_summary: pd.DataFrame) -> None:
+    """Bar chart + scatter -> negative_marker.png.
+
+    Both panels put their dense, 29-method axis on Y (vertical, unbounded --
+    a README reader scrolls) rather than X (bounded to whatever width the
+    image renders at) so per-method labels stay legible regardless of embed
+    width. See TEST.md's "resize to the real embed width" lesson: this was
+    verified by resizing the saved PNG down to 900px and reading *that*, not
+    by eyeballing the native ~6000px file, which stays crisp at any zoom
+    level no matter how illegible the same pixels are once shrunk to a
+    typical rendered-README column width.
+    """
+    apply_style()
+    n_methods = len(plot_summary)
+    fig, (ax_a, ax_c) = plt.subplots(
+        1, 2, figsize=(24, 0.55 * n_methods + 6),
+        gridspec_kw={"width_ratios": [0.8, 1.5], "wspace": 0.4},
+    )
+
+    order = plot_summary.sort_values("tier1_violation_rate", ascending=True)
+
+    colors = [METHOD_COLORS.get(k, "#999999") for k in order["method_key"]]
+    ax_a.barh(range(len(order)), order["tier1_violation_rate"] * 100, color=colors)
+    ax_a.set_yticks(range(len(order)))
+    ax_a.set_yticklabels(order["method"], fontsize=19)
+    ax_a.set_ylim(-0.7, len(order) - 0.3)
+    ax_a.set_xlabel("Cells with Tier 1\nviolation (%)", fontsize=19)
+    ax_a.tick_params(axis="x", labelsize=15)
+    ax_a.set_title("Violation rate", fontweight="bold", fontsize=22)
+
+    for _, row in plot_summary.iterrows():
+        ax_c.scatter(
+            row["median_tx_per_cell"], row["tier1_violation_rate"] * 100,
+            color=METHOD_COLORS.get(row["method_key"], "#999999"),
+            s=220, zorder=5, edgecolors="white", linewidth=1.2,
+        )
+    # Label only the extremes on each axis plus the reference -- with ~25
+    # points, labeling all of them produced overlapping/illegible text at any
+    # size that fits a README. adjust_text's force-directed solver was tried
+    # here too (as for the rank-bump chart) and kept resolving one collision
+    # (label on top of a neighboring point) by creating another (label on top
+    # of a neighboring label) -- see TEST.md. Placing every callout in a
+    # single right-margin column via spread_labels(), like the rank-bump
+    # chart's side columns, is collision-free by construction regardless of
+    # how tightly the underlying points cluster.
+    n_callouts = 6
+    callout_keys = list(set(
+        plot_summary.nlargest(n_callouts, "tier1_violation_rate")["method_key"]
+    ) | set(
+        plot_summary.nsmallest(n_callouts, "tier1_violation_rate")["method_key"]
+    ) | {"10x_native"})
+    callout_df = plot_summary[plot_summary["method_key"].isin(callout_keys)]
+
+    y_of = {
+        cast(str, row["method_key"]): cast(float, row["tier1_violation_rate"]) * 100
+        for _, row in callout_df.iterrows()
+    }
+    min_gap = 0.45
+    label_y = spread_labels(callout_keys, y_of, min_gap)
+
+    for _, row in callout_df.iterrows():
+        key = cast(str, row["method_key"])
+        color = METHOD_COLORS.get(key, "#999999")
+        ax_c.annotate(
+            row["method"],
+            xy=(row["median_tx_per_cell"], row["tier1_violation_rate"] * 100),
+            xycoords="data",
+            xytext=(1.04, label_y[key]), textcoords=("axes fraction", "data"),
+            ha="left", va="center", fontsize=16, fontweight="bold", color=color,
+            annotation_clip=False,
+            arrowprops=dict(arrowstyle="-", color="gray", lw=0.6, shrinkB=5),
+        )
+
+    y_data_max = float((plot_summary["tier1_violation_rate"] * 100).max())
+    yhi = max(y_data_max, max(label_y.values())) * 1.08
+    ax_c.set_ylim(0, yhi)
+    ax_c.set_xlabel("Median transcripts per cell", fontsize=19)
+    ax_c.set_ylabel("Cells with Tier 1 violation (%)", fontsize=19)
+    ax_c.tick_params(axis="both", labelsize=15)
+    ax_c.set_title("Violation vs. transcript capture\n(6 highest, 6 lowest, and 10x native labeled)",
+                   fontweight="bold", fontsize=22)
+
+    fig.suptitle("Negative marker violation rate by method", fontweight="bold", fontsize=26)
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    fig.savefig(FIGURES / "negative_marker.png", dpi=200, bbox_inches="tight", pad_inches=0.3)
+    plt.close(fig)
+
+
+def _fig_per_pair(plot_summary: pd.DataFrame, plot_detail: pd.DataFrame) -> None:
+    """Per-pair violation-rate heatmap -> negative_marker_pairs.png.
+
+    Methods on Y (29 rows), pairs on X (11 short column labels) -- the
+    opposite of what an earlier version of this figure did (pairs-as-rows,
+    methods-as-columns), which put the 29-category axis on X and needed
+    tiny rotated text to fit at any width a README actually renders an
+    image at (see TEST.md's "resize to the real embed width" lesson). A
+    29-row axis has no such ceiling: the image just gets taller, which
+    costs a reader a scroll, not legibility. Same top-to-bottom
+    violation-rate ordering as negative_marker.png's bar chart so the two
+    images read as one view despite being separate files.
+    """
+    apply_style()
+    order = plot_summary.sort_values("tier1_violation_rate", ascending=True)
+    method_order = list(order["method"])
+    tier1_pairs = [f"{a}+{b}" for a, b, _, _ in NEGATIVE_PAIRS_TIER1]
+    n_methods = len(order)
+
+    fig, ax = plt.subplots(figsize=(15, 0.52 * n_methods + 4))
+    heatmap_data = plot_detail[plot_detail["pair"].isin(tier1_pairs)].pivot_table(
+        index="method", columns="pair", values="violation_rate", fill_value=0
+    )
+    heatmap_data = heatmap_data.reindex(index=method_order, columns=tier1_pairs)
+    sns.heatmap(
+        heatmap_data * 100, annot=False, cmap="YlOrRd",
+        ax=ax, cbar_kws={"label": "Violation rate (%)"},
+        linewidths=0.5, linecolor="white",
+    )
+    ax.set_title("Per-pair violation rate (%)\n(same top-to-bottom order as negative_marker.png's bar chart)",
+                 fontweight="bold", fontsize=20)
+    ax.set_xlabel("")
+    ax.set_ylabel("")
+    ax.set_yticklabels(ax.get_yticklabels(), rotation=0, fontsize=17)
+    ax.set_xticklabels(ax.get_xticklabels(), rotation=45, ha="right", fontsize=15)
+    cbar = ax.collections[0].colorbar
+    assert cbar is not None  # sns.heatmap always adds one unless cbar=False
+    cbar.ax.tick_params(labelsize=14)
+    cbar.set_label("Violation rate (%)", fontsize=16)
+
+    fig.tight_layout()
+    fig.savefig(FIGURES / "negative_marker_pairs.png", dpi=200, bbox_inches="tight", pad_inches=0.3)
+    plt.close(fig)
+
+
 def main() -> None:
     TABLES.mkdir(parents=True, exist_ok=True)
     FIGURES.mkdir(parents=True, exist_ok=True)
@@ -341,70 +497,9 @@ def main() -> None:
     print(summary_out.to_string(index=False))
 
     # ---------------------------------------------------------------- figure
-    plot_summary = summary_df[~summary_df["method_key"].isin(NUCLEAR_ONLY)].copy()
-    nuclear_labels = {METHOD_LABELS[k] for k in NUCLEAR_ONLY}
-    plot_detail = detail_df[~detail_df["method"].isin(nuclear_labels)].copy()
-
-    apply_style()
-    fig = plt.figure(figsize=(64, 20))
-    gs = gridspec.GridSpec(1, 3, width_ratios=[1, 1.8, 1.4], wspace=0.4)
-
-    ax_a = fig.add_subplot(gs[0])
-    order = plot_summary.sort_values("tier1_violation_rate", ascending=True)
-    colors = [METHOD_COLORS.get(k, "#999999") for k in order["method_key"]]
-    ax_a.barh(range(len(order)), order["tier1_violation_rate"] * 100, color=colors)
-    ax_a.set_yticks(range(len(order)))
-    ax_a.set_yticklabels(order["method"])
-    ax_a.set_xlabel("Cells with Tier 1 violation (%)")
-    ax_a.set_title("Violation rate", fontweight="bold")
-
-    ax_b = fig.add_subplot(gs[1])
-    tier1_pairs = [f"{a}+{b}" for a, b, _, _ in NEGATIVE_PAIRS_TIER1]
-    heatmap_data = plot_detail[plot_detail["pair"].isin(tier1_pairs)].pivot_table(
-        index="pair", columns="method", values="violation_rate", fill_value=0
-    )
-    method_order = [m for m in plot_summary.sort_values(
-        "tier1_violation_rate", ascending=False
-    )["method"] if m in heatmap_data.columns]
-    heatmap_data = heatmap_data.reindex(columns=method_order)
-    sns.heatmap(
-        heatmap_data * 100, annot=False, cmap="YlOrRd",
-        ax=ax_b, cbar_kws={"label": "Violation rate (%)"},
-        linewidths=0.5, linecolor="white",
-    )
-    ax_b.set_title("Per-pair violation rate (%)", fontweight="bold")
-    ax_b.set_xlabel("")
-    ax_b.set_ylabel("")
-    ax_b.set_xticklabels(ax_b.get_xticklabels(), rotation=45, ha="right", fontsize=8)
-
-    ax_c = fig.add_subplot(gs[2])
-    texts = []
-    for _, row in plot_summary.iterrows():
-        ax_c.scatter(
-            row["median_tx_per_cell"],
-            row["tier1_violation_rate"] * 100,
-            color=METHOD_COLORS.get(row["method_key"], "#999999"),
-            s=160, zorder=5, edgecolors="white", linewidth=1.5,
-        )
-        texts.append(ax_c.text(
-            row["median_tx_per_cell"], row["tier1_violation_rate"] * 100,
-            row["method"], fontsize=8,
-        ))
-    adjust_text(texts, ax=ax_c, arrowprops=dict(arrowstyle="-", color="gray", lw=0.5))
-    ylo, yhi = ax_c.get_ylim()
-    ax_c.set_ylim(ylo, yhi * 1.2)
-    ax_c.set_xlabel("Median transcripts per cell")
-    ax_c.set_ylabel("Cells with Tier 1 violation (%)")
-    ax_c.set_title("Violation vs. transcript capture", fontweight="bold")
-
-    fig.suptitle(
-        "Negative marker analysis: biology-grounded segmentation quality",
-        fontweight="bold",
-    )
-    fig.tight_layout(rect=(0, 0, 1, 0.94))
-    fig.savefig(FIGURES / "negative_marker.png", dpi=200, bbox_inches="tight")
-    plt.close(fig)
-    print(f"\nSaved {FIGURES / 'negative_marker.png'}")
+    plot_summary, plot_detail = filter_nuclear_only(summary_df, detail_df)
+    make_figure(plot_summary, plot_detail)
+    print(f"\nSaved {FIGURES / 'negative_marker.png'} and {FIGURES / 'negative_marker_pairs.png'}")
 
     # ---------------------------------------------------- calibrated figure
     fig2, (ax_d, ax_e) = plt.subplots(1, 2, figsize=(28, 20))

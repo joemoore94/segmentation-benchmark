@@ -1,4 +1,4 @@
-"""Mesmer (DeepCell) segmentation — two independent entry points.
+"""Mesmer (DeepCell) segmentation - two independent entry points.
 
 ``run_mesmer()`` shells out to the ``vanvalenlab/deepcell-applications``
 Docker image (see ``run_mesmer.sh``), which bundles pretrained model weights
@@ -67,7 +67,7 @@ def run_mesmer_inprocess(
 
     ``nuclear``/``membrane`` are 2D float arrays, same shape. Used by both
     ``scripts/run_mesmer.py`` (nuclear-only or a real membrane) and
-    ``scripts/run_mesmer_wholecell.py`` (eosin/density membrane) — the two
+    ``scripts/run_mesmer_wholecell.py`` (eosin/density membrane) - the two
     previously duplicated the ``Mesmer()``/``app.predict()`` call inline.
     """
     from deepcell.applications import Mesmer

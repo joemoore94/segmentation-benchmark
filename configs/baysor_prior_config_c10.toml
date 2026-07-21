@@ -2,7 +2,7 @@
 # Hard lock: all transcripts inside a CellPose nucleus are fixed to that cell's
 # identity. Only extranuclear transcripts (~65% of total) use the density model.
 # This is the mathematical limit where Baysor becomes a density-based cytoplasmic
-# expansion of fixed nuclear seeds — comparing to Voronoi directly isolates
+# expansion of fixed nuclear seeds - comparing to Voronoi directly isolates
 # density-adaptive vs. geometric expansion.
 
 [data]

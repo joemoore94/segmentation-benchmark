@@ -6,7 +6,7 @@ what were two separate implementations (build_expanded_adatas.py's CellPose
 10/20um case, and build_missing_factorial_adatas.py's generalized version
 for StarDist/Mesmer/10x Ranger) into one script parameterized over detector
 and distance. Neither original wrote the expanded mask to disk (it went
-straight into quantify_cells in-memory) — this repo boundary requires
+straight into quantify_cells in-memory) - this repo boundary requires
 materializing it as a file for segcore to consume.
 Quantifying the mask into a per-cell table is that repo's job, not this
 one's.

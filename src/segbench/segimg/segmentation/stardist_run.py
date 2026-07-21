@@ -2,8 +2,7 @@
 
 StarDist depends on TensorFlow, which conflicts with the PyTorch-based
 ``segimg``/``segan`` stack, so StarDist runs in the ``mesmer`` conda env
-(deepcell's ``tensorflow~=2.8.0`` pin turned out to satisfy StarDist too —
-verified by re-running StarDist through it and diffing the resulting mask
+(deepcell's ``tensorflow~=2.8.0`` pin turned out to satisfy StarDist too -verified by re-running StarDist through it and diffing the resulting mask
 pixel-for-pixel against the one produced under StarDist's former standalone
 env: identical foreground, identical per-cell areas, see TEST.md), via
 ``conda run -n mesmer python scripts/run_stardist.py``.
